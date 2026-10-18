@@ -31,6 +31,8 @@ import androidx.compose.ui.unit.sp
 import com.vaulteth.app.core.BlockchainNetwork
 import com.vaulteth.app.core.ENSUtils
 import com.vaulteth.app.core.EthereumRPC
+import com.vaulteth.app.core.DefaultTokenAssets
+import com.vaulteth.app.core.TokenItem
 import com.vaulteth.app.core.VaultWallet
 import com.vaulteth.app.ui.components.VaultIdenticon
 import com.vaulteth.app.ui.theme.*
@@ -85,7 +87,8 @@ fun WalletsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = 16.dp)
+                .carbonAurora(),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
@@ -122,6 +125,7 @@ fun WalletsScreen(
                         color = VaultTextPrimary
                     )
                     Spacer(modifier = Modifier.height(12.dp))
+                    AllocationBar(tokens = DefaultTokenAssets)
                 }
             }
             item {
@@ -727,3 +731,50 @@ fun ENSManagementDialog(
     )
 }
 
+
+
+@Composable
+private fun AllocationBar(tokens: List<TokenItem>) {
+    val assets = tokens.mapNotNull { t ->
+        val fiat = t.fiatFormatted.replace("$", "").replace(",", "").toDoubleOrNull()
+        if (fiat != null && fiat > 0) t to fiat else null
+    }.sortedByDescending { it.second }.take(4)
+    val total = assets.sumOf { it.second }.takeIf { it > 0 } ?: return
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(6.dp)
+                .clip(CircleShape)
+                .background(VaultSurfaceVariant)
+        ) {
+            assets.forEach { (t, fiat) ->
+                Box(
+                    modifier = Modifier
+                        .weight((fiat / total).toFloat())
+                        .fillMaxHeight()
+                        .padding(end = 1.dp)
+                        .background(Color(t.accentHex))
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            assets.forEach { (t, _) ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier
+                            .size(5.dp)
+                            .background(Color(t.accentHex), CircleShape)
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        text = t.symbol,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = VaultTextMuted
+                    )
+                }
+            }
+        }
+    }
+}

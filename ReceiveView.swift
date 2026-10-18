@@ -107,7 +107,7 @@ struct ReceiveView: View {
             Spacer()
         }
         .padding(20)
-        .background(Color.vaultBackground.ignoresSafeArea())
+        .background(VaultCarbonBackground().ignoresSafeArea())
         .navigationTitle("Receive Assets")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

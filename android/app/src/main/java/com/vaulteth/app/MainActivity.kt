@@ -14,6 +14,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -324,28 +333,59 @@ fun VaultApp(viewModel: VaultViewModel) {
         containerColor = VaultBackground,
         bottomBar = {
             if (activeScreen == ActiveScreen.HOME) {
-                NavigationBar(
-                    containerColor = VaultSurface,
-                    contentColor = VaultMint
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 10.dp)
+                        .navigationBarsPadding()
                 ) {
-                    NavigationTab.values().forEach { tab ->
-                        val isSelected = currentTab == tab
-                        NavigationBarItem(
-                            selected = isSelected,
-                            onClick = {
-                                hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
-                                currentTab = tab
-                            },
-                            icon = { Icon(imageVector = tab.icon, contentDescription = tab.title) },
-                            label = { Text(tab.title) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = Color.Black,
-                                selectedTextColor = VaultMint,
-                                indicatorColor = VaultMint,
-                                unselectedIconColor = VaultTextMuted,
-                                unselectedTextColor = VaultTextMuted
-                            )
-                        )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .shadow(elevation = 18.dp, spotColor = Color.Black.copy(alpha = 0.55f), ambientColor = Color.Black.copy(alpha = 0.40f))
+                            .clip(RoundedCornerShape(30.dp))
+                            .background(Color(0xE614161B))
+                            .border(1.dp, VaultBorder, RoundedCornerShape(30.dp))
+                            .padding(vertical = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        NavigationTab.values().forEach { tab ->
+                            val isSelected = currentTab == tab
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .clickable {
+                                        hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        currentTab = tab
+                                    }
+                                    .padding(horizontal = 18.dp)
+                            ) {
+                                Box(Modifier.height(9.dp)) {
+                                    if (isSelected) {
+                                        Box(
+                                            Modifier
+                                                .size(6.dp)
+                                                .align(Alignment.Center)
+                                                .background(VaultMint, CircleShape)
+                                        )
+                                    }
+                                }
+                                Icon(
+                                    imageVector = tab.icon,
+                                    contentDescription = tab.title,
+                                    tint = if (isSelected) VaultMint else VaultTextMuted,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                                Spacer(Modifier.height(2.dp))
+                                Text(
+                                    text = tab.title,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (isSelected) VaultMint else VaultTextMuted
+                                )
+                            }
+                        }
                     }
                 }
             }

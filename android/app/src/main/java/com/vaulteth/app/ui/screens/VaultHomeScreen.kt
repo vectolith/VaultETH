@@ -130,7 +130,7 @@ fun VaultHomeScreen(
         PullToRefreshBox(
             isRefreshing = isLoadingBalance,
             onRefresh = onRefresh,
-            modifier = Modifier.fillMaxSize().padding(padding)
+            modifier = Modifier.fillMaxSize().padding(padding).carbonAurora()
         ) {
         LazyColumn(
             modifier = Modifier
@@ -327,20 +327,20 @@ fun VaultHomeScreen(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 QuickActionTile(
-                                    icon = Icons.Default.Add,
-                                    label = "Buy",
+                                    icon = Icons.Default.ArrowUpward,
+                                    label = "Send",
                                     color = VaultMint,
                                     prominent = true,
                                     modifier = Modifier.weight(1f),
-                                    onClick = { showBuyDialog = true }
+                                    onClick = onNavigateToSend
                                 )
                                 QuickActionTile(
-                                    icon = Icons.Default.ArrowUpward,
-                                    label = "Send",
+                                    icon = Icons.Default.Add,
+                                    label = "Buy",
                                     color = VaultTextPrimary,
                                     prominent = false,
                                     modifier = Modifier.weight(1f),
-                                    onClick = onNavigateToSend
+                                    onClick = { showBuyDialog = true }
                                 )
                                 QuickActionTile(
                                     icon = Icons.Default.ArrowDownward,
@@ -983,8 +983,8 @@ fun QuickActionTile(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .clip(RoundedCornerShape(20.dp))
-            .background(VaultSurfaceVariant)
-            .border(1.dp, VaultBorder, RoundedCornerShape(20.dp))
+            .background(if (prominent) VaultMint else VaultSurfaceVariant)
+            .border(1.dp, if (prominent) VaultMint else VaultBorder, RoundedCornerShape(20.dp))
             .clickable { onClick() }
             .padding(vertical = 14.dp)
     ) {
@@ -992,13 +992,13 @@ fun QuickActionTile(
             modifier = Modifier
                 .size(46.dp)
                 .clip(CircleShape)
-                .background(if (prominent) VaultMint.copy(alpha = 0.15f) else Color.White.copy(alpha = 0.07f)),
+                .background(if (prominent) Color.Black.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.07f)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = label,
-                tint = color,
+                tint = if (prominent) Color.Black else color,
                 modifier = Modifier.size(22.dp)
             )
         }
@@ -1006,7 +1006,7 @@ fun QuickActionTile(
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-            color = VaultTextPrimary
+            color = if (prominent) Color.Black else VaultTextPrimary
         )
     }
 }
