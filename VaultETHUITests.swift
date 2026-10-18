@@ -133,5 +133,15 @@ final class VaultETHUITests: XCTestCase {
             sleep(2)
             snap(shotName)
         }
+
+        // Capture the pull-to-refresh control in action on the Wallets tab
+        let walletsButton = app.buttons["Wallets"].firstMatch
+        walletsButton.tap()
+        sleep(1)
+        let top = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.10))
+        let lower = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55))
+        top.press(forDuration: 0.05, thenDragTo: lower)
+        sleep(1)
+        snap("05-pull-refresh")
     }
 }
