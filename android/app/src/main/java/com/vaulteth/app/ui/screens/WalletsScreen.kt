@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.vaulteth.app.core.BlockchainNetwork
 import com.vaulteth.app.core.ENSUtils
 import com.vaulteth.app.core.EthereumRPC
@@ -39,6 +40,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun WalletsScreen(
     wallets: List<VaultWallet>,
+    selectedNetwork: BlockchainNetwork,
     selectedWalletId: String?,
     onSelectWallet: (VaultWallet) -> Unit,
     onCreateWallet: () -> Unit,
@@ -86,6 +88,42 @@ fun WalletsScreen(
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            item {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(VaultSurfaceElevated, RoundedCornerShape(18.dp))
+                        .border(1.dp, VaultBorder, RoundedCornerShape(18.dp))
+                        .padding(16.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "VAULT PORTFOLIO",
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontWeight = FontWeight.SemiBold,
+                                letterSpacing = 2.sp
+                            ),
+                            color = VaultMint
+                        )
+                        Text(
+                            text = selectedNetwork.name,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = VaultTextMuted
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = if (wallets.size == 1) "1 Active Vault" else "${wallets.size} Active Vaults",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = VaultTextPrimary
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
+            }
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),

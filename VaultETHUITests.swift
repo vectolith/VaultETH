@@ -127,7 +127,7 @@ final class VaultETHUITests: XCTestCase {
             ("Settings", "04-settings")
         ]
         for (tabName, shotName) in tabs {
-            let button = app.tabBars.firstMatch.buttons[tabName]
+            let button = app.buttons[tabName].firstMatch
             XCTAssertTrue(button.waitForExistence(timeout: 10), "Missing tab \(tabName)")
             button.tap()
             sleep(2)

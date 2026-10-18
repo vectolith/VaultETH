@@ -12,23 +12,42 @@ struct WalletsView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
-                // Header overview
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("\(store.accounts.count) Active \(store.accounts.count == 1 ? "Vault" : "Vaults")")
-                            .font(.subheadline)
+                // Portfolio summary hero
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack {
+                        Text("VAULT PORTFOLIO")
+                            .font(.caption2.weight(.semibold))
+                            .kerning(1.2)
+                            .foregroundStyle(Color.vaultMint)
+                        Spacer()
+                        Text(store.selectedNetwork.name)
+                            .font(.caption2.weight(.medium))
                             .foregroundStyle(.secondary)
                     }
-                    Spacer()
-                    Button {
-                        showAdd = true
-                    } label: {
-                        Label("New Vault", systemImage: "plus.circle.fill")
-                            .font(.subheadline.bold())
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(store.balanceETH)
+                            .font(.system(.title2, design: .rounded).weight(.bold))
+                            .monospacedDigit()
+                            .foregroundStyle(.primary)
+                        Text(store.formattedTotalPortfolioUSD)
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Button {
+                            showAdd = true
+                        } label: {
+                            Label("New Vault", systemImage: "plus.circle.fill")
+                                .font(.subheadline.bold())
+                        }
+                        .foregroundStyle(Color.vaultMint)
                     }
-                    .foregroundStyle(Color.vaultMint)
+                    Text("\(store.accounts.count) Active \(store.accounts.count == 1 ? "Vault" : "Vaults") · \(store.accounts.filter { $0.importedENSName != nil }.count) ENS Linked")
+                        .font(.caption)
+                        .foregroundStyle(.tertiary)
                 }
-                .padding(.horizontal, 4)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(16)
+                .vaultCard(cornerRadius: 18)
 
                 // Vault Cards
                 ForEach(store.accounts) { account in
