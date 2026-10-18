@@ -1017,9 +1017,9 @@ fun Sparkline(points: List<Double>, modifier: Modifier = Modifier) {
     val lineColor = VaultMint
     Canvas(modifier = modifier) {
         if (points.size < 2) return@Canvas
-        val minV = points.min()
-        val maxV = points.max()
-        val span = max(maxV - minV, 0.0000001)
+        val minV = points.minOrNull() ?: return@Canvas
+        val maxV = points.maxOrNull() ?: return@Canvas
+        val span = kotlin.math.max(maxV - minV, 0.0000001)
         val stepX = size.width / (points.size - 1)
         val inset = 4f
 
