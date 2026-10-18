@@ -57,6 +57,7 @@ struct RootView: View {
 
     private func tabButton(_ tab: VaultTab, _ title: String, active: String, inactive: String) -> some View {
         Button {
+            UISelectionFeedbackGenerator().selectionChanged()
             selectedTab = tab
         } label: {
             VStack(spacing: 3) {

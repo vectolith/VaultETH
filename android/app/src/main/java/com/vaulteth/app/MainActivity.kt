@@ -11,6 +11,8 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.ViewModel
@@ -278,6 +280,7 @@ enum class ActiveScreen {
 fun VaultApp(viewModel: VaultViewModel) {
     var currentTab by remember { mutableStateOf(NavigationTab.VAULT) }
     var activeScreen by remember { mutableStateOf(ActiveScreen.HOME) }
+    val hapticFeedback = LocalHapticFeedback.current
 
     val wallets by viewModel.wallets.collectAsState()
     val selectedWalletId by viewModel.selectedWalletId.collectAsState()
@@ -300,7 +303,10 @@ fun VaultApp(viewModel: VaultViewModel) {
                         val isSelected = currentTab == tab
                         NavigationBarItem(
                             selected = isSelected,
-                            onClick = { currentTab = tab },
+                            onClick = {
+                                hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                                currentTab = tab
+                            },
                             icon = { Icon(imageVector = tab.icon, contentDescription = tab.title) },
                             label = { Text(tab.title) },
                             colors = NavigationBarItemDefaults.colors(
