@@ -212,10 +212,11 @@ Avoid losing funds on failed transactions. VaultETH executes pre-flight eth_call
 - [x] **App Icon (iOS):** `Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png` (1024x1024 PNG)
 - [x] **App Icon (Android):** `android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png`
 - [x] **Feature Graphic (1024x500):** `docs/assets/promo-banner.jpg` (16:9 / 1920x1080 high-res)
-- [x] **App Store Screenshots (iPhone 16 Pro 9:16):**
-  - `docs/assets/appstore-screen-1.jpg` (Portfolio & Multi-Chain Balances)
-  - `docs/assets/appstore-screen-2.jpg` (Pre-Flight Simulation & Biometrics)
-  - `docs/assets/appstore-screen-3.jpg` (Receive Pass, Identicon & QR)
+- [x] **App Store Screenshots (iPhone 15 Pro, 1290x2796 — real simulator captures):**
+  - `docs/assets/appstore-screen-1.jpg` (Vault home: balance, real token icons, trending)
+  - `docs/assets/appstore-screen-2.jpg` (Wallets manager)
+  - `docs/assets/appstore-screen-3.jpg` (Activity history)
+  - `docs/assets/appstore-screen-4.jpg` (Settings & security)
 - [x] **Privacy Policy Web Page:** `https://ganiyucall911.github.io/VaultETH/privacy.html`
 - [x] **Support & FAQ Web Page:** `https://ganiyucall911.github.io/VaultETH/support.html`
 

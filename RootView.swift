@@ -1312,7 +1312,7 @@ struct WelcomeView: View {
     @State private var showAdd = false
 
     var body: some View {
-        VStack(spacing: 28) {
+        VStack(spacing: 18) {
             Spacer()
 
             // Glowing Crystal Vault Motif
@@ -1413,7 +1413,7 @@ struct TokenDetailSheet: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 20) {
+            VStack(spacing: 14) {
                 // Token Hero Header
                 VStack(spacing: 6) {
                     TokenIconView(symbol: token.symbol, accentHex: token.accentHex, size: 48)
@@ -1600,7 +1600,7 @@ struct PriceAlertsSheet: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 20) {
+            VStack(spacing: 14) {
                 // Header badge
                 VStack(spacing: 8) {
                     ZStack {

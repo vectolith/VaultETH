@@ -241,8 +241,8 @@ private struct TransactionDetailSheet: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 20) {
-                VaultIdenticon(address: tx.toAddress, size: 68, showGlow: true)
+            VStack(spacing: 14) {
+                VaultIdenticon(address: tx.toAddress, size: 54, showGlow: true)
                     .padding(.top, 10)
 
                 VStack(spacing: 4) {
@@ -277,7 +277,7 @@ private struct TransactionDetailSheet: View {
                     .vaultButton(.glass, cornerRadius: 14)
                 }
             }
-            .padding(20)
+            .padding(16)
         }
         .background(Color.vaultBackground.ignoresSafeArea())
         .navigationTitle("Transaction Details")

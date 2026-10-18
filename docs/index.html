@@ -1486,6 +1486,26 @@
     @media (max-width: 480px) {
       .store-badge-link img { height: 40px; }
     }
+
+    /* Real app screenshots showcase */
+    .screens-showcase {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      scroll-snap-type: x mandatory;
+    }
+    .screens-showcase img {
+      height: 420px;
+      width: auto;
+      border-radius: 16px;
+      border: 1px solid var(--border-highlight);
+      scroll-snap-align: center;
+      flex-shrink: 0;
+    }
+    @media (max-width: 640px) {
+      .screens-showcase img { height: 320px; }
+    }
   </style>
 </head>
 <body>
@@ -1694,7 +1714,23 @@
             </div>
           </div>
 
-          <!-- Assets Section -->
+                  <!-- Real App Screenshots (captured from CI simulator builds) -->
+        <div class="section-card">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Inside the Mobile App</h2>
+              <span class="section-subtitle">Real screenshots captured from the app running on iPhone 15 Pro, straight from CI builds</span>
+            </div>
+          </div>
+          <div class="screens-showcase">
+            <img src="assets/show-home.jpg" alt="Vault home with balances and trending tokens">
+            <img src="assets/show-wallets.jpg" alt="Multi-wallet manager">
+            <img src="assets/show-activity.jpg" alt="Transaction activity">
+            <img src="assets/show-settings.jpg" alt="Settings and security">
+          </div>
+        </div>
+
+        <!-- Assets Section -->
           <div class="section-card">
             <div class="section-header">
               <div>
