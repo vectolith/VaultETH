@@ -15,38 +15,25 @@ struct RootView: View {
         var id: Int { rawValue }
     }
     var body: some View {
-        TabView(selection: $selectedTab) {
-            NavigationStack {
-                HomeView(selectedTab: $selectedTab, isDiscreetMode: $isDiscreetMode)
+        VStack(spacing: 0) {
+            ZStack {
+                NavigationStack { HomeView(selectedTab: $selectedTab, isDiscreetMode: $isDiscreetMode) }
+                    .opacity(selectedTab == .home ? 1 : 0)
+                    .allowsHitTesting(selectedTab == .home)
+                NavigationStack { WalletsView() }
+                    .opacity(selectedTab == .wallets ? 1 : 0)
+                    .allowsHitTesting(selectedTab == .wallets)
+                NavigationStack { TransactionHistoryView() }
+                    .opacity(selectedTab == .activity ? 1 : 0)
+                    .allowsHitTesting(selectedTab == .activity)
+                NavigationStack { SettingsView() }
+                    .opacity(selectedTab == .settings ? 1 : 0)
+                    .allowsHitTesting(selectedTab == .settings)
             }
-            .tabItem {
-                Label("Vault", systemImage: selectedTab == .home ? "shield.lefthalf.filled" : "shield")
-            }
-            .tag(VaultTab.home)
+            .animation(.easeInOut(duration: 0.18), value: selectedTab)
 
-            NavigationStack {
-                WalletsView()
-            }
-            .tabItem {
-                Label("Wallets", systemImage: selectedTab == .wallets ? "wallet.pass.fill" : "wallet.pass")
-            }
-            .tag(VaultTab.wallets)
-
-            NavigationStack {
-                TransactionHistoryView()
-            }
-            .tabItem {
-                Label("Activity", systemImage: selectedTab == .activity ? "clock.arrow.circlepath" : "clock")
-            }
-            .tag(VaultTab.activity)
-
-            NavigationStack {
-                SettingsView()
-            }
-            .tabItem {
-                Label("Settings", systemImage: selectedTab == .settings ? "gearshape.fill" : "gearshape")
-            }
-            .tag(VaultTab.settings)
+            vaultTabBar
+                .background(Color.vaultSurface.ignoresSafeArea(edges: .bottom))
         }
         .tint(.vaultMint)
         .overlay {
@@ -55,6 +42,37 @@ struct RootView: View {
                     .background(Color.vaultBackground.ignoresSafeArea())
             }
         }
+    }
+
+    private var vaultTabBar: some View {
+        HStack(spacing: 0) {
+            tabButton(.home, "Vault", active: "shield.lefthalf.filled", inactive: "shield")
+            tabButton(.wallets, "Wallets", active: "wallet.pass.fill", inactive: "wallet.pass")
+            tabButton(.activity, "Activity", active: "clock.arrow.circlepath", inactive: "clock")
+            tabButton(.settings, "Settings", active: "gearshape.fill", inactive: "gearshape")
+        }
+        .padding(.top, 6)
+        .background(Color.vaultSurface)
+    }
+
+    private func tabButton(_ tab: VaultTab, _ title: String, active: String, inactive: String) -> some View {
+        Button {
+            selectedTab = tab
+        } label: {
+            VStack(spacing: 3) {
+                Image(systemName: selectedTab == tab ? active : inactive)
+                    .font(.system(size: 19))
+                Text(title)
+                    .font(.system(size: 10, weight: .semibold))
+            }
+            .foregroundStyle(selectedTab == tab ? Color.vaultMint : Color.vaultTextDim)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 5)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(selectedTab == tab ? .isSelected : [])
     }
 }
 

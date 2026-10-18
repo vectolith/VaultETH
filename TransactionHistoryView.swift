@@ -160,7 +160,7 @@ private struct ModernTxCard: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            VaultIdenticon(address: tx.toAddress, size: 40)
+            TokenIconView(symbol: tx.symbol ?? "ETH", accentHex: "00D632", size: 36)
 
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {

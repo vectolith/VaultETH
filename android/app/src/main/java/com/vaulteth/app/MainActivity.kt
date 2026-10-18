@@ -339,7 +339,12 @@ fun VaultApp(viewModel: VaultViewModel) {
                     )
                 }
                 ActiveScreen.HOME -> {
-                    when (currentTab) {
+                    Crossfade(
+                        targetState = currentTab,
+                        animationSpec = tween(durationMillis = 180),
+                        label = "tabTransition"
+                    ) { tab ->
+                    when (tab) {
                         NavigationTab.VAULT -> {
                             VaultHomeScreen(
                                 wallet = currentWallet,
@@ -358,6 +363,7 @@ fun VaultApp(viewModel: VaultViewModel) {
                         NavigationTab.WALLETS -> {
                             WalletsScreen(
                                 wallets = wallets,
+                                selectedNetwork = selectedNetwork,
                                 selectedWalletId = selectedWalletId,
                                 onSelectWallet = { viewModel.selectWallet(it) },
                                 onCreateWallet = { viewModel.createWallet("Vault #${wallets.size + 1}") },
@@ -377,6 +383,7 @@ fun VaultApp(viewModel: VaultViewModel) {
                         NavigationTab.SETTINGS -> {
                             SettingsScreen(selectedNetwork = selectedNetwork)
                         }
+                    }
                     }
                 }
             }

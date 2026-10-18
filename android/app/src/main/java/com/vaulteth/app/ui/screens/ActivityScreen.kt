@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.vaulteth.app.core.BlockchainNetwork
 import com.vaulteth.app.core.SentTransaction
 import com.vaulteth.app.core.TransactionStatus
-import com.vaulteth.app.ui.components.VaultIdenticon
+import com.vaulteth.app.ui.components.TokenIcon
 import com.vaulteth.app.ui.theme.*
 import java.text.SimpleDateFormat
 import java.util.*
@@ -146,7 +146,7 @@ fun ActivityScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    VaultIdenticon(address = tx.recipient, size = 40.dp)
+                                    TokenIcon(symbol = selectedNetwork.symbol, accentHex = selectedNetwork.accentHex, size = 36.dp)
                                     Spacer(modifier = Modifier.width(12.dp))
                                     Column {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
