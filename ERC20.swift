@@ -1,7 +1,5 @@
 import Foundation
 
-// MARK: - ERC-20 Token Model
-
 struct ERC20TokenContract: Hashable, Sendable {
     let chainID: UInt64
     let contractAddress: String
@@ -10,13 +8,8 @@ struct ERC20TokenContract: Hashable, Sendable {
     let decimals: Int
 }
 
-// MARK: - ERC-20 ABI
-
 enum ERC20ABI {
-    // balanceOf(address)
     private static let balanceOfSelector = "70a08231"
-
-    // transfer(address,uint256)
     static let transferSelector = Data([0xa9, 0x05, 0x9c, 0xbb])
 
     static func balanceOfCallData(ownerAddress: String) throws -> String {
@@ -37,20 +30,15 @@ enum ERC20ABI {
         guard let addressData = Data(vaultHex: validated), addressData.count == 20 else {
             throw WalletError.invalidAddress
         }
-
         var data = transferSelector
-        data.append(Data(repeating: 0, count: 12))
-        data.append(addressData)
+        data.append(Data(repeating: 0, count: 12) + addressData)
         data.append(amount.leftPadded(to: 32))
         return data
     }
 }
 
-// MARK: - Padding
-
 extension Data {
     func leftPadded(to length: Int) -> Data {
-        if count >= length { return self }
-        return Data(repeating: 0, count: length - count) + self
+        count >= length ? self : Data(repeating: 0, count: length - count) + self
     }
 }
