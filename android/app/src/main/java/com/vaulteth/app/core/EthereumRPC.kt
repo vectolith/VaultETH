@@ -27,6 +27,17 @@ class EthereumRPC(private val network: BlockchainNetwork) {
         parseHexBigInteger(result)
     }
 
+    suspend fun getERC20Balance(token: ERC20TokenContract, ownerAddress: String): BigInteger = withContext(Dispatchers.IO) {
+        require(network.chainId == token.chainId) { "Token network does not match the selected network" }
+        require(WalletEngine.isValidAddress(token.contractAddress)) { "Invalid ERC-20 contract address" }
+        require(token.contractAddress.substring(2).any { it != '0' }) { "Invalid ERC-20 contract address" }
+        val callObject = JSONObject().apply {
+            put("to", token.contractAddress)
+            put("data", ERC20ABI.balanceOfCallData(ownerAddress))
+        }
+        ERC20ABI.decodeBalance(executeRpc("eth_call", JSONArray().put(callObject).put("latest")))
+    }
+
     suspend fun getTransactionCount(address: String): BigInteger = withContext(Dispatchers.IO) {
         val result = executeRpc("eth_getTransactionCount", JSONArray().put(address).put("pending"))
         parseHexBigInteger(result)

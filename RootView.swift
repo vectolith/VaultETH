@@ -348,7 +348,7 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 10) {
             // Cash App-style hero: giant tabular balance straight on the background
             VStack(alignment: .leading, spacing: 6) {
-                Text("Vault Balance")
+                Text("Demo Portfolio Value")
                     .font(.caption2.weight(.bold))
                     .tracking(1.2)
                     .textCase(.uppercase)
@@ -551,7 +551,7 @@ struct HomeView: View {
     private var trendingTokensSection: some View {
         VStack(alignment: .leading, spacing: 9) {
             HStack {
-                Text("TRENDING")
+                Text("TRENDING · DEMO PRICES")
                     .font(.caption2.weight(.heavy))
                     .tracking(1.5)
                     .foregroundStyle(.secondary)
