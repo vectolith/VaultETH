@@ -177,3 +177,18 @@ final class WalletEngine: @unchecked Sendable {
         return output.encoded.vaultHex0x
     }
 }
+func signERC20Transfer(
+    token: ERC20TokenContract,
+    to: String,
+    amount: Data,
+    accountID: UUID
+) async throws -> String {
+    var mnemonicData = try await vault.loadData(id: accountID, reason: "Authorize sending \(token.symbol)")
+    defer { mnemonicData.resetBytes(in: 0..<mnemonicData.count) }
+
+    let callData = try ERC20ABI.transferCallData(to: to, amount: amount)
+    // Build EthereumSigningInput with contract call (to = token.address, data = callData)
+    // Use existing AnySigner + gas estimation / simulation path
+    // ... (reuse native transfer logic, set input.transaction.contractGeneric)
+    // Return signed raw transaction
+}
