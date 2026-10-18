@@ -21,9 +21,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.vaulteth.app.core.*
 import com.vaulteth.app.ui.screens.*
 import com.vaulteth.app.ui.theme.*
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.math.BigInteger
 
 class VaultViewModel(private val secureVault: SecureVault) : ViewModel() {
@@ -46,8 +48,34 @@ class VaultViewModel(private val secureVault: SecureVault) : ViewModel() {
     private val _transactions = MutableStateFlow<List<SentTransaction>>(emptyList())
     val transactions = _transactions.asStateFlow()
 
+    private val _priceHistory = MutableStateFlow<List<Double>>(emptyList())
+    val priceHistory = _priceHistory.asStateFlow()
+
     init {
         loadData()
+        fetchPriceHistory()
+    }
+
+    /// Live 24h USD price series for the home sparkline (CoinGecko public oracle).
+    fun fetchPriceHistory() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val series = try {
+                val url = java.net.URL("https://api.coingecko.com/api/v3/coins/ethereum/market_chart?vs_currency=usd&days=1")
+                val conn = url.openConnection() as java.net.HttpURLConnection
+                conn.connectTimeout = 8000
+                conn.readTimeout = 8000
+                conn.setRequestProperty("Accept", "application/json")
+                if (conn.responseCode == 200) {
+                    val body = conn.inputStream.bufferedReader().use { it.readText() }
+                    val json = org.json.JSONObject(body)
+                    val prices = json.getJSONArray("prices")
+                    (0 until prices.length()).map { prices.getJSONArray(it).getDouble(1) }
+                } else emptyList()
+            } catch (e: Exception) {
+                emptyList()
+            }
+            withContext(Dispatchers.Main) { _priceHistory.value = series }
+        }
     }
 
     private fun loadData() {
@@ -288,6 +316,7 @@ fun VaultApp(viewModel: VaultViewModel) {
     val balance by viewModel.balance.collectAsState()
     val isLoadingBalance by viewModel.isLoadingBalance.collectAsState()
     val transactions by viewModel.transactions.collectAsState()
+    val priceHistory by viewModel.priceHistory.collectAsState()
 
     val currentWallet = wallets.find { it.id == selectedWalletId }
 
@@ -359,9 +388,10 @@ fun VaultApp(viewModel: VaultViewModel) {
                                 selectedNetwork = selectedNetwork,
                                 balance = balance,
                                 isLoadingBalance = isLoadingBalance,
+                                priceHistory = priceHistory,
                                 recentTransactions = transactions,
                                 onSelectNetwork = { viewModel.selectNetwork(it) },
-                                onRefresh = { viewModel.refreshBalance() },
+                                onRefresh = { viewModel.refreshBalance(); viewModel.fetchPriceHistory() },
                                 onNavigateToSend = { activeScreen = ActiveScreen.SEND },
                                 onNavigateToReceive = { activeScreen = ActiveScreen.RECEIVE },
                                 onNavigateToScan = { activeScreen = ActiveScreen.SEND },

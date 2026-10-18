@@ -33,26 +33,49 @@ struct TransactionHistoryView: View {
         }
     }
 
+    private var activityHeader: some View {
+        HStack(alignment: .firstTextBaseline) {
+            (Text("Activity").foregroundStyle(.primary) + Text(".").foregroundStyle(Color.vaultMint))
+                .font(.system(size: 32, weight: .heavy, design: .rounded))
+            Spacer()
+            Menu {
+                Button {
+                    Task { await store.refreshPendingTransactions() }
+                } label: {
+                    Label("Refresh On-Chain Receipts", systemImage: "arrow.clockwise")
+                }
+                if !allTransactions.isEmpty {
+                    Divider()
+                    Button(role: .destructive) {
+                        showClearConfirmation = true
+                    } label: {
+                        Label("Clear Local History", systemImage: "trash")
+                    }
+                }
+            } label: {
+                Image(systemName: "ellipsis.circle")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Color.vaultMint)
+            }
+            .buttonStyle(PressableStyle())
+        }
+        .padding(.horizontal, 18)
+        .padding(.top, 2)
+    }
+
     var body: some View {
         Group {
             if allTransactions.isEmpty {
-                VStack(spacing: 16) {
-                    Image(systemName: "clock.arrow.circlepath")
-                        .font(.system(size: 48))
-                        .foregroundStyle(Color.vaultMint.opacity(0.5))
-                    Text("No Activity Yet")
-                        .font(.title3.bold())
-                        .foregroundStyle(.primary)
-                    Text("Broadcasted multi-chain transfers will appear here in real-time.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 32)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                VaultEmptyState(
+                    icon: "clock.arrow.circlepath",
+                    title: "No Activity Yet",
+                    message: "Broadcasted multi-chain transfers will appear here in real-time."
+                )
             } else {
                 ScrollView {
                     VStack(spacing: 14) {
+                        activityHeader
+
                         // Filter Pills
                         Picker("Filter", selection: $selectedFilter) {
                             ForEach(Filter.allCases) { filter in
@@ -103,35 +126,13 @@ struct TransactionHistoryView: View {
             }
         }
         .background(Color.vaultBackground.ignoresSafeArea())
-        .navigationTitle("Activity")
         .refreshable {
             await store.refreshPendingTransactions()
         }
         .task {
             await store.refreshPendingTransactions()
         }
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Menu {
-                    Button {
-                        Task { await store.refreshPendingTransactions() }
-                    } label: {
-                        Label("Refresh On-Chain Receipts", systemImage: "arrow.clockwise")
-                    }
-                    if !allTransactions.isEmpty {
-                        Divider()
-                        Button(role: .destructive) {
-                            showClearConfirmation = true
-                        } label: {
-                            Label("Clear Local History", systemImage: "trash")
-                        }
-                    }
-                } label: {
-                    Image(systemName: "ellipsis.circle")
-                        .foregroundStyle(Color.vaultCyan)
-                }
-            }
-        }
+        .toolbar(.hidden, for: .navigationBar)
         .sheet(item: $selectedTx) { tx in
             NavigationStack {
                 TransactionDetailSheet(tx: tx)

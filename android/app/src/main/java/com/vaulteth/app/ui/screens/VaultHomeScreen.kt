@@ -10,6 +10,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.ui.text.font.FontFamily
@@ -54,6 +60,7 @@ fun VaultHomeScreen(
     selectedNetwork: BlockchainNetwork,
     balance: String,
     isLoadingBalance: Boolean,
+    priceHistory: List<Double> = emptyList(),
     recentTransactions: List<SentTransaction>,
     onSelectNetwork: (BlockchainNetwork) -> Unit,
     onRefresh: () -> Unit,
@@ -220,6 +227,14 @@ fun VaultHomeScreen(
                             }
 
                             Spacer(modifier = Modifier.height(14.dp))
+
+                            if (priceHistory.size > 1 && !isDiscreetMode) {
+                                Sparkline(
+                                    points = priceHistory,
+                                    modifier = Modifier.fillMaxWidth().height(56.dp)
+                                )
+                                Spacer(modifier = Modifier.height(14.dp))
+                            }
 
                             // Compact account strip
                             Row(
@@ -992,6 +1007,54 @@ fun QuickActionTile(
             text = label,
             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
             color = VaultTextPrimary
+        )
+    }
+}
+
+/// Path-based sparkline drawn from a live price series.
+@Composable
+fun Sparkline(points: List<Double>, modifier: Modifier = Modifier) {
+    val lineColor = VaultMint
+    Canvas(modifier = modifier) {
+        if (points.size < 2) return@Canvas
+        val minV = points.min()
+        val maxV = points.max()
+        val span = max(maxV - minV, 0.0000001)
+        val stepX = size.width / (points.size - 1)
+        val inset = 4f
+
+        fun yFor(v: Double): Float =
+            size.height - inset - ((v - minV) / span).toFloat() * (size.height - inset * 2)
+
+        val linePath = Path().apply {
+            points.forEachIndexed { i, v ->
+                val x = i * stepX
+                val y = yFor(v)
+                if (i == 0) moveTo(x, y) else lineTo(x, y)
+            }
+        }
+        val fillPath = Path().apply {
+            addPath(linePath)
+            lineTo(size.width, size.height)
+            lineTo(0f, size.height)
+            close()
+        }
+
+        drawPath(
+            path = fillPath,
+            brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                colors = listOf(lineColor.copy(alpha = 0.20f), lineColor.copy(alpha = 0f))
+            )
+        )
+        drawPath(
+            path = linePath,
+            color = lineColor,
+            style = Stroke(width = 2f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        )
+        drawCircle(
+            color = lineColor,
+            radius = 4f,
+            center = Offset(size.width - 2f, yFor(points.last()))
         )
     }
 }

@@ -12,6 +12,9 @@ struct WalletsView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
+                // Editorial masthead
+                VaultHeader(title: "Vaults")
+
                 // Portfolio summary hero
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
@@ -49,6 +52,17 @@ struct WalletsView: View {
                 .padding(16)
                 .vaultCard(cornerRadius: 18)
 
+                if store.accounts.isEmpty {
+                    VaultEmptyState(
+                        icon: "wallet.pass",
+                        title: "No Vaults Yet",
+                        message: "Create your first self-custodial vault. Keys are generated on device and never leave it.",
+                        actionTitle: "Create Vault"
+                    ) {
+                        showAdd = true
+                    }
+                }
+
                 // Vault Cards
                 ForEach(store.accounts) { account in
                     VaultCardRow(
@@ -70,17 +84,7 @@ struct WalletsView: View {
         }
         .background(Color.vaultBackground.ignoresSafeArea())
         .refreshable { await store.refreshBalance() }
-        .navigationTitle("Vaults")
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    showAdd = true
-                } label: {
-                    Image(systemName: "plus")
-                        .foregroundStyle(Color.vaultMint)
-                }
-            }
-        }
+        .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showAdd) { AddWalletView() }
         .sheet(item: $viewingRecoveryPhraseFor) { account in
             NavigationStack {
