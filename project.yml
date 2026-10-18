@@ -50,6 +50,7 @@ targets:
         NSFaceIDUsageDescription: VaultETH uses Face ID to protect your recovery phrase and to authorize sending ETH.
         NSCameraUsageDescription: VaultETH uses your camera to scan Ethereum address and ENS payment QR codes.
         ITSAppUsesNonExemptEncryption: false
+        UIUserInterfaceStyle: Dark
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.vaulteth.app

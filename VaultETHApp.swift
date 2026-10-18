@@ -7,6 +7,7 @@ struct VaultETHApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                .preferredColorScheme(.dark)
                 .environmentObject(store)
                 .task { await store.refreshBalance() }
         }

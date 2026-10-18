@@ -1171,6 +1171,10 @@ struct SettingsView: View {
                 LabeledContent("Custody", value: "100% Self-Custodial")
             }
         }
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .background(Color.vaultBackground.ignoresSafeArea())
+        .listRowBackground(Color.vaultSurfaceElevated)
         .navigationTitle("Settings")
         .sheet(isPresented: $showNetworkPicker) {
             NavigationStack { NetworkPickerSheet() }

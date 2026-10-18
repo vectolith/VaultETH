@@ -39,9 +39,10 @@ struct TransactionHistoryView: View {
                 VStack(spacing: 16) {
                     Image(systemName: "clock.arrow.circlepath")
                         .font(.system(size: 48))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(Color.vaultMint.opacity(0.5))
                     Text("No Activity Yet")
                         .font(.title3.bold())
+                        .foregroundStyle(.primary)
                     Text("Broadcasted multi-chain transfers will appear here in real-time.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
