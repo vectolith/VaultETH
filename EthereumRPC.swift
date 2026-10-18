@@ -149,7 +149,8 @@ struct EthereumRPC: Sendable {
         guard network.chainID == token.chainID else { throw WalletError.wrongNetwork }
         let contractAddress = try WalletEngine.validateRecipient(token.contractAddress)
         let callData = try ERC20ABI.balanceOfCallData(ownerAddress: ownerAddress)
-        return try ERC20ABI.decodeBalance(ethCall(to: contractAddress, data: callData))
+        let result = try await ethCall(to: contractAddress, data: callData)
+        return try ERC20ABI.decodeBalance(result)
     }
 
     func simulateTransaction(from: String,

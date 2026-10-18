@@ -56,6 +56,22 @@ class WalletEngineTest {
     }
 
     @Test
+    fun testERC20BalanceOfEncodingAndDecoding() {
+        val owner = "0xde0B295669a9FD93d5F28D9Ec85E40f4cb697BAe"
+        val calldata = com.vaulteth.app.core.ERC20ABI.balanceOfCallData(owner)
+        assertEquals("0x70a08231" + "0".repeat(24) + "de0b295669a9fd93d5f28d9ec85e40f4cb697bae", calldata)
+
+        val result = "0x" + "0".repeat(48) + "0de0b6b3a7640000"
+        assertEquals(BigInteger("1000000000000000000"), com.vaulteth.app.core.ERC20ABI.decodeBalance(result))
+        assertThrows(IllegalArgumentException::class.java) {
+            com.vaulteth.app.core.ERC20ABI.balanceOfCallData("0x1234")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            com.vaulteth.app.core.ERC20ABI.decodeBalance("0x01")
+        }
+    }
+
+    @Test
     fun testENSUtilsAndWalletAccountWithENS() {
         // Normalization
         assertEquals("vitalik.eth", com.vaulteth.app.core.ENSUtils.normalizeENSName("vitalik"))
@@ -81,4 +97,3 @@ class WalletEngineTest {
         assertEquals("vitalik.eth", wallet.importedEnsName)
     }
 }
-
