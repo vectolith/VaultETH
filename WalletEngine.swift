@@ -176,19 +176,57 @@ final class WalletEngine: @unchecked Sendable {
         guard !output.encoded.isEmpty else { throw WalletError.signingFailed }
         return output.encoded.vaultHex0x
     }
-}
-func signERC20Transfer(
-    token: ERC20TokenContract,
-    to: String,
-    amount: Data,
-    accountID: UUID
-) async throws -> String {
-    var mnemonicData = try await vault.loadData(id: accountID, reason: "Authorize sending \(token.symbol)")
-    defer { mnemonicData.resetBytes(in: 0..<mnemonicData.count) }
 
-    let callData = try ERC20ABI.transferCallData(to: to, amount: amount)
-    // Build EthereumSigningInput with contract call (to = token.address, data = callData)
-    // Use existing AnySigner + gas estimation / simulation path
-    // ... (reuse native transfer logic, set input.transaction.contractGeneric)
-    // Return signed raw transaction
+    // MARK: - ERC-20 Transfer
+
+    func signERC20Transfer(
+        token: ERC20TokenContract,
+        to recipient: String,
+        amount: Data,
+        accountID: UUID,
+        network: BlockchainNetwork,
+        nonce: Data,
+        gasLimit: Data,
+        maxFeePerGas: Data,
+        maxPriorityFeePerGas: Data
+    ) async throws -> String {
+        guard network.chainID == token.chainID else { throw WalletError.wrongNetwork }
+
+        var mnemonicData = try await vault.loadData(
+            id: accountID,
+            reason: "Authorize sending \(token.symbol)"
+        )
+        defer { mnemonicData.resetBytes(in: 0..<mnemonicData.count) }
+
+        let callData = try ERC20ABI.transferCallData(to: recipient, amount: amount)
+
+        guard let phrase = String(data: mnemonicData, encoding: .utf8),
+              let wallet = HDWallet(mnemonic: phrase, passphrase: ""),
+              let privateKey = wallet.getKeyForCoin(coin: .ethereum) else {
+            throw WalletError.signingFailed
+        }
+
+        var keyData = privateKey.data
+        defer { keyData.resetBytes(in: 0..<keyData.count) }
+
+        let input = EthereumSigningInput.with {
+            $0.chainID = Data(Wei.from(network.chainID))
+            $0.nonce = nonce
+            $0.txMode = .enveloped
+            $0.gasLimit = gasLimit
+            $0.maxFeePerGas = maxFeePerGas
+            $0.maxInclusionFeePerGas = maxPriorityFeePerGas
+            $0.toAddress = token.contractAddress
+            $0.privateKey = keyData
+            $0.transaction = EthereumTransaction.with {
+                $0.contractGeneric = EthereumTransaction.ContractGeneric.with {
+                    $0.data = callData
+                }
+            }
+        }
+
+        let output: EthereumSigningOutput = AnySigner.sign(input: input, coin: .ethereum)
+        guard !output.encoded.isEmpty else { throw WalletError.signingFailed }
+        return output.encoded.vaultHex0x
+    }
 }
