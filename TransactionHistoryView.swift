@@ -125,7 +125,7 @@ struct TransactionHistoryView: View {
                 }
             }
         }
-        .background(Color.vaultBackground.ignoresSafeArea())
+        .background(VaultCarbonBackground().ignoresSafeArea())
         .refreshable {
             await store.refreshPendingTransactions()
         }
@@ -281,7 +281,7 @@ private struct TransactionDetailSheet: View {
             }
             .padding(16)
         }
-        .background(Color.vaultBackground.ignoresSafeArea())
+        .background(VaultCarbonBackground().ignoresSafeArea())
         .navigationTitle("Transaction Details")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

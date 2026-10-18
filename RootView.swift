@@ -33,13 +33,12 @@ struct RootView: View {
             .animation(.easeInOut(duration: 0.18), value: selectedTab)
 
             vaultTabBar
-                .background(Color.vaultSurface.ignoresSafeArea(edges: .bottom))
         }
         .tint(.vaultMint)
         .overlay {
             if store.accounts.isEmpty {
                 WelcomeView()
-                    .background(Color.vaultBackground.ignoresSafeArea())
+                    .background(VaultCarbonBackground().ignoresSafeArea())
             }
         }
     }
@@ -51,8 +50,17 @@ struct RootView: View {
             tabButton(.activity, "Activity", active: "clock.arrow.circlepath", inactive: "clock")
             tabButton(.settings, "Settings", active: "gearshape.fill", inactive: "gearshape")
         }
-        .padding(.top, 6)
-        .background(Color.vaultSurface)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 9)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 30, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
+        )
+        .shadow(color: Color.black.opacity(0.55), radius: 22, x: 0, y: 10)
+        .padding(.horizontal, 14)
+        .padding(.top, 8)
+        .padding(.bottom, 8)
     }
 
     private func tabButton(_ tab: VaultTab, _ title: String, active: String, inactive: String) -> some View {
@@ -60,7 +68,12 @@ struct RootView: View {
             UISelectionFeedbackGenerator().selectionChanged()
             selectedTab = tab
         } label: {
-            VStack(spacing: 3) {
+            VStack(spacing: 4) {
+                Circle()
+                    .fill(Color.vaultMint)
+                    .frame(width: 5, height: 5)
+                    .shadow(color: Color.vaultMint.opacity(0.85), radius: 4)
+                    .opacity(selectedTab == tab ? 1 : 0)
                 Image(systemName: selectedTab == tab ? active : inactive)
                     .font(.system(size: 19))
                 Text(title)
@@ -171,7 +184,7 @@ struct HomeView: View {
             .padding(.horizontal, 18)
             .padding(.vertical, 12)
         }
-        .background(Color.vaultBackground.ignoresSafeArea())
+        .background(VaultCarbonBackground().ignoresSafeArea())
         .refreshable {
             await refreshWalletData()
         }
@@ -471,7 +484,7 @@ struct HomeView: View {
 
     private var coreActionButtons: some View {
         HStack(spacing: 10) {
-            bigActionButton(title: "Send", systemImage: "arrow.up.right", isProminent: false) {
+            bigActionButton(title: "Send", systemImage: "arrow.up.right", isProminent: true) {
                 sendInitialRecipient = ""
                 sendInitialAmount = ""
                 showSendSheet = true
@@ -481,7 +494,7 @@ struct HomeView: View {
                 showReceiveSheet = true
             }
 
-            bigActionButton(title: "Buy", systemImage: "plus", isProminent: true) {
+            bigActionButton(title: "Buy", systemImage: "plus", isProminent: false) {
                 showBuySheet = true
             }
         }
@@ -492,22 +505,43 @@ struct HomeView: View {
             VStack(spacing: 7) {
                 Image(systemName: systemImage)
                     .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(isProminent ? Color.vaultMint : .primary)
+                    .foregroundStyle(isProminent ? Color.black : .primary)
                     .frame(width: 36, height: 36)
                     .background(
-                        Circle().fill(isProminent ? Color.vaultMint.opacity(0.18) : Color.white.opacity(0.07))
+                        Circle().fill(isProminent ? Color.black.opacity(0.14) : Color.white.opacity(0.07))
                     )
                     .overlay(
-                        Circle().strokeBorder(isProminent ? Color.vaultMint.opacity(0.4) : Color.white.opacity(0.12), lineWidth: 1)
+                        Circle().strokeBorder(isProminent ? Color.clear : Color.white.opacity(0.12), lineWidth: 1)
                     )
 
                 Text(title)
                     .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(isProminent ? Color.black : .primary)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 10)
-            .vaultGlass(cornerRadius: 16)
+            .background(
+                Group {
+                    if isProminent {
+                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            .fill(
+                                LinearGradient(
+                                    colors: [Color(red: 0, green: 0.90, blue: 0.23), Color(red: 0, green: 0.72, blue: 0.17)],
+                                    startPoint: .top, endPoint: .bottom
+                                )
+                            )
+                    } else {
+                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            .fill(Color.vaultCardSurface.opacity(0.55))
+                            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                    .strokeBorder(Color.vaultBorder, lineWidth: 1)
+                            )
+                    }
+                }
+            )
+            .shadow(color: isProminent ? Color.vaultMint.opacity(0.30) : Color.black.opacity(0.35), radius: isProminent ? 16 : 10, x: 0, y: 6)
         }
         .buttonStyle(.plain)
     }
@@ -1212,7 +1246,7 @@ struct SettingsView: View {
             .scrollContentBackground(.hidden)
             .listRowBackground(Color.vaultSurfaceElevated)
         }
-        .background(Color.vaultBackground.ignoresSafeArea())
+        .background(VaultCarbonBackground().ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showNetworkPicker) {
             NavigationStack { NetworkPickerSheet() }
@@ -1632,7 +1666,7 @@ struct TokenDetailSheet: View {
             .padding(18)
         }
         .task(id: selectedTimeframe) { await loadChart() }
-        .background(Color.vaultBackground.ignoresSafeArea())
+        .background(VaultCarbonBackground().ignoresSafeArea())
         .navigationTitle(token.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -1778,7 +1812,7 @@ struct PriceAlertsSheet: View {
             }
             .padding(18)
         }
-        .background(Color.vaultBackground.ignoresSafeArea())
+        .background(VaultCarbonBackground().ignoresSafeArea())
         .navigationTitle("Price Alerts")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

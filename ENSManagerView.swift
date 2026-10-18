@@ -87,7 +87,7 @@ struct ENSManagerView: View {
                 .padding(.horizontal, 18)
                 .padding(.vertical, 14)
             }
-            .background(Color.vaultBackground.ignoresSafeArea())
+            .background(VaultCarbonBackground().ignoresSafeArea())
             .navigationTitle("ENS Identity (.eth)")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

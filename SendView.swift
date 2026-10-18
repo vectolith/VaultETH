@@ -75,7 +75,7 @@ struct SendView: View {
             .padding(.horizontal, 18)
             .padding(.vertical, 12)
         }
-        .background(Color.vaultBackground.ignoresSafeArea())
+        .background(VaultCarbonBackground().ignoresSafeArea())
         .navigationTitle("Send \(store.selectedNetwork.symbol)")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -400,7 +400,7 @@ struct ReviewTransferView: View {
             }
             .padding(20)
         }
-        .background(Color.vaultBackground.ignoresSafeArea())
+        .background(VaultCarbonBackground().ignoresSafeArea())
         .navigationTitle("Confirm Transfer")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

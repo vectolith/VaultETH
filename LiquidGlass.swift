@@ -84,7 +84,23 @@ struct VaultGlass: ViewModifier {
                     }
                 }
             )
-            .shadow(color: Color.black.opacity(0.30), radius: 10, x: 0, y: 4)
+            .shadow(color: Color.black.opacity(0.45), radius: 18, x: 0, y: 10)
+    }
+}
+
+// MARK: - Carbon Glass Aurora Background
+
+/// Deep obsidian base with a faint mint aurora bleeding in from the top edge.
+struct VaultCarbonBackground: View {
+    var body: some View {
+        ZStack {
+            Color.vaultBackground
+            LinearGradient(
+                colors: [Color.vaultMint.opacity(0.10), Color.vaultMint.opacity(0.0)],
+                startPoint: .top,
+                endPoint: UnitPoint(x: 0.5, y: 0.42)
+            )
+        }
     }
 }
 
@@ -113,7 +129,7 @@ struct VaultCardModifier: ViewModifier {
                     lineWidth: 1
                 )
             )
-            .shadow(color: Color.black.opacity(0.35), radius: 12, x: 0, y: 6)
+            .shadow(color: Color.black.opacity(0.50), radius: 20, x: 0, y: 10)
     }
 }
 

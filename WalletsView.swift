@@ -9,6 +9,39 @@ struct WalletsView: View {
     @State private var viewingRecoveryPhraseFor: WalletAccount?
     @State private var managingENSFor: WalletAccount?
 
+    /// Carbon Glass allocation bar: share of total portfolio value per token.
+    private var allocationBar: some View {
+        let assets = store.tokens.filter { $0.fiatValueUSD > 0 }
+        let total = assets.reduce(0.0) { $0 + $1.fiatValueUSD }
+        let top = assets.sorted { $0.fiatValueUSD > $1.fiatValueUSD }.prefix(4)
+        return VStack(alignment: .leading, spacing: 8) {
+            GeometryReader { geo in
+                HStack(spacing: 2) {
+                    ForEach(Array(top), id: \.id) { asset in
+                        Rectangle()
+                            .fill(Color(hex: asset.accentHex))
+                            .frame(width: max(4, geo.size.width * CGFloat(asset.fiatValueUSD / max(total, 0.01)) - 2))
+                    }
+                }
+            }
+            .frame(height: 6)
+            .clipShape(Capsule())
+
+            HStack(spacing: 12) {
+                ForEach(Array(top), id: \.id) { asset in
+                    HStack(spacing: 4) {
+                        Circle()
+                            .fill(Color(hex: asset.accentHex))
+                            .frame(width: 5, height: 5)
+                        Text(asset.symbol)
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+        }
+    }
+
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
@@ -49,6 +82,9 @@ struct WalletsView: View {
                     Text("\(store.accounts.count) Active \(store.accounts.count == 1 ? "Vault" : "Vaults") · \(store.accounts.filter { $0.importedENSName != nil }.count) ENS Linked")
                         .font(.caption)
                         .foregroundStyle(.tertiary)
+
+                    allocationBar
+                        .padding(.top, 6)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(16)
@@ -84,7 +120,7 @@ struct WalletsView: View {
             .padding(.horizontal, 18)
             .padding(.vertical, 12)
         }
-        .background(Color.vaultBackground.ignoresSafeArea())
+        .background(VaultCarbonBackground().ignoresSafeArea())
         .refreshable { await store.refreshBalance() }
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showAdd) { AddWalletView() }
@@ -361,7 +397,7 @@ struct AddWalletView: View {
                 }
                 .padding(16)
             }
-            .background(Color.vaultBackground.ignoresSafeArea())
+            .background(VaultCarbonBackground().ignoresSafeArea())
             .navigationTitle(importMode ? "Import Vault" : "Create Vault")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -514,7 +550,7 @@ struct RecoveryPhraseView: View {
             }
             .padding(16)
         }
-        .background(Color.vaultBackground.ignoresSafeArea())
+        .background(VaultCarbonBackground().ignoresSafeArea())
         .navigationTitle("Secret Recovery Phrase")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
