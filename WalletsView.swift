@@ -69,6 +69,7 @@ struct WalletsView: View {
             .padding(.vertical, 12)
         }
         .background(Color.vaultBackground.ignoresSafeArea())
+        .refreshable { await store.refreshBalance() }
         .navigationTitle("Vaults")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
