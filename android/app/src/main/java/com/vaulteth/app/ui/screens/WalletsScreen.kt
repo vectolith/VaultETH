@@ -117,7 +117,7 @@ fun WalletsScreen(
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "${'$'}{wallets.size} Active ${'$'}{if (wallets.size == 1) "Vault" else "Vaults"}",
+                        text = if (wallets.size == 1) "1 Active Vault" else "${wallets.size} Active Vaults",
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         color = VaultTextPrimary
                     )
