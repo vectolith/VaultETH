@@ -115,9 +115,9 @@ private struct VaultCardRow: View {
 
     var body: some View {
         Button(action: onSelect) {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .top) {
-                    VaultIdenticon(address: account.address, size: 44, showGlow: isSelected)
+                    VaultIdenticon(address: account.address, size: 36, showGlow: isSelected)
 
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(spacing: 6) {
@@ -229,8 +229,8 @@ private struct VaultCardRow: View {
                     }
                 }
             }
-            .padding(18)
-            .vaultCard(cornerRadius: 22, highlight: isSelected ? LinearGradient(
+            .padding(14)
+            .vaultCard(cornerRadius: 18, highlight: isSelected ? LinearGradient(
                 colors: [Color.vaultMint.opacity(0.8), Color.vaultMint.opacity(0.2)],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
@@ -256,7 +256,7 @@ struct AddWalletView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 24) {
+                VStack(spacing: 16) {
                     Picker("Mode", selection: $importMode) {
                         Text("Create New").tag(false)
                         Text("Import Phrase").tag(true)
@@ -309,7 +309,7 @@ struct AddWalletView: View {
                                 .multilineTextAlignment(.center)
                                 .padding(.horizontal, 16)
                         }
-                        .padding(20)
+                        .padding(16)
                         .vaultGlass(cornerRadius: 20)
                     }
 
@@ -335,7 +335,7 @@ struct AddWalletView: View {
                     .vaultButton(.prominent)
                     .disabled(isWorking || (importMode && phrase.trimmingCharacters(in: .whitespaces).isEmpty))
                 }
-                .padding(20)
+                .padding(16)
             }
             .background(Color.vaultBackground.ignoresSafeArea())
             .navigationTitle(importMode ? "Import Vault" : "Create Vault")
@@ -488,7 +488,7 @@ struct RecoveryPhraseView: View {
                     Text(errorMessage).font(.caption).foregroundStyle(.red)
                 }
             }
-            .padding(20)
+            .padding(16)
         }
         .background(Color.vaultBackground.ignoresSafeArea())
         .navigationTitle("Secret Recovery Phrase")

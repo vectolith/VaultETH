@@ -135,7 +135,7 @@ cd android
 │   ├── privacy.html          # Standalone privacy policy page
 │   ├── support.html          # Standalone support and FAQ page
 │   ├── _headers              # Security & caching headers
-│   └── assets/               # Marketing banners and App Store screenshot mockups
+│   └── assets/               # Marketing banner and real App Store screenshot captures
 ├── SUBMISSION_KIT.md         # Complete App Store Connect & Google Play metadata and questionnaires
 ├── APP_STORE_CHECKLIST.md    # Pre-flight App Store checklist and guidelines
 ├── PRIVACY_POLICY.md         # Repository privacy policy

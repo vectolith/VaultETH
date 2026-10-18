@@ -49,9 +49,10 @@ This document tracks all App Store submission requirements for VaultETH, disting
 
 ### D. Screenshots & Marketing Assets (✅ Prepared in Repository)
 - [x] **Marketing Promo Banner (16:9):** [`docs/assets/promo-banner.jpg`](docs/assets/promo-banner.jpg) — High-res promotional graphic for App Store featured spots and web showcase.
-- [x] **Screenshot 1 (Dashboard & Portfolio):** [`docs/assets/appstore-screen-1.jpg`](docs/assets/appstore-screen-1.jpg) — iPhone 16 Pro mockup showing multi-chain balances, liquid glass cards, and asset breakdown.
-- [x] **Screenshot 2 (Send Flow & Simulation):** [`docs/assets/appstore-screen-2.jpg`](docs/assets/appstore-screen-2.jpg) — iPhone 16 Pro mockup showcasing transaction simulation badge, ENS resolution, and Face ID authorization.
-- [x] **Screenshot 3 (Receive & Identity):** [`docs/assets/appstore-screen-3.jpg`](docs/assets/appstore-screen-3.jpg) — iPhone 16 Pro mockup showing high-contrast QR code, ENS domain pill, and multi-chain address selectors.
+- [x] **Screenshot 1 (Vault Home):** [`docs/assets/appstore-screen-1.jpg`](docs/assets/appstore-screen-1.jpg) — real iPhone 15 Pro simulator capture: compact balance hero, action tiles, real token icons, trending row.
+- [x] **Screenshot 2 (Wallets):** [`docs/assets/appstore-screen-2.jpg`](docs/assets/appstore-screen-2.jpg) — real simulator capture of the multi-wallet manager.
+- [x] **Screenshot 3 (Activity):** [`docs/assets/appstore-screen-3.jpg`](docs/assets/appstore-screen-3.jpg) — real simulator capture of transaction history.
+- [x] **Screenshot 4 (Settings):** [`docs/assets/appstore-screen-4.jpg`](docs/assets/appstore-screen-4.jpg) — real simulator capture of settings, network and security controls.
 
 ---
 
