@@ -23,6 +23,17 @@ final class WalletEngineTests: XCTestCase {
         XCTAssertFalse(EthereumRPC.isSecureEndpoint("not-a-url"))
     }
 
+    func testERC20BalanceOfEncodingAndDecoding() throws {
+        let owner = "0xde0B295669a9FD93d5F28D9Ec85E40f4cb697BAe"
+        let calldata = try ERC20ABI.balanceOfCallData(ownerAddress: owner)
+        XCTAssertEqual(calldata, "0x70a08231" + String(repeating: "0", count: 24) + "de0b295669a9fd93d5f28d9ec85e40f4cb697bae")
+
+        let result = "0x" + String(repeating: "0", count: 48) + "0de0b6b3a7640000"
+        XCTAssertEqual(try ERC20ABI.decodeBalance(result), Data(vaultHex: result)!)
+        XCTAssertThrowsError(try ERC20ABI.balanceOfCallData(ownerAddress: "0x1234"))
+        XCTAssertThrowsError(try ERC20ABI.decodeBalance("0x01"))
+    }
+
     func testParsePaymentURI() {
         let uri1 = WalletEngine.parsePaymentURI("ethereum:0x9858EfFD232B4033E47d90003D41EC34EcaEda94?value=1000000000000000000")
         XCTAssertEqual(uri1.recipient, "0x9858EfFD232B4033E47d90003D41EC34EcaEda94")

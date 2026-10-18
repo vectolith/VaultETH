@@ -240,6 +240,14 @@ data class TokenItem(
     val accentHex: Long
 )
 
+data class ERC20TokenContract(
+    val chainId: Long,
+    val contractAddress: String,
+    val name: String,
+    val symbol: String,
+    val decimals: Int
+)
+
 val DefaultTokenAssets: List<TokenItem> = listOf(
     TokenItem("eth", "ETH", "Ethereum", "$2,501.10", "+1.81%", true, "4.8250 ETH", "$12,067.81", 0xFF627EEA),
     TokenItem("btc", "BTC", "Bitcoin", "$83,222.52", "+1.17%", true, "0.1850 BTC", "$15,396.17", 0xFFF7931A),
@@ -304,5 +312,4 @@ val DefaultPriceAlerts: List<PriceAlertItem> = listOf(
         note = "Take-profit threshold"
     )
 )
-
 

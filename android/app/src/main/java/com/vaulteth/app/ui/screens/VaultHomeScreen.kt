@@ -388,7 +388,7 @@ fun VaultHomeScreen(
             item {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        text = "TRENDING",
+                        text = "TRENDING · DEMO PRICES",
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontWeight = FontWeight.ExtraBold,
                             letterSpacing = 2.sp

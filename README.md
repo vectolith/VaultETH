@@ -27,6 +27,8 @@ VaultETH is an executive, self-custodial multi-chain wallet engineered for sover
 
 Outgoing sends are currently supported only for native assets on the listed EVM networks. Solana and Bitcoin addresses are derived for receiving deposits only; VaultETH cannot sign or broadcast Solana or Bitcoin transactions. ERC-20/token transfers are not currently supported.
 
+The iOS and Android codebases include ERC-20 token metadata and read-only `balanceOf` call foundations. These helpers do not enable token transfers, approvals, or swaps.
+
 ## Demo Data and Unavailable Features
 
 The token list, holdings, USD prices, percentage changes, charts, and portfolio total shown in the apps are static demo data. They are not live market data and are not read from your wallet. The separate native-currency balance is queried from the selected EVM network.
@@ -115,6 +117,7 @@ cd android
 ├── PrivacyInfo.xcprivacy     # Apple privacy manifest (CA92.1 required reason)
 ├── *.swift                   # Native iOS Swift & SwiftUI application source files
 │   ├── VaultETHApp.swift     # App entry point
+│   ├── ERC20.swift           # ERC-20 metadata and read-only balance ABI helpers
 │   ├── RootView.swift        # 4-tab cockpit & sheet orchestration
 │   ├── Models.swift          # Multi-chain network definitions & transaction models
 │   ├── WalletEngine.swift    # TrustWalletCore signing & derivation
@@ -140,7 +143,8 @@ cd android
 ├── APP_STORE_CHECKLIST.md    # Pre-flight App Store checklist and guidelines
 ├── PRIVACY_POLICY.md         # Repository privacy policy
 ├── SUPPORT.md                # Non-custodial support and FAQ guide
-└── SECURITY.md               # Security release gates and disclosures
+├── SECURITY.md               # Security release gates and disclosures
+└── THREAT_MODEL.md           # Assets, trust boundaries, mitigations, and residual risks
 ```
 
 ---
