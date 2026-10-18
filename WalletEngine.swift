@@ -199,10 +199,10 @@ final class WalletEngine: @unchecked Sendable {
         let callData = try ERC20ABI.transferCallData(to: recipient, amount: amount)
 
         guard let phrase = String(data: mnemonicData, encoding: .utf8),
-              let wallet = HDWallet(mnemonic: phrase, passphrase: ""),
-              let privateKey = wallet.getKeyForCoin(coin: .ethereum) else {
+              let wallet = HDWallet(mnemonic: phrase, passphrase: "") else {
             throw WalletError.signingFailed
         }
+        let privateKey = wallet.getKeyForCoin(coin: .ethereum)
 
         var keyData = privateKey.data
         defer { keyData.resetBytes(in: 0..<keyData.count) }
