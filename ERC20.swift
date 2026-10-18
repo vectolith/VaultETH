@@ -9,18 +9,15 @@ struct ERC20TokenContract: Hashable, Sendable {
 }
 
 enum ERC20ABI {
-    private static let balanceOfSelector = "70a08231"
+    static let transferSelector = Data([0xa9, 0x05, 0x9c, 0xbb]) // transfer(address,uint256)
 
-    static func balanceOfCallData(ownerAddress: String) throws -> String {
-        let address = try WalletEngine.validateRecipient(ownerAddress)
-        let word = String(address.dropFirst(2)).lowercased()
-        return "0x\(balanceOfSelector)\(String(repeating: "0", count: 64 - word.count))\(word)"
-    }
-
-    static func decodeBalance(_ result: String) throws -> Data {
-        guard let balance = Data(vaultHex: result), balance.count == 32 else {
-            throw WalletError.rpcMalformedResult
+    static func transferCallData(to: String, amount: Data) throws -> Data {
+        guard let toAddress = Data(vaultHex: to), toAddress.count == 20 else {
+            throw WalletError.invalidAddress
         }
-        return balance
+        var data = transferSelector
+        data.append(Data(repeating: 0, count: 12) + toAddress) // left-pad address to 32 bytes
+        data.append(amount.leftPadded(to: 32))
+        return data
     }
 }
