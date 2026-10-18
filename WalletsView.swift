@@ -146,11 +146,9 @@ private struct VaultCardRow: View {
                             }
                         }
 
-                        Text(account.address)
+                        Text(shortAddress(account.address))
                             .font(.caption.monospaced())
                             .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
                     }
 
                     Spacer()
@@ -512,4 +510,9 @@ struct RecoveryPhraseView: View {
             errorMessage = error.localizedDescription
         }
     }
+}
+
+private func shortAddress(_ addr: String) -> String {
+    guard addr.count > 12 else { return addr }
+    return "\(addr.prefix(6))…\(addr.suffix(4))"
 }
