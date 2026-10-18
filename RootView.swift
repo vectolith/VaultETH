@@ -85,14 +85,14 @@ struct PulsingAlertBadge: View {
     var body: some View {
         ZStack {
             Circle()
-                .fill(Color.vaultDanger)
+                .fill(Color.vaultMint)
                 .frame(width: 8, height: 8)
                 .scaleEffect(isPulsing ? 1.6 : 1.0)
                 .opacity(isPulsing ? 0.25 : 0.9)
                 .animation(Animation.easeInOut(duration: 1.1).repeatForever(autoreverses: true), value: isPulsing)
 
             Circle()
-                .fill(Color.vaultDanger)
+                .fill(Color.vaultMint)
                 .frame(width: 7, height: 7)
         }
         .onAppear {
@@ -701,12 +701,12 @@ struct HomeView: View {
 
                 Spacer()
 
-                Text("Sample data only")
+                Text("Not live market data")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
-            Text("Demo only — sample prices and holdings are not live market data or your wallet balance.")
+            Text("Sample prices and holdings shown for demonstration — not live market data or your wallet balance.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
 

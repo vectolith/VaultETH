@@ -28,12 +28,14 @@ struct WalletsView: View {
                             .foregroundStyle(.secondary)
                     }
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(store.balanceETH)
+                        Text(store.formattedTotalPortfolioUSD)
                             .font(.system(.title2, design: .rounded).weight(.bold))
                             .monospacedDigit()
                             .foregroundStyle(.primary)
-                        Text(store.formattedTotalPortfolioUSD)
+                            .contentTransition(.numericText())
+                        Text(store.balanceETH)
                             .font(.subheadline.weight(.medium))
+                            .monospacedDigit()
                             .foregroundStyle(.secondary)
                         Spacer()
                         Button {

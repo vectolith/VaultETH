@@ -39,7 +39,11 @@ final class WalletStore: ObservableObject {
     }
 
     var formattedTotalPortfolioUSD: String {
-        String(format: "$%.2f", totalPortfolioUSD)
+        let f = NumberFormatter()
+        f.numberStyle = .decimal
+        f.minimumFractionDigits = 2
+        f.maximumFractionDigits = 2
+        return "$" + (f.string(from: NSNumber(value: totalPortfolioUSD)) ?? String(format: "%.2f", totalPortfolioUSD))
     }
 
     // Multi-Chain State
