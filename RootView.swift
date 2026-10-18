@@ -124,6 +124,7 @@ struct HomeView: View {
 
     private func refreshWalletData() async {
         await store.refreshBalance()
+        await store.refreshHeroSparkline()
         if store.selectedNetwork.chainID == 1 {
             await store.refreshENS()
         }
@@ -133,6 +134,9 @@ struct HomeView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 14) {
+                // Editorial masthead with contextual actions
+                editorialHeader
+
                 // Interactive Multi-Chain Network Selector
                 networkSelectorButton
 
@@ -171,70 +175,10 @@ struct HomeView: View {
         .refreshable {
             await refreshWalletData()
         }
+        .task { await refreshWalletData() }
         .navigationTitle(store.selectedAccount?.name ?? "VaultETH")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                HStack(spacing: 7) {
-                    Image("VaultLogo")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 25, height: 25)
-                        .clipShape(RoundedRectangle(cornerRadius: 7))
-                    Text("VaultETH")
-                        .font(.headline.weight(.bold))
-                        .foregroundStyle(Color.primary)
-                    Button {
-                        Task { await refreshWalletData() }
-                    } label: {
-                        Image(systemName: "arrow.clockwise")
-                            .foregroundStyle(Color.vaultMint)
-                    }
-                    .accessibilityLabel("Refresh wallet")
-                }
-            }
-
-            ToolbarItem(placement: .topBarLeading) {
-                Button {
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                        isDiscreetMode.toggle()
-                    }
-                } label: {
-                    Image(systemName: isDiscreetMode ? "eye.slash.fill" : "eye.fill")
-                        .foregroundStyle(isDiscreetMode ? Color.vaultAmber : Color.secondary)
-                }
-            }
-
-            ToolbarItem(placement: .topBarTrailing) {
-                HStack(spacing: 12) {
-                    Button {
-                        showAlertsSheet = true
-                    } label: {
-                        ZStack(alignment: .topTrailing) {
-                            Image(systemName: "bell.fill")
-                                .font(.system(size: 16, weight: .semibold))
-                                .foregroundStyle(store.activeBannerAlert != nil ? Color.vaultMint : Color.secondary)
-
-                            if store.priceAlerts.contains(where: { $0.isEnabled }) {
-                                PulsingAlertBadge()
-                                    .offset(x: 4, y: -4)
-                            }
-                        }
-                    }
-
-                    Button {
-                        showScanner = true
-                    } label: {
-                        Image(systemName: "qrcode.viewfinder")
-                            .foregroundStyle(Color.vaultMint)
-                    }
-
-                    if store.accounts.count > 1 {
-                        walletSwitchMenu
-                    }
-                }
-            }
-        }
+        .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showAlertsSheet) {
             NavigationStack { PriceAlertsSheet() }
         }
@@ -326,6 +270,67 @@ struct HomeView: View {
         .buttonStyle(.plain)
     }
 
+    private var editorialHeader: some View {
+        HStack(spacing: 14) {
+            (Text("Vault").foregroundStyle(.primary) + Text(".").foregroundStyle(Color.vaultMint))
+                .font(.system(size: 32, weight: .heavy, design: .rounded))
+
+            Spacer()
+
+            Button {
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                    isDiscreetMode.toggle()
+                }
+            } label: {
+                Image(systemName: isDiscreetMode ? "eye.slash.fill" : "eye.fill")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(isDiscreetMode ? Color.vaultAmber : Color.secondary)
+            }
+            .buttonStyle(PressableStyle())
+
+            Button {
+                Task { await refreshWalletData() }
+            } label: {
+                Image(systemName: "arrow.clockwise")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Color.vaultMint)
+            }
+            .buttonStyle(PressableStyle())
+            .accessibilityLabel("Refresh wallet")
+
+            Button {
+                showAlertsSheet = true
+            } label: {
+                ZStack(alignment: .topTrailing) {
+                    Image(systemName: "bell.fill")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(store.activeBannerAlert != nil ? Color.vaultMint : Color.secondary)
+
+                    if store.priceAlerts.contains(where: { $0.isEnabled }) {
+                        PulsingAlertBadge()
+                            .offset(x: 4, y: -4)
+                    }
+                }
+            }
+            .buttonStyle(PressableStyle())
+
+            Button {
+                showScanner = true
+            } label: {
+                Image(systemName: "qrcode.viewfinder")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Color.vaultMint)
+            }
+            .buttonStyle(PressableStyle())
+
+            if store.accounts.count > 1 {
+                walletSwitchMenu
+            }
+        }
+        .padding(.horizontal, 18)
+        .padding(.top, 2)
+    }
+
     private var vaultHeroCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             // Cash App-style hero: giant tabular balance straight on the background
@@ -345,6 +350,8 @@ struct HomeView: View {
                         .font(.system(size: 34, weight: .heavy, design: .monospaced))
                         .minimumScaleFactor(0.4)
                         .lineLimit(1)
+                        .contentTransition(.numericText())
+                        .animation(.easeInOut(duration: 0.45), value: store.formattedTotalPortfolioUSD)
                 }
 
                 HStack(spacing: 8) {
@@ -359,6 +366,13 @@ struct HomeView: View {
                     .background(Color.vaultMint.opacity(0.15), in: Capsule())
                     .overlay(Capsule().strokeBorder(Color.vaultMint.opacity(0.35), lineWidth: 0.5))
                 }
+            }
+
+            // Live 24h portfolio sparkline (CoinGecko oracle)
+            if !isDiscreetMode && !store.heroSparkline.isEmpty {
+                SparklineView(points: store.heroSparkline)
+                    .frame(height: 56)
+                    .padding(.vertical, 2)
             }
 
             // Compact account strip
@@ -1079,7 +1093,11 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        List {
+        VStack(spacing: 0) {
+            VaultHeader(title: "Settings")
+                .padding(.bottom, 10)
+
+            List {
             Section("Multi-Chain Network") {
                 Button {
                     showNetworkPicker = true
@@ -1189,12 +1207,13 @@ struct SettingsView: View {
                 LabeledContent("Supported Chains", value: "\(store.supportedNetworks.count) Blockchains")
                 LabeledContent("Custody", value: "100% Self-Custodial")
             }
+            }
+            .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .listRowBackground(Color.vaultSurfaceElevated)
         }
-        .listStyle(.insetGrouped)
-        .scrollContentBackground(.hidden)
         .background(Color.vaultBackground.ignoresSafeArea())
-        .listRowBackground(Color.vaultSurfaceElevated)
-        .navigationTitle("Settings")
+        .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showNetworkPicker) {
             NavigationStack { NetworkPickerSheet() }
         }
@@ -1431,6 +1450,28 @@ struct TokenDetailSheet: View {
     let token: TokenAsset
 
     @State private var selectedTimeframe = "1D"
+    @State private var chartPoints: [Double] = []
+    @State private var chartLoading = false
+
+    private var timeframeDays: Int {
+        switch selectedTimeframe {
+        case "1D": return 1
+        case "1W": return 7
+        case "1M": return 30
+        case "1Y": return 365
+        default: return 365
+        }
+    }
+
+    private func loadChart() async {
+        chartLoading = true
+        defer { chartLoading = false }
+        if let points = await PriceHistory.fetch(coinID: PriceHistory.coinID(for: token.symbol), days: timeframeDays) {
+            chartPoints = points
+        } else {
+            chartPoints = []
+        }
+    }
     @State private var showSend = false
     @State private var showReceive = false
 
@@ -1460,20 +1501,22 @@ struct TokenDetailSheet: View {
                 }
                 .padding(.top, 10)
 
-                // Timeframe Sparkline
+                // Live price chart (CoinGecko oracle)
                 VStack(spacing: 12) {
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(Color.white.opacity(0.04))
-                        .frame(height: 120)
-                        .overlay(
-                            Path { path in
-                                path.move(to: CGPoint(x: 20, y: 90))
-                                path.addCurve(to: CGPoint(x: 120, y: 50), control1: CGPoint(x: 60, y: 100), control2: CGPoint(x: 90, y: 40))
-                                path.addCurve(to: CGPoint(x: 220, y: 70), control1: CGPoint(x: 160, y: 60), control2: CGPoint(x: 190, y: 80))
-                                path.addCurve(to: CGPoint(x: 320, y: 25), control1: CGPoint(x: 260, y: 60), control2: CGPoint(x: 290, y: 20))
-                            }
-                            .stroke(Color(hex: token.accentHex), style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
-                        )
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .fill(Color.white.opacity(0.04))
+                            .frame(height: 140)
+                        if chartPoints.count > 1 {
+                            SparklineView(points: chartPoints, stroke: Color(hex: token.accentHex))
+                                .frame(height: 140)
+                                .padding(.horizontal, 8)
+                        } else {
+                            Text(chartLoading ? "Connecting to price oracle…" : "Chart unavailable offline")
+                                .font(.caption)
+                                .foregroundStyle(.tertiary)
+                        }
+                    }
 
                     HStack {
                         ForEach(["1D", "1W", "1M", "1Y", "ALL"], id: \.self) { tf in
@@ -1487,7 +1530,7 @@ struct TokenDetailSheet: View {
                                     .background(selectedTimeframe == tf ? Color.white.opacity(0.15) : Color.clear, in: Capsule())
                                     .foregroundStyle(selectedTimeframe == tf ? .white : .secondary)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(PressableStyle())
                         }
                     }
                 }
@@ -1588,6 +1631,7 @@ struct TokenDetailSheet: View {
             }
             .padding(18)
         }
+        .task(id: selectedTimeframe) { await loadChart() }
         .background(Color.vaultBackground.ignoresSafeArea())
         .navigationTitle(token.name)
         .navigationBarTitleDisplayMode(.inline)
@@ -1766,6 +1810,131 @@ extension Color {
             green: Double(g) / 255.0,
             blue: Double(b) / 255.0
         )
+    }
+}
+
+// MARK: - Design System Components
+
+/// Path-based sparkline rendered from a real price series.
+struct SparklineView: View {
+    let points: [Double]
+    var stroke: Color = .vaultMint
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let h = geo.size.height
+            let minV = points.min() ?? 0
+            let maxV = points.max() ?? 1
+            let span = max(maxV - minV, 0.0000001)
+            let step = w / max(Double(points.count - 1), 1)
+
+            let line = Path { path in
+                for (idx, value) in points.enumerated() {
+                    let x = CGFloat(Double(idx) * step)
+                    let y = h - CGFloat((value - minV) / span) * (h - 8) - 4
+                    if idx == 0 { path.move(to: CGPoint(x: x, y: y)) }
+                    else { path.addLine(to: CGPoint(x: x, y: y)) }
+                }
+            }
+
+            ZStack(alignment: .trailing) {
+                // subtle area fill under the line
+                Path { path in
+                    guard points.count > 1 else { return }
+                    path.addPath(line)
+                    path.addLine(to: CGPoint(x: w, y: h))
+                    path.addLine(to: CGPoint(x: 0, y: h))
+                    path.closeSubpath()
+                }
+                .fill(LinearGradient(colors: [stroke.opacity(0.18), stroke.opacity(0.0)],
+                                     startPoint: .top, endPoint: .bottom))
+
+                line.stroke(stroke, style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))
+
+                // live head dot
+                if let last = points.last, points.count > 1 {
+                    let y = h - CGFloat((last - minV) / span) * (h - 8) - 4
+                    Circle()
+                        .fill(stroke)
+                        .frame(width: 5, height: 5)
+                        .offset(x: -3, y: y - 2.5)
+                        .shadow(color: stroke.opacity(0.6), radius: 3)
+                }
+            }
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+/// Oversized editorial tab masthead. The mint period is the VaultETH wordmark signature.
+struct VaultHeader: View {
+    let title: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline) {
+            (Text(title).foregroundStyle(.primary) + Text(".").foregroundStyle(Color.vaultMint))
+                .font(.system(size: 32, weight: .heavy, design: .rounded))
+            Spacer()
+        }
+        .padding(.horizontal, 18)
+        .padding(.top, 2)
+    }
+}
+
+/// Press-scale micro-interaction for tappable surfaces.
+struct PressableStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+            .opacity(configuration.isPressed ? 0.85 : 1)
+            .animation(.spring(duration: 0.22), value: configuration.isPressed)
+    }
+}
+
+/// Branded empty state for lists with no content yet.
+struct VaultEmptyState: View {
+    let icon: String
+    let title: String
+    let message: String
+    var actionTitle: String? = nil
+    var action: (() -> Void)? = nil
+
+    var body: some View {
+        VStack(spacing: 14) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .fill(Color.vaultMint.opacity(0.08))
+                    .frame(width: 72, height: 72)
+                    .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .strokeBorder(Color.vaultMint.opacity(0.4), lineWidth: 1))
+                Image(systemName: icon)
+                    .font(.system(size: 30, weight: .semibold))
+                    .foregroundStyle(Color.vaultMint)
+            }
+            Text(title)
+                .font(.title3.bold())
+                .foregroundStyle(.primary)
+            Text(message)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 32)
+            if let actionTitle, let action {
+                Button(action: action) {
+                    Text(actionTitle)
+                        .font(.subheadline.bold())
+                        .foregroundStyle(Color.vaultMint)
+                        .padding(.horizontal, 18)
+                        .padding(.vertical, 9)
+                        .background(Color.vaultMint.opacity(0.12), in: Capsule())
+                        .overlay(Capsule().strokeBorder(Color.vaultMint.opacity(0.4), lineWidth: 1))
+                }
+                .buttonStyle(PressableStyle())
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.vertical, 40)
     }
 }
 

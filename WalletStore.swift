@@ -10,6 +10,7 @@ final class WalletStore: ObservableObject {
     @Published private(set) var selectedENSName: String?
     @Published private(set) var sentTransactions: [SentTransaction] = []
     @Published var tokens: [TokenAsset] = TokenAsset.defaultAssets
+    @Published var heroSparkline: [Double] = []
     @Published var priceAlerts: [PriceAlertItem] = PriceAlertItem.defaultAlerts
     @Published var activeBannerAlert: PriceAlertItem? = PriceAlertItem.defaultAlerts.first(where: { $0.status == .triggered })
 
@@ -202,6 +203,11 @@ final class WalletStore: ObservableObject {
 
     // MARK: - Balance & ENS
 
+    func refreshHeroSparkline() async {
+        guard let points = await PriceHistory.fetch(coinID: "ethereum", days: 1) else { return }
+        heroSparkline = points
+    }
+
     func refreshBalance() async {
         guard let account = selectedAccount else { return }
         isLoadingBalance = true
@@ -390,5 +396,37 @@ final class WalletStore: ObservableObject {
 
     private func persistHistory() {
         if let data = try? JSONEncoder().encode(sentTransactions) { UserDefaults.standard.set(data, forKey: historyKey) }
+    }
+}
+
+// MARK: - Live Price History (CoinGecko)
+
+enum PriceHistory {
+    /// Maps token symbols to CoinGecko coin ids for the public market-chart endpoint.
+    static let coinIDs: [String: String] = [
+        "eth": "ethereum", "weth": "weth", "btc": "bitcoin", "wbtc": "wrapped-bitcoin",
+        "usdt": "tether", "usdc": "usd-coin", "dai": "dai", "sol": "solana",
+        "bnb": "binancecoin", "pol": "polygon-ecosystem-token", "matic": "matic-network",
+        "avax": "avalanche-2", "arb": "arbitrum", "op": "optimism", "link": "chainlink",
+        "uni": "uniswap", "pepe": "pepe", "shib": "shiba-inu"
+    ]
+
+    static func coinID(for symbol: String) -> String {
+        coinIDs[symbol.lowercased()] ?? symbol.lowercased()
+    }
+
+    /// Returns a series of USD prices for the trailing window, or nil on failure.
+    static func fetch(coinID: String, days: Int) async -> [Double]? {
+        struct Response: Decodable { let prices: [[Double]] }
+        guard let url = URL(string: "https://api.coingecko.com/api/v3/coins/\(coinID)/market_chart?vs_currency=usd&days=\(days)") else { return nil }
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 8
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        guard let (data, response) = try? await URLSession.shared.data(for: request),
+              let http = response as? HTTPURLResponse, http.statusCode == 200,
+              let decoded = try? JSONDecoder().decode(Response.self, from: data),
+              !decoded.prices.isEmpty
+        else { return nil }
+        return decoded.prices.map { $0.count > 1 ? $0[1] : 0 }
     }
 }
