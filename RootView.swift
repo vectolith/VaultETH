@@ -147,7 +147,13 @@ struct HomeView: View {
 
     /// Demo series for the selected range; 1D uses the live oracle sparkline.
     private static func synth(_ n: Int, _ amp: Double) -> [Double] {
-        (0..<n).map { 1.0 + sin(Double($0) / 4.5) * amp + Double($0) * 0.004 }
+        var out: [Double] = []
+        out.reserveCapacity(n)
+        for i in 0..<n {
+            let t = Double(i)
+            out.append(1.0 + sin(t / 4.5) * amp + t * 0.004)
+        }
+        return out
     }
 
     private var chartSeries: [Double] {
@@ -842,7 +848,7 @@ struct SettingsView: View {
 
             if chevron {
                 Image(systemName: "chevron.right")
-                    .font(.caption2.weight(.bold()))
+                    .font(.caption2.weight(.bold))
                     .foregroundStyle(.secondary)
             }
         }
