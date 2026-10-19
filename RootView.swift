@@ -121,6 +121,7 @@ struct HomeView: View {
     @Binding var selectedTab: RootView.VaultTab
     @Binding var isDiscreetMode: Bool
 
+    @State private var showAddAsset = false
     @State private var showSendSheet = false
     @State private var sendInitialRecipient = ""
     @State private var sendInitialAmount = ""
@@ -194,6 +195,9 @@ struct HomeView: View {
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showAlertsSheet) {
             NavigationStack { PriceAlertsSheet() }
+        }
+        .sheet(isPresented: $showAddAsset) {
+            NavigationStack { AddAssetView() }
         }
         .sheet(isPresented: $showSendSheet) {
             NavigationStack {
@@ -743,6 +747,19 @@ struct HomeView: View {
             Text("Sample prices and holdings shown for demonstration — not live market data or your wallet balance.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+
+                Button {
+                    showAddAsset = true
+                } label: {
+                    Label("Add asset", systemImage: "plus")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Color.vaultMint)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 7)
+                        .background(Color.vaultMint.opacity(0.12), in: Capsule())
+                        .overlay(Capsule().strokeBorder(Color.vaultMint.opacity(0.35), lineWidth: 1))
+                }
+                .buttonStyle(.plain)
 
             // Filter pills
             ScrollView(.horizontal, showsIndicators: false) {
