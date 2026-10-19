@@ -207,7 +207,7 @@ struct HomeView: View {
             NavigationStack { BuyFlowView() }
         }
         .sheet(isPresented: $showSwapSheet) {
-            NavigationStack { FeatureUnavailableSheet(feature: "Swapping tokens") }
+            NavigationStack { SwapFlowView() }
         }
         .sheet(item: $selectedTokenForDetail) { token in
             NavigationStack { TokenDetailSheet(token: token) }
