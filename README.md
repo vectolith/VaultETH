@@ -1,15 +1,42 @@
-# VaultETH
-**Universal Self-Custodial Multi-Chain Wallet**  
-*Executive non-custodial crypto vault by **vault.***
+<p align="center">
+  <img src="docs/assets/vault-logo.svg" width="88" alt="VaultETH">
+</p>
 
-[![iOS CI](https://github.com/ganiyucall911/VaultETH/actions/workflows/ios.yml/badge.svg)](https://github.com/ganiyucall911/VaultETH/actions/workflows/ios.yml)
-[![Android CI](https://github.com/ganiyucall911/VaultETH/actions/workflows/android.yml/badge.svg)](https://github.com/ganiyucall911/VaultETH/actions/workflows/android.yml)
+<h1 align="center">VaultETH</h1>
 
-[![Pages](https://github.com/ganiyucall911/VaultETH/actions/workflows/pages/pages-build-deployment/badge.svg)](https://ganiyucall911.github.io/VaultETH/)
+<p align="center">
+  <strong>Universal self-custodial multi-chain wallet</strong><br>
+  An executive, non-custodial crypto vault — built natively for iOS and Android.
+</p>
 
-VaultETH is an executive, self-custodial multi-chain wallet engineered for sovereign asset ownership and uncompromising privacy. Built natively for **iOS (SwiftUI, iOS 17+)** and **Android (Jetpack Compose, Android 8.0+)**, VaultETH enables seamless management of multi-chain assets from a single 12-word master seed phrase.
+<p align="center">
+  <a href="https://github.com/ganiyucall911/VaultETH/actions/workflows/ios.yml"><img src="https://github.com/ganiyucall911/VaultETH/actions/workflows/ios.yml/badge.svg" alt="iOS CI"></a>
+  <a href="https://github.com/ganiyucall911/VaultETH/actions/workflows/android.yml"><img src="https://github.com/ganiyucall911/VaultETH/actions/workflows/android.yml/badge.svg" alt="Android CI"></a>
+  <a href="https://ganiyucall911.github.io/VaultETH/"><img src="https://github.com/ganiyucall911/VaultETH/actions/workflows/pages.yml/badge.svg" alt="Pages"></a>
+  <img src="https://img.shields.io/badge/platform-iOS%20%7C%20Android-111418" alt="Platform">
+  <img src="https://img.shields.io/badge/license-Proprietary-red" alt="License: Proprietary">
+</p>
+
+<p align="center">
+  <a href="https://ganiyucall911.github.io/VaultETH/"><strong>Try the interactive web demo →</strong></a>
+</p>
+
+<p align="center">
+  <img src="docs/assets/promo-banner.jpg" width="840" alt="VaultETH banner">
+</p>
 
 ---
+
+VaultETH is an executive, self-custodial multi-chain wallet engineered for sovereign asset ownership and uncompromising privacy. Built natively for **iOS (SwiftUI, iOS 17+)** and **Android (Jetpack Compose, Android 8.0+)**, it manages multi-chain assets from a single 12-word master seed phrase — no accounts, no cloud dependency, and no telemetry.
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/assets/appstore-screen-1.jpg" width="200" alt="VaultETH iOS">
+  <img src="docs/assets/appstore-screen-2.jpg" width="200" alt="VaultETH iOS">
+  <img src="docs/assets/appstore-screen-3.jpg" width="200" alt="VaultETH iOS">
+  <img src="docs/assets/appstore-screen-4.jpg" width="200" alt="VaultETH iOS">
+</p>
 
 ## Supported Blockchain Networks
 
@@ -25,15 +52,17 @@ VaultETH is an executive, self-custodial multi-chain wallet engineered for sover
 - **Custom EVM Networks** (User-configurable RPC URL and Chain ID)
 - **Cross-Chain Derived Addresses**: Native deposit derivation for **Solana** (Ed25519) and **Bitcoin SegWit** (BIP-84 Bech32)
 
-Outgoing sends are currently supported only for native assets on the listed EVM networks. Solana and Bitcoin addresses are derived for receiving deposits only; VaultETH cannot sign or broadcast Solana or Bitcoin transactions. ERC-20/token transfers are not currently supported.
+---
 
-The iOS and Android codebases include ERC-20 token metadata and read-only `balanceOf` call foundations. These helpers do not enable token transfers, approvals, or swaps.
+## Current Limitations
 
-## Demo Data and Unavailable Features
+VaultETH is intentionally scoped and honest about what ships today:
 
-The token list, holdings, USD prices, percentage changes, charts, and portfolio total shown in the apps are static demo data. They are not live market data and are not read from your wallet. The separate native-currency balance is queried from the selected EVM network.
-
-Buy and swap are not integrated and cannot submit purchases or swaps. Their screens are marked as coming soon. VaultETH does not charge or collect a protocol fee; sends are single native-asset transactions to the recipient, and the displayed outlay is the transfer amount plus the estimated network gas fee.
+- Outgoing sends are supported only for **native assets** on the listed EVM networks.
+- Solana and Bitcoin addresses are derived for **receiving deposits only** — VaultETH cannot sign or broadcast Solana or Bitcoin transactions.
+- **ERC-20 / token transfers are not supported.** The iOS and Android codebases include ERC-20 token metadata and read-only `balanceOf` call foundations; these helpers do not enable token transfers, approvals, or swaps.
+- The token list, holdings, USD prices, percentage changes, charts, and portfolio total shown in the apps are **static demo data**, not live market data.
+- **Buy and Swap are not integrated.** Their screens are marked coming soon. VaultETH charges no protocol fee; sends are single native-asset transactions to the recipient, and the displayed outlay is the transfer amount plus the estimated network gas fee.
 
 ---
 
@@ -46,68 +75,17 @@ Buy and swap are not integrated and cannot submit purchases or swaps. Their scre
    - In-memory key buffers are zeroed out via `resetBytes` immediately after use.
 
 2. **Pre-Flight Transaction Simulation**
-   - Executes dry-run `eth_call` and gas limit estimation prior to user authorization.
+   - Executes dry-run `eth_call` and gas-limit estimation prior to user authorization.
    - Parses standard ABI revert reasons (`Error(string)`) so failed contract calls are caught before spending gas.
 
 3. **EVM Native-Asset Transaction Signing**
-   - Dynamic dual-mode gas estimation supporting modern EIP-1559 base fees + priority tips and graceful fallback to `eth_gasPrice` for BNB Chain and legacy networks.
-   - Dynamic biometric authentication prompts indicating target asset (`"Authorize sending BNB"`, `"Authorize sending POL"`).
+   - Dynamic dual-mode signing: EIP-1559 (Type 2) and legacy gas pricing, applied per network.
+   - Deterministic derivation: BIP-39 / BIP-32 / BIP-44 (`m/44'/60'/0'/0/x`).
 
-4. **ENS & Payment Intelligence**
-   - Native Ethereum Name Service (ENS) forward resolution and reverse lookup with spoofing verification.
-   - Full support for EIP-681 and EIP-831 payment URIs (`ethereum:0x...?value=...` or `?amount=...`) for instant recipient and amount prefill.
-   - Visual `VaultIdenticon` keystone crests derived deterministically from public addresses to prevent transfer clipping mistakes.
-
-5. **Discreet Privacy & Zero Telemetry**
+4. **Discreet Privacy & Zero Telemetry**
    - One-tap discreet balance masking (`•••••••• ETH`) for public environments.
    - **Zero** analytics SDKs, trackers, third-party advertising, or remote telemetry.
    - All external RPC communication strictly enforces TLS/HTTPS transport encryption.
-
-6. **Release Signing**
-   - Release signing uses repository secrets only. Configure `ANDROID_RELEASE_KEYSTORE_BASE64`, `ANDROID_RELEASE_KEYSTORE_PASSWORD`, `ANDROID_RELEASE_KEY_ALIAS`, and `ANDROID_RELEASE_KEY_PASSWORD` to produce signed Android release artifacts.
-   - Without signing secrets, the release workflow publishes explicitly named unsigned Android artifacts. Google Play deployment additionally requires `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`. The iOS workflow produces an unsigned IPA; signing and App Store distribution are not configured.
-
----
-
-## Build & Testing
-
-### iOS (Xcode 15 / 16, macOS 14+)
-
-Requires macOS with Xcode installed.
-
-```bash
-# 1. Install XcodeGen if needed
-brew install xcodegen
-
-# 2. Generate Xcode project from spec
-xcodegen generate --spec project.yml
-
-# 3. Open in Xcode
-open VaultETH.xcodeproj
-
-# 4. Run tests via CLI
-xcodebuild test -scheme VaultETH -destination 'platform=iOS Simulator,name=iPhone 16 Pro'
-```
-
-*Continuous Integration:* Verified on GitHub Actions using `macos-14` and Xcode 16.
-
-### Android (Android Studio / Gradle, JDK 17)
-
-Requires Java 17 and Android SDK.
-
-```bash
-cd android
-
-# Run unit test suite
-./gradlew testDebugUnitTest
-
-# Assemble debug APK
-./gradlew assembleDebug
-```
-
-*Continuous Integration:* Verified on GitHub Actions using Ubuntu and Temurin JDK 17.
-
----
 
 ## Project Layout
 
@@ -115,48 +93,52 @@ cd android
 ├── Assets.xcassets/          # App icon (1024x1024) and visual assets
 ├── project.yml               # XcodeGen project specification (single source of truth)
 ├── PrivacyInfo.xcprivacy     # Apple privacy manifest (CA92.1 required reason)
-├── *.swift                   # Native iOS Swift & SwiftUI application source files
-│   ├── VaultETHApp.swift     # App entry point
-│   ├── ERC20.swift           # ERC-20 metadata and read-only balance ABI helpers
-│   ├── RootView.swift        # 4-tab cockpit & sheet orchestration
-│   ├── Models.swift          # Multi-chain network definitions & transaction models
-│   ├── WalletEngine.swift    # TrustWalletCore signing & derivation
-│   ├── WalletStore.swift     # State management & balance polling
-│   ├── EthereumRPC.swift     # JSON-RPC client & simulation engine
-│   ├── KeychainVault.swift   # Secure Enclave keychain storage
-│   ├── VaultIdenticon.swift  # Deterministic cryptographic crest generator
-│   ├── SendView.swift        # Send flow, presets & pre-flight verification
-│   ├── WalletsView.swift     # Vault management & recovery phrase view
-│   └── ENSResolver.swift     # ENS forward and reverse resolution
-├── android/                  # Native Android application
-│   └── app/src/main/java/com/vaulteth/app/
-│       ├── ui/               # Jetpack Compose UI screens & navigation
-│       ├── crypto/           # BouncyCastle BIP-39 & transaction signing
-│       └── storage/          # Android Keystore encrypted storage
-├── docs/                     # Interactive web showcase & documentation
-│   ├── index.html            # Web showcase & interactive mobile wallet simulator
-│   ├── privacy.html          # Standalone privacy policy page
-│   ├── support.html          # Standalone support and FAQ page
-│   ├── _headers              # Security & caching headers
-│   └── assets/               # Marketing banner and real App Store screenshot captures
-├── SUBMISSION_KIT.md         # Complete App Store Connect & Google Play metadata and questionnaires
-├── APP_STORE_CHECKLIST.md    # Pre-flight App Store checklist and guidelines
-├── PRIVACY_POLICY.md         # Repository privacy policy
-├── SUPPORT.md                # Non-custodial support and FAQ guide
+├── *.swift                   # Native iOS Swift & SwiftUI application source
+│   ├── VaultETHApp.swift      # App entry point
+│   ├── WalletEngine.swift     # TrustWalletCore signing & derivation
+│   ├── WalletStore.swift      # State management & balance polling
+│   ├── EthereumRPC.swift      # JSON-RPC client & simulation engine
+│   ├── KeychainVault.swift    # Secure keychain storage
+│   └── ...                    # Send/Wallets/ENS/QR UI
+├── android/                  # Native Android application (Jetpack Compose + Keystore)
+├── docs/                     # Interactive web showcase & documentation (GitHub Pages)
 ├── SECURITY.md               # Security release gates and disclosures
-└── THREAT_MODEL.md           # Assets, trust boundaries, mitigations, and residual risks
+└── THREAT_MODEL.md           # Assets, trust boundaries, mitigations, residual risks
 ```
 
----
+## Build & Testing
 
-## Store Submission & Compliance
+### iOS (Xcode 15 / 16, macOS 14+)
 
-- **App Store Connect & Google Play Console:** See [`SUBMISSION_KIT.md`](SUBMISSION_KIT.md) for full descriptions, keywords, Guideline 3.1.5(a) reviewer notes, Data Safety responses, and Export Compliance declarations (`ITSAppUsesNonExemptEncryption = false`).
-- **Checklist:** Track administrative and release requirements in [`APP_STORE_CHECKLIST.md`](APP_STORE_CHECKLIST.md).
+```bash
+brew install xcodegen                 # one-time
+xcodegen generate --spec project.yml   # generate VaultETH.xcodeproj
+open VaultETH.xcodeproj
+xcodebuild test -scheme VaultETH -destination 'platform=iOS Simulator,name=iPhone 16 Pro'
+```
 
----
+*CI:* verified on GitHub Actions with `macos-14` and Xcode 16.
 
-## Security Notice
+### Android (Android Studio / Gradle, JDK 17)
 
-- VaultETH is strictly a self-custodial software wallet. The developers have no access to your funds, passwords, or recovery phrases.
+```bash
+cd android
+./gradlew testDebugUnitTest
+./gradlew assembleDebug
+```
+
+*CI:* verified on GitHub Actions with Ubuntu and Temurin JDK 17.
+
+## Security
+
+- VaultETH is strictly a self-custodial software wallet. The developers have **no access** to your funds, passwords, or recovery phrases.
+- Release signing uses repository secrets only. Without signing secrets, the release workflow publishes explicitly named unsigned artifacts.
 - **Never commit seed phrases, private keys, keystores (`*.jks`, `*.keystore`), certificates, or API secrets.** Strict `.gitignore` rules prevent sensitive artifacts from being tracked.
+- See `SECURITY.md` and `THREAT_MODEL.md` for the full disclosure process and threat model.
+
+## License
+
+**Proprietary — All Rights Reserved.** Copyright (c) 2026 Ganiyu.
+
+This software and its source are proprietary. No part of it may be copied, modified, distributed, sublicensed, sold, or used to create derivative or competing works without prior written permission from the copyright holder. See `LICENSE` for the full terms.
+
