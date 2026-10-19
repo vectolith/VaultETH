@@ -101,7 +101,7 @@ tasks.withType<Test>().configureEach {
 // The Roborazzi screenshot renders resolve androidx.activity.ComponentActivity from
 // the debug-only ui-test-manifest. They run on testDebugUnitTest; skip them on the
 // release unit-test task where that activity is absent from the merged manifest.
-tasks.matching { it.name == "testReleaseUnitTest" }.configureEach {
+tasks.withType<Test>().matching { it.name == "testReleaseUnitTest" }.configureEach {
     exclude("**/ScreenshotRenderTest*")
 }
 
