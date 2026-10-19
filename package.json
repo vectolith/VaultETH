@@ -2,7 +2,7 @@
   "name": "vaulteth",
   "version": "1.0.0",
   "private": true,
-  "description": "VaultETH self-custodial multi-chain wallet web showcase and documentation",
+  "description": "VaultETH - self-custodial multi-chain crypto wallet (native iOS & Android) with a web showcase.",
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
@@ -11,7 +11,9 @@
   "dependencies": {
     "ethers": "^6.17.0",
     "express": "^5.3.0",
-    "firebase": "^13.0.0",
     "qrcode": "^1.5.4"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

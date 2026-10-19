@@ -1,22 +1,21 @@
 Copyright (c) 2026 Ganiyu. All Rights Reserved.
 
-VaultETH is proprietary software. All rights reserved by the copyright holder.
+VaultETH is proprietary software. All rights are reserved by the copyright holder.
 
-No part of this software, including its source code, architecture, design,
-documentation, or any associated assets, may be copied, reproduced, modified,
-adapted, distributed, sublicensed, published, transmitted, or sold, in whole or
-in part, in any form or by any means, without the prior written permission of
-the copyright holder.
+No part of this software, in source or compiled form, may be copied, reproduced,
+modified, adapted, translated, distributed, published, sublicensed, sold, leased,
+or otherwise exploited, and no derivative or competing works may be created from
+it, in whole or in part, by any means, without the prior express written permission
+of the copyright holder.
 
-In particular, you may NOT:
+This repository is made available for viewing and evaluation only. Access to the
+source code does not grant any license, express or implied, to use, copy, or
+redistribute the software or any portion of it, including its architecture,
+design, or algorithms.
 
-  1. clone, fork, mirror, or otherwise reproduce this project, or any
-     substantial portion of it;
-  2. create derivative works based on this project;
-  3. use this project, or any derivative of it, to build, operate, or support
-     a competing product or service.
-
-This repository is made available for viewing only. No license or right of any
-kind is granted by its publication, and nothing in this repository shall be
-construed as granting any permission to use the software. Any use not expressly
-authorized in writing by the copyright holder is strictly prohibited.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+USE OR OTHER DEALINGS IN THE SOFTWARE.

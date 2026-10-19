@@ -18,10 +18,6 @@
 </p>
 
 <p align="center">
-  <a href="https://ganiyucall911.github.io/VaultETH/"><strong>Try the interactive web demo →</strong></a>
-</p>
-
-<p align="center">
   <img src="docs/assets/promo-banner.jpg" width="840" alt="VaultETH banner">
 </p>
 
@@ -102,6 +98,9 @@ VaultETH is intentionally scoped and honest about what ships today:
 │   └── ...                    # Send/Wallets/ENS/QR UI
 ├── android/                  # Native Android application (Jetpack Compose + Keystore)
 ├── docs/                     # Interactive web showcase & documentation (GitHub Pages)
+├── SUBMISSION_KIT.md         # App Store Connect & Google Play metadata
+├── APP_STORE_CHECKLIST.md    # Pre-flight release checklist
+├── PRIVACY_POLICY.md         # Privacy policy
 ├── SECURITY.md               # Security release gates and disclosures
 └── THREAT_MODEL.md           # Assets, trust boundaries, mitigations, residual risks
 ```
@@ -141,4 +140,3 @@ cd android
 **Proprietary — All Rights Reserved.** Copyright (c) 2026 Ganiyu.
 
 This software and its source are proprietary. No part of it may be copied, modified, distributed, sublicensed, sold, or used to create derivative or competing works without prior written permission from the copyright holder. See `LICENSE` for the full terms.
-
