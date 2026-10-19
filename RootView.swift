@@ -204,7 +204,7 @@ struct HomeView: View {
             NavigationStack { ReceiveView() }
         }
         .sheet(isPresented: $showBuySheet) {
-            NavigationStack { FeatureUnavailableSheet(feature: "Buying crypto") }
+            NavigationStack { BuyFlowView() }
         }
         .sheet(isPresented: $showSwapSheet) {
             NavigationStack { FeatureUnavailableSheet(feature: "Swapping tokens") }
