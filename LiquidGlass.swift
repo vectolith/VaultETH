@@ -60,8 +60,20 @@ struct VaultGlass: ViewModifier {
         content
             .background(
                 shape
-                    .fill(Color.vaultCardSurface.opacity(0.55))
+                    .fill(Color.vaultCardSurface.opacity(0.40))
                     .background(.ultraThinMaterial, in: shape)
+            )
+            // Inner top sheen: the panel catching light from above.
+            .overlay(
+                shape
+                    .fill(
+                        LinearGradient(
+                            colors: [Color.white.opacity(0.11), Color.clear],
+                            startPoint: .top,
+                            endPoint: UnitPoint(x: 0.5, y: 0.52)
+                        )
+                    )
+                    .allowsHitTesting(false)
             )
             .overlay(
                 Group {
@@ -70,9 +82,9 @@ struct VaultGlass: ViewModifier {
                         shape.strokeBorder(
                             LinearGradient(
                                 colors: [
-                                    Color.white.opacity(0.18),
-                                    Color.white.opacity(0.04),
-                                    Color.white.opacity(0.10)
+                                    Color.white.opacity(0.34),
+                                    Color.white.opacity(0.06),
+                                    Color.white.opacity(0.20)
                                 ],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
@@ -95,12 +107,44 @@ struct VaultCarbonBackground: View {
     var body: some View {
         ZStack {
             Color.vaultBackground
-            LinearGradient(
-                colors: [Color.vaultMint.opacity(0.10), Color.vaultMint.opacity(0.0)],
-                startPoint: .top,
-                endPoint: UnitPoint(x: 0.5, y: 0.42)
-            )
+            VaultAuroraField()
         }
+        .ignoresSafeArea()
+    }
+}
+
+/// Ambient light field that the frosted panels above it refract.
+/// Four low-opacity color pools (mint, azure, violet, teal) blurred into one
+/// another, so any glass surface sitting on top reads as real, lit glass
+/// rather than a flat dark card.
+struct VaultAuroraField: View {
+    var body: some View {
+        GeometryReader { geo in
+            let side = max(geo.size.width, geo.size.height)
+            ZStack {
+                pool(CGPoint(x: 0.14, y: 0.07), side * 0.62, Color.vaultMint.opacity(0.30))
+                pool(CGPoint(x: 0.96, y: 0.15), side * 0.58, Color(red: 0.38, green: 0.58, blue: 1.0).opacity(0.22))
+                pool(CGPoint(x: 0.86, y: 0.96), side * 0.60, Color(red: 0.66, green: 0.41, blue: 1.0).opacity(0.20))
+                pool(CGPoint(x: 0.02, y: 0.88), side * 0.58, Color(red: 0.0, green: 0.82, blue: 0.74).opacity(0.18))
+                LinearGradient(
+                    colors: [Color.white.opacity(0.06), Color.clear],
+                    startPoint: .top,
+                    endPoint: UnitPoint(x: 0.5, y: 0.34)
+                )
+            }
+            .blur(radius: 36)
+        }
+        .allowsHitTesting(false)
+        .ignoresSafeArea()
+    }
+
+    private func pool(_ center: CGPoint, _ radius: CGFloat, _ color: Color) -> some View {
+        RadialGradient(
+            colors: [color, Color.clear],
+            center: UnitPoint(x: center.x, y: center.y),
+            startRadius: 0,
+            endRadius: radius
+        )
     }
 }
 
@@ -116,13 +160,28 @@ struct VaultCardModifier: ViewModifier {
         content
             .background(
                 shape
-                    .fill(Color.vaultCardSurface.opacity(0.65))
+                    .fill(Color.vaultCardSurface.opacity(0.44))
                     .background(.ultraThinMaterial, in: shape)
+            )
+            .overlay(
+                shape
+                    .fill(
+                        LinearGradient(
+                            colors: [Color.white.opacity(0.10), Color.clear],
+                            startPoint: .top,
+                            endPoint: UnitPoint(x: 0.5, y: 0.50)
+                        )
+                    )
+                    .allowsHitTesting(false)
             )
             .overlay(
                 shape.strokeBorder(
                     highlightGradient ?? LinearGradient(
-                        colors: [Color.vaultBorderHighlight, Color.vaultBorder],
+                        colors: [
+                            Color.white.opacity(0.32),
+                            Color.vaultBorder,
+                            Color.white.opacity(0.18)
+                        ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
                     ),
@@ -161,7 +220,21 @@ struct VaultButtonStyle: ButtonStyle {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         switch variant {
         case .prominent:
-            shape.fill(Color.vaultMint.opacity(isPressed ? 0.85 : 1.0))
+            shape
+                .fill(
+                    LinearGradient(
+                        colors: [
+                            Color.vaultMint.opacity(isPressed ? 0.82 : 1.0),
+                            Color.vaultMint.opacity(isPressed ? 0.72 : 0.86)
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+                .overlay(
+                    shape.strokeBorder(Color.white.opacity(0.38), lineWidth: 1)
+                )
+                .shadow(color: Color.vaultMint.opacity(0.26), radius: 16, x: 0, y: 8)
         case .glass:
             shape.fill(Color.vaultCardSurface.opacity(0.55))
                 .background(.ultraThinMaterial, in: shape)
