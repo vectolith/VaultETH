@@ -29,9 +29,6 @@ google-services.json
 private/
 secrets/
 
-# Antigravity (local agent artifacts - never committed)
-.antigravity/
-
 # Node & Cloudflare Wrangler
 node_modules/
 .wrangler/

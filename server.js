@@ -262,7 +262,7 @@ app.get('/api/firebase-config', (req, res) => {
 app.get('/api/repo-files', (req, res) => {
   try {
     const files = [];
-    const ignoreDirs = new Set(['node_modules', '.git', '.antigravity', '.aistudio']);
+    const ignoreDirs = new Set(['node_modules', '.git', '.aistudio']);
     
     function walk(dir, relPath = '') {
       const entries = fs.readdirSync(dir, { withFileTypes: true });
@@ -321,7 +321,7 @@ app.get('/api/repo-file', (req, res) => {
 app.get('/api/repo-bundle', (req, res) => {
   try {
     const files = [];
-    const ignoreDirs = new Set(['node_modules', '.git', '.antigravity', '.aistudio']);
+    const ignoreDirs = new Set(['node_modules', '.git', '.aistudio']);
     
     function walk(dir, relPath = '') {
       const entries = fs.readdirSync(dir, { withFileTypes: true });
