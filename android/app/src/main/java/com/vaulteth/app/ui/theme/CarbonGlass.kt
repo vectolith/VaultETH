@@ -29,20 +29,14 @@ fun Modifier.carbonAurora(): Modifier = drawBehind {
         )
     }
 
-    // Mint pool, top-left (matches iOS 0.14/0.07 at 0.30 opacity)
-    cornerPool(Offset(0.06f * w, 0.05f * h), Offset(0.72f * w, 0.55f * h), VaultMint.copy(alpha = 0.30f))
-    // Azure pool, top-right
-    cornerPool(Offset(w, 0.12f * h), Offset(0.34f * w, 0.62f * h), Color(0xFF6294FF).copy(alpha = 0.22f))
-    // Violet pool, bottom-right
-    cornerPool(Offset(0.90f * w, h), Offset(0.30f * w, 0.38f * h), Color(0xFFA869FF).copy(alpha = 0.20f))
-    // Teal pool, bottom-left
-    cornerPool(Offset(0.02f * w, 0.92f * h), Offset(0.66f * w, 0.42f * h), Color(0xFF00D1BD).copy(alpha = 0.18f))
+    // Single faint mint ambience from the top — near-black overall
+    cornerPool(Offset(0.06f * w, 0.04f * h), Offset(0.78f * w, 0.60f * h), VaultMint.copy(alpha = 0.10f))
     // Top sheen
     drawRect(
         brush = Brush.verticalGradient(
-            colors = listOf(Color.White.copy(alpha = 0.06f), Color.Transparent),
+            colors = listOf(Color.White.copy(alpha = 0.04f), Color.Transparent),
             startY = 0f,
-            endY = h * 0.25f
+            endY = h * 0.22f
         )
     )
 }
