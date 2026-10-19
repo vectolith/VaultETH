@@ -45,12 +45,15 @@ struct SwapFlowView: View {
     enum Stage { case compose, review }
     enum PickerTarget: String, Identifiable { case pay, receive; var id: String { rawValue } }
 
-    init(from: TokenAsset? = nil, to: TokenAsset? = nil) {
+    init(from: TokenAsset? = nil, to: TokenAsset? = nil, initialStage: Stage? = nil) {
         let assets = TokenAsset.defaultAssets
         let fromResolved = from ?? assets.first(where: { $0.symbol == "ETH" }) ?? assets[0]
         let toResolved = to ?? assets.first(where: { $0.symbol == "USDC" }) ?? assets[0]
         _fromToken = State(initialValue: fromResolved)
         _toToken = State(initialValue: toResolved)
+        if let initialStage {
+            _stage = State(initialValue: initialStage)
+        }
     }
 
     private var fromAmount: Double { Double(fromAmountText) ?? 0 }

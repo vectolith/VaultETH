@@ -57,9 +57,12 @@ struct BuyFlowView: View {
 
     enum Stage { case amount, payment, review }
 
-    init(token: TokenAsset? = nil) {
+    init(token: TokenAsset? = nil, initialStage: Stage? = nil) {
         let resolved = token ?? TokenAsset.defaultAssets.first(where: { $0.symbol == "ETH" }) ?? TokenAsset.defaultAssets[0]
         _model = State(initialValue: BuyFlowModel.preset(250, token: resolved))
+        if let initialStage {
+            _stage = State(initialValue: initialStage)
+        }
     }
 
     var body: some View {

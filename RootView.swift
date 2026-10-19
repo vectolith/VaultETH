@@ -3,7 +3,7 @@ import UIKit
 
 struct RootView: View {
     @EnvironmentObject private var store: WalletStore
-    @State private var selectedTab: VaultTab = .home
+    @State private var selectedTab: VaultTab = ScreenshotMode.initialTab
     @AppStorage("vault_discreet_mode") private var isDiscreetMode = false
 
     enum VaultTab: Int, CaseIterable, Identifiable {
@@ -190,6 +190,18 @@ struct HomeView: View {
             await refreshWalletData()
         }
         .task { await refreshWalletData() }
+        .task {
+            ScreenshotMode.presentSheet { screen in
+                switch screen {
+                case "send": showSendSheet = true
+                case "receive": showReceiveSheet = true
+                case "buy", "buy-payment", "buy-review": showBuySheet = true
+                case "swap", "swap-review": showSwapSheet = true
+                case "addasset": showAddAsset = true
+                default: break
+                }
+            }
+        }
         .navigationTitle(store.selectedAccount?.name ?? "VaultETH")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .navigationBar)
@@ -208,10 +220,10 @@ struct HomeView: View {
             NavigationStack { ReceiveView() }
         }
         .sheet(isPresented: $showBuySheet) {
-            NavigationStack { BuyFlowView() }
+            NavigationStack { BuyFlowView(initialStage: ScreenshotMode.buyStage) }
         }
         .sheet(isPresented: $showSwapSheet) {
-            NavigationStack { SwapFlowView() }
+            NavigationStack { SwapFlowView(initialStage: ScreenshotMode.swapStage) }
         }
         .sheet(item: $selectedTokenForDetail) { token in
             NavigationStack { TokenDetailSheet(token: token) }
