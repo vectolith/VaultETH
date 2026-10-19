@@ -75,7 +75,8 @@ fun SendScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = 16.dp)
+                .carbonAurora(),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // Network & Balance Banner
