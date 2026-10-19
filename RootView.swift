@@ -1034,7 +1034,7 @@ struct WelcomeView: View {
                             RoundedRectangle(cornerRadius: 22, style: .continuous)
                                 .fill(
                                     LinearGradient(
-                                        colors: [Color(red: 0, green: 0.90, blue: 0.23), Color(red: 0, green: 0.72, blue: 0.17)],
+                                        colors: [Color.vaultMint, Color(red: 0, green: 0.78, blue: 0.40)],
                                         startPoint: .top, endPoint: .bottom
                                     )
                                 )
