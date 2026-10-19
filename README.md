@@ -28,11 +28,22 @@ VaultETH is an executive, self-custodial multi-chain wallet engineered for sover
 ## Screenshots
 
 <p align="center">
-  <img src="docs/assets/appstore-screen-1.jpg" width="200" alt="VaultETH iOS">
-  <img src="docs/assets/appstore-screen-2.jpg" width="200" alt="VaultETH iOS">
-  <img src="docs/assets/appstore-screen-3.jpg" width="200" alt="VaultETH iOS">
-  <img src="docs/assets/appstore-screen-4.jpg" width="200" alt="VaultETH iOS">
+  <img src="docs/assets/show-home.png" width="200" alt="VaultETH wallet home">
+  <img src="docs/assets/show-assets.png" width="200" alt="VaultETH assets">
+  <img src="docs/assets/show-payment.png" width="200" alt="VaultETH payment methods">
+  <img src="docs/assets/show-review.png" width="200" alt="VaultETH checkout review">
 </p>
+
+## Design System
+
+VaultETH uses one liquid glass language across every screen:
+
+- Materials: translucent surfaces over a live ambient backdrop (mint, azure and violet pooled light), with a hairline rim on the top edge and specular highlights that read like glass over dark.
+- Palette: a single accent mint #28D17C on near-black #0A0B0D, with opacity-based hairlines instead of hard borders.
+- Icons: monochrome line marks only, no emoji, no filled illustrations.
+- Spacing: an 8pt rhythm, one clear action per screen.
+
+The same materials drive the marketing site in docs/.
 
 ## Supported Blockchain Networks
 

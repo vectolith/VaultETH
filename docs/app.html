@@ -44,8 +44,8 @@
       --border-subtle: rgba(255, 255, 255, 0.05);
 
       /* VaultETH Signature Mint (app icon accent; the only color in the system) */
-      --primary: #00D632;
-      --primary-hover: #00EB37;
+      --primary: #28D17C;
+      --primary-hover: #3AE68E;
       --primary-dim: rgba(0, 214, 50, 0.12);
       --primary-glow: transparent; /* flat system: no glow */
 
@@ -204,7 +204,7 @@
       width: 20px;
       height: 20px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #00D632, #3867D6);
+      background: linear-gradient(135deg, #28D17C, #3867D6);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -368,7 +368,7 @@
 
     .action-pill-btn.primary {
       background: var(--primary);
-      color: #061109;
+      color: #04220F;
       border-color: var(--primary);
     }
 
@@ -696,7 +696,7 @@
 
     .btn-primary {
       background: var(--primary);
-      color: #061109;
+      color: #04220F;
     }
 
     .btn-primary:hover {
@@ -1578,7 +1578,7 @@
 
       <!-- Google Drive Quick Connection Badge -->
       <button class="dropdown-btn" id="topDriveBtn" onclick="switchNavTab('drive')" title="Google Drive Backup Status" style="gap:6px;">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4.5 19.5 8 13.5h14l-3.5 6z" fill="#4285F4"/><path d="M8 13.5 15 1.5h7l-7 12z" fill="#FFBA00"/><path d="M1.5 14.5 8 3.5h7L8.5 14.5z" fill="#00AC47"/></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4.5 19.5 8 13.5h14l-3.5 6z" fill="#4285F4"/><path d="M8 13.5 15 1.5h7l-7 12z" fill="#FFBA00"/><path d="M1.5 14.5 8 3.5h7L8.5 14.5z" fill="#1FBF70"/></svg>
         <span id="topDriveStatusLabel">Drive Backup</span>
       </button>
 
@@ -1951,7 +1951,7 @@
             <!-- Disconnected State -->
             <div id="driveDisconnectedState" style="text-align: center; padding: 32px 16px;">
               <div style="width: 56px; height: 56px; border-radius: 16px; background: rgba(66, 133, 244, 0.12); border: 1px solid rgba(66, 133, 244, 0.25); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M4.5 19.5 8 13.5h14l-3.5 6z" fill="#4285F4"/><path d="M8 13.5 15 1.5h7l-7 12z" fill="#FFBA00"/><path d="M1.5 14.5 8 3.5h7L8.5 14.5z" fill="#00AC47"/></svg>
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M4.5 19.5 8 13.5h14l-3.5 6z" fill="#4285F4"/><path d="M8 13.5 15 1.5h7l-7 12z" fill="#FFBA00"/><path d="M1.5 14.5 8 3.5h7L8.5 14.5z" fill="#1FBF70"/></svg>
               </div>
               <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">Connect Google Drive</h3>
               <p style="font-size: 13px; color: var(--text-muted); max-width: 480px; margin: 0 auto 24px; line-height: 1.6;">
@@ -2000,7 +2000,7 @@
                 <div style="padding: 20px; background: var(--bg-surface-elevated); border: 1px solid var(--border); border-radius: var(--radius-md); display: flex; flex-direction: column; justify-content: space-between;">
                   <div>
                     <div style="font-size: 16px; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 8px;">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00D632" stroke-width="2"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#28D17C" stroke-width="2"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg>
                       Full Repository Snapshot
                     </div>
                     <p style="font-size: 12px; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;">
@@ -2346,7 +2346,7 @@
         </div>
 
         <!-- SVG QR code loaded from /api/qr -->
-        <div id="qrCodeContainer" style="width: 220px; height: 220px; margin: 0 auto 16px; background: #090B0E; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 12px; display: flex; align-items: center; justify-content: center;">
+        <div id="qrCodeContainer" style="width: 220px; height: 220px; margin: 0 auto 16px; background: #0A0B0D; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 12px; display: flex; align-items: center; justify-content: center;">
           <img id="qrImageElement" src="" alt="Wallet Address QR" style="width: 100%; height: 100%; border-radius: 8px;" />
         </div>
 
@@ -2839,7 +2839,7 @@
   <!-- Global Toast Notification -->
   <div class="toast-container">
     <div class="toast-pill" id="globalToast">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00D632" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#28D17C" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
       <span id="toastMessage">Success</span>
     </div>
   </div>
@@ -3396,7 +3396,7 @@
           name: network.name,
           balance: account.balanceEth,
           fiat: `$${Number(nativeFiat).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-          iconSvg: '<path d="M12 2L4 12L12 16L20 12L12 2Z" fill="#00D632"/>',
+          iconSvg: '<path d="M12 2L4 12L12 16L20 12L12 2Z" fill="#28D17C"/>',
           isCustom: false,
           isStable: false
         },
@@ -4522,7 +4522,7 @@
           address: '0x940181a94A35A4569E4529A3CDfB74e38FD98631',
           decimals: 18,
           category: 'DeFi',
-          color: '#00D632',
+          color: '#28D17C',
           priceUsd: 1.15
         },
         {
@@ -4663,7 +4663,7 @@
           address: '0x8c6f28f2F1A3C87F0f938b96d27520d9751ec8d9',
           decimals: 18,
           category: 'Stablecoins',
-          color: '#00D632',
+          color: '#28D17C',
           priceUsd: 1.00
         },
         {
@@ -4699,7 +4699,7 @@
           address: '0x9560e827aF36c94D2Ac33a39bCE1Fe78631088Db',
           decimals: 18,
           category: 'DeFi',
-          color: '#00D632',
+          color: '#28D17C',
           priceUsd: 0.12
         }
       ],
@@ -4747,7 +4747,7 @@
           address: '0xB5C064F955D8e7F38fE0460C556a72987494eE17',
           decimals: 18,
           category: 'DeFi',
-          color: '#00D632',
+          color: '#28D17C',
           priceUsd: 0.045
         }
       ],
@@ -5226,7 +5226,7 @@
         address: address || '',
         decimals: 18,
         category: 'Custom',
-        color: '#00D632'
+        color: '#28D17C'
       };
 
       walletState.customTokens.push({
@@ -5443,7 +5443,7 @@
           symbol: network.symbol,
           name: network.name,
           category: 'Popular',
-          color: '#00D632',
+          color: '#28D17C',
           priceUsd: marketPrices.ethereum ? marketPrices.ethereum.usd : 2645.20,
           balance: account ? account.balanceEth : '0.00'
         }
