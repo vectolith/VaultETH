@@ -90,8 +90,8 @@ final class VaultETHUITests: XCTestCase {
         // which dismisses the first-launch welcome overlay. Wait until the demo
         // account ("Main Vault") is visible, which proves the overlay is gone
         // and the tab bar is tappable.
-        let demoAccountLabel = app.staticTexts["Main Vault"]
-        XCTAssertTrue(demoAccountLabel.waitForExistence(timeout: 60), "Demo vault did not appear; welcome overlay may still be up")
+        let homeReady = app.staticTexts["TOTAL BALANCE"]
+        XCTAssertTrue(homeReady.waitForExistence(timeout: 60), "Demo vault did not appear; welcome overlay may still be up")
 
         var lastDigest = ""
 
@@ -121,8 +121,19 @@ final class VaultETHUITests: XCTestCase {
         sleep(6) // let balances settle
         snap("01-vault-home")
 
+        // Spec 02 flow: wallet switcher sheet from the home header
+        let switcherButton = app.buttons["home-wallet-switcher"].firstMatch
+        XCTAssertTrue(switcherButton.waitForExistence(timeout: 10), "Missing wallet switcher on home")
+        switcherButton.tap()
+        sleep(2)
+        snap("02-wallets")
+        let doneButton = app.buttons["wallets-done"].firstMatch
+        if doneButton.exists {
+            doneButton.tap()
+            sleep(1)
+        }
+
         let tabs: [(String, String)] = [
-            ("Wallets", "02-wallets"),
             ("Activity", "03-activity"),
             ("Settings", "04-settings")
         ]
@@ -134,9 +145,10 @@ final class VaultETHUITests: XCTestCase {
             snap(shotName)
         }
 
-        // Capture the pull-to-refresh control in action on the Wallets tab
-        let walletsButton = app.buttons["Wallets"].firstMatch
-        walletsButton.tap()
+        // Capture the pull-to-refresh control in action on the Wallet home tab
+        let walletTab = app.buttons["Wallet"].firstMatch
+        XCTAssertTrue(walletTab.waitForExistence(timeout: 10), "Missing Wallet tab")
+        walletTab.tap()
         sleep(1)
         let top = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.10))
         let lower = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55))
