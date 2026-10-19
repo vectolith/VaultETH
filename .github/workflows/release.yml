@@ -132,7 +132,7 @@ jobs:
           fi
 
       - name: Upload Android Assets
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: VaultETH-Android-Release-Binaries
           path: release_assets/*
@@ -237,7 +237,7 @@ jobs:
         run: test -s release_assets/VaultETH-iOS-unsigned.ipa
 
       - name: Upload iOS Assets
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: VaultETH-iOS-Release-Binaries
           path: release_assets/*
