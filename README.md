@@ -28,10 +28,12 @@ VaultETH is an executive, self-custodial multi-chain wallet engineered for sover
 ## Screenshots
 
 <p align="center">
-  <img src="docs/assets/show-home.png" width="200" alt="VaultETH wallet home">
-  <img src="docs/assets/show-assets.png" width="200" alt="VaultETH assets">
-  <img src="docs/assets/show-payment.png" width="200" alt="VaultETH payment methods">
-  <img src="docs/assets/show-review.png" width="200" alt="VaultETH checkout review">
+  <img src="docs/assets/show-home.png" width="180" alt="VaultETH wallet home">
+  <img src="docs/assets/show-assets.png" width="180" alt="VaultETH assets">
+  <img src="docs/assets/show-add.png" width="180" alt="VaultETH add asset">
+  <img src="docs/assets/show-activity.png" width="180" alt="VaultETH activity timeline">
+  <img src="docs/assets/show-buy.png" width="180" alt="VaultETH buy amount">
+  <img src="docs/assets/show-review.png" width="180" alt="VaultETH checkout review">
 </p>
 
 ## Design System
@@ -69,7 +71,7 @@ VaultETH is intentionally scoped and honest about what ships today:
 - Solana and Bitcoin addresses are derived for **receiving deposits only** — VaultETH cannot sign or broadcast Solana or Bitcoin transactions.
 - **ERC-20 / token transfers are not supported.** The iOS and Android codebases include ERC-20 token metadata and read-only `balanceOf` call foundations; these helpers do not enable token transfers, approvals, or swaps.
 - The token list, holdings, USD prices, percentage changes, charts, and portfolio total shown in the apps are **static demo data**, not live market data.
-- **Buy and Swap are not integrated.** Their screens are marked coming soon. VaultETH charges no protocol fee; sends are single native-asset transactions to the recipient, and the displayed outlay is the transfer amount plus the estimated network gas fee.
+- **Buy and Swap are UI-only.** Both flows ship as complete, working screens (amount, payment method, review) over demo data; no fiat on-ramp, DEX or swap router is wired to them yet, so they do not settle on-chain. VaultETH charges no protocol fee; sends are single native-asset transactions to the recipient, and the displayed outlay is the transfer amount plus the estimated network gas fee.
 
 ---
 
@@ -102,11 +104,17 @@ VaultETH is intentionally scoped and honest about what ships today:
 ├── PrivacyInfo.xcprivacy     # Apple privacy manifest (CA92.1 required reason)
 ├── *.swift                   # Native iOS Swift & SwiftUI application source
 │   ├── VaultETHApp.swift      # App entry point
+│   ├── LiquidGlass.swift      # Design system: materials, rims, ambient backdrop
+│   ├── RootView.swift         # Shell, tab bar and Home
+│   ├── BuyFlowView.swift      # Buy: amount -> payment -> review
+│   ├── SwapFlowView.swift     # Swap: pay -> receive -> review
+│   ├── AddAssetView.swift     # Token catalogue and custom ERC-20 entry
+│   ├── TransactionHistoryView.swift  # Day-grouped activity timeline
 │   ├── WalletEngine.swift     # TrustWalletCore signing & derivation
 │   ├── WalletStore.swift      # State management & balance polling
 │   ├── EthereumRPC.swift      # JSON-RPC client & simulation engine
 │   ├── KeychainVault.swift    # Secure keychain storage
-│   └── ...                    # Send/Wallets/ENS/QR UI
+│   └── ...                    # Send/Receive/ENS/QR UI
 ├── android/                  # Native Android application (Jetpack Compose + Keystore)
 ├── docs/                     # Interactive web showcase & documentation (GitHub Pages)
 ├── SUBMISSION_KIT.md         # App Store Connect & Google Play metadata
