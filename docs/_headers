@@ -8,5 +8,6 @@
 /vendor/*
   Cache-Control: public, max-age=31536000, immutable
 
+# Asset filenames are stable across content updates, so keep this short-lived.
 /assets/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=604800
