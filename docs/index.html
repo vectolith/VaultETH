@@ -13,8 +13,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="VaultETH — Self-Custodial Crypto Wallet">
 <meta name="twitter:description" content="Your coins. Your keys. Your device.">
-<meta name="twitter:image" content="https://ganiyucall911.github.io/VaultETH/assets/social-card.png">
-<style>
+  <meta name="twitter:image" content="https://ganiyucall911.github.io/VaultETH/assets/social-card.png">
+  <meta name="theme-color" content="#0A0B0D">
+  <link rel="icon" type="image/svg+xml" href="assets/vault-logo.svg">
+  <link rel="apple-touch-icon" href="assets/app-icon.png">
+  <style>
   *{margin:0;padding:0;box-sizing:border-box}
   :root{
     --bg:#0A0B0D;--surface:#141619;--elev:#1B1E24;--elev2:#22262E;
@@ -91,15 +94,17 @@
     content:"";position:absolute;top:0;left:0;right:0;height:1px;
     background:linear-gradient(90deg,transparent,rgba(40,209,124,.55),transparent);
   }
+  img{height:auto}
   .shotrow{display:flex;gap:22px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
   .shotrow img{width:212px;display:block;filter:drop-shadow(0 26px 46px rgba(0,0,0,.6))}
   .stagelabel{text-align:center;color:var(--mut2);font-size:12px;letter-spacing:1.6px;text-transform:uppercase;font-weight:600;padding:24px 0 22px}
 
   section{padding:82px 0}
+  :target,section[id],.card[id],footer[id]{scroll-margin-top:88px}
   .eyebrow{color:var(--acc);font-size:12.5px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;text-align:center}
   h2{font-size:clamp(25px,3.5vw,36px);letter-spacing:-.025em;text-align:center;font-weight:750;margin-top:12px}
   .lead{color:var(--mut);text-align:center;margin:12px auto 0;font-size:16.5px;max-width:520px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(238px,1fr));gap:16px;margin-top:46px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(292px,1fr));gap:16px;margin-top:46px}
   .card{
     background:var(--glass);border:1px solid var(--line);border-radius:20px;padding:26px 24px;
     backdrop-filter:blur(18px) saturate(140%);position:relative;overflow:hidden;
@@ -168,10 +173,10 @@
 
   <div class="stage">
     <div class="shotrow">
-      <img src="assets/show-home.png" alt="VaultETH wallet home screen">
-      <img src="assets/show-assets.png" alt="VaultETH assets screen">
-      <img src="assets/show-payment.png" alt="VaultETH payment method screen">
-      <img src="assets/show-review.png" alt="VaultETH checkout review screen">
+      <img src="assets/show-home.webp" width="900" height="1951" decoding="async" alt="VaultETH wallet home screen">
+      <img src="assets/show-assets.webp" width="900" height="1951" decoding="async" alt="VaultETH assets screen">
+      <img src="assets/show-payment.webp" width="900" height="1951" loading="lazy" decoding="async" alt="VaultETH payment method screen">
+      <img src="assets/show-review.webp" width="900" height="1951" loading="lazy" decoding="async" alt="VaultETH checkout review screen">
     </div>
     <div class="stagelabel">Wallet · Assets · Payment · Checkout</div>
   </div>
@@ -183,12 +188,12 @@
     <h2>Everything you need. Nothing you don't.</h2>
     <p class="lead">Built like a bank app, secured like a hardware wallet.</p>
     <div class="grid">
-      <div class="card">
-        <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.4-3 8-7 9-4-1-7-4.6-7-9V6z"/></svg></div>
+      <div class="card" id="security">
+          <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.4-3 8-7 9-4-1-7-4.6-7-9V6z"/></svg></div>
         <h3>Only you hold the keys</h3>
         <p>Your wallet is generated on your phone. Nobody else, including us, can access it.</p>
       </div>
-      <div class="card">
+      <div class="card" id="networks">
         <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"/></svg></div>
         <h3>All your chains, one app</h3>
         <p>Ethereum, Polygon, Base, Arbitrum, Optimism, BNB and Avalanche in a single place.</p>
@@ -217,7 +222,7 @@
   </div>
 </section>
 
-<section style="padding-top:0">
+<section id="purchase" style="padding-top:0">
   <div class="wrap">
     <div class="split">
       <div class="copy">
@@ -231,14 +236,14 @@
         </ul>
       </div>
       <div class="shots">
-        <img src="assets/show-buy.png" alt="VaultETH buy amount screen">
-        <img src="assets/show-activity.png" alt="VaultETH activity screen">
+        <img src="assets/show-buy.webp" width="900" height="1951" loading="lazy" decoding="async" alt="VaultETH buy amount screen">
+        <img src="assets/show-activity.webp" width="900" height="1951" loading="lazy" decoding="async" alt="VaultETH activity screen">
       </div>
     </div>
   </div>
 </section>
 
-<section class="cta">
+<section class="cta" id="download">
   <div class="wrap">
     <div class="eyebrow">Get the app</div>
     <h2>Free to download</h2>

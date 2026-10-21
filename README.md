@@ -28,13 +28,20 @@ VaultETH is an executive, self-custodial multi-chain wallet engineered for sover
 ## Screenshots
 
 <p align="center">
-  <img src="docs/assets/show-home.png" width="180" alt="VaultETH wallet home">
-  <img src="docs/assets/show-assets.png" width="180" alt="VaultETH assets">
-  <img src="docs/assets/show-add.png" width="180" alt="VaultETH add asset">
-  <img src="docs/assets/show-activity.png" width="180" alt="VaultETH activity timeline">
-  <img src="docs/assets/show-buy.png" width="180" alt="VaultETH buy amount">
-  <img src="docs/assets/show-review.png" width="180" alt="VaultETH checkout review">
-</p>
+  <img src="docs/assets/show-home.webp" width="180" alt="VaultETH wallet home">
+  <img src="docs/assets/show-assets.webp" width="180" alt="VaultETH assets">
+  <img src="docs/assets/show-add.webp" width="180" alt="VaultETH add asset">
+  <img src="docs/assets/show-activity.webp" width="180" alt="VaultETH activity timeline">
+  <img src="docs/assets/show-buy.webp" width="180" alt="VaultETH buy amount">
+      <img src="docs/assets/show-review.webp" width="180" alt="VaultETH checkout review">
+      <img src="docs/assets/show-swap.webp" width="180" alt="VaultETH swap">
+      <img src="docs/assets/show-settings.webp" width="180" alt="VaultETH settings">
+    </p>
+
+    <p align="center">
+      <a href="https://ganiyucall911.github.io/VaultETH/"><strong>Live showcase</strong></a> ·
+      <a href="https://ganiyucall911.github.io/VaultETH/app.html">Web demo</a>
+    </p>
 
 ## Design System
 
@@ -116,7 +123,10 @@ VaultETH is intentionally scoped and honest about what ships today:
 │   ├── KeychainVault.swift    # Secure keychain storage
 │   └── ...                    # Send/Receive/ENS/QR UI
 ├── android/                  # Native Android application (Jetpack Compose + Keystore)
-├── docs/                     # Interactive web showcase & documentation (GitHub Pages)
+    ├── docs/                     # Interactive web showcase & documentation (GitHub Pages)
+    │   └── vendor/               # Pinned ethers UMD bundle so the demo runs on static hosting
+    ├── server.js                 # Local dev server for the web demo (npm run dev)
+    ├── package.json              # Web tooling: express, qrcode, ethers
 ├── SUBMISSION_KIT.md         # App Store Connect & Google Play metadata
 ├── APP_STORE_CHECKLIST.md    # Pre-flight release checklist
 ├── PRIVACY_POLICY.md         # Privacy policy
