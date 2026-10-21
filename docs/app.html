@@ -1521,6 +1521,129 @@
     @media (max-width: 640px) {
       .screens-showcase img { height: 320px; }
     }
+
+    /* ===== Responsive hardening (mobile + web) ===== */
+    /* ===== Contact rows ===== */
+    .contact-row {
+      padding: 14px 16px;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 0;
+    }
+    .contact-meta { min-width: 0; }
+    .contact-address { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .contact-row .btn { flex-shrink: 0; }
+
+    /* ===== Top bar density (web) ===== */
+    .topbar { gap: 12px; }
+    .topbar-left { gap: 14px; }
+    .topbar-center {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow-x: auto;
+      justify-content: safe center;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .topbar-center::-webkit-scrollbar { display: none; }
+    .topbar-right { min-width: 0; }
+    .dropdown-btn { min-width: 0; }
+    .dropdown-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .nav-tab-btn { padding: 8px 11px; font-size: 13px; gap: 6px; }
+
+    @media (max-width: 1599px) {
+      #topAlertsBtn, #topDriveBtn { display: none; }
+    }
+
+    @media (max-width: 1100px) {
+      .nav-tab-btn { padding: 9px 11px; font-size: 0; gap: 0; }
+      .nav-tab-btn svg { width: 18px; height: 18px; }
+      .alerts-nav-badge { font-size: 10px; }
+    }
+
+    img, svg { max-width: 100%; }
+    .app-canvas, .main-column, .section-card, .screens-showcase,
+    #walletDashboardView, #appMainContainer { min-width: 0; }
+    .section-header { flex-wrap: wrap; gap: 12px; }
+    .section-header > div:last-child { flex-wrap: wrap; }
+    .action-buttons-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+    /* Mobile bottom tab bar (hidden on desktop) */
+    .mobile-tab-bar { display: none; }
+    .mobile-tab-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.1px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 2px;
+      border-radius: 10px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .mobile-tab-btn.active { color: var(--primary); }
+    .mobile-tab-btn svg { width: 20px; height: 20px; }
+
+    @media (max-width: 900px) {
+      .brand-badge { display: none; }
+      .topbar-center { display: none; }
+      #topAlertsBtn, #topDriveBtn, #currencyToggleBtn, #discreetToggleBtn { display: none; }
+      #topAccountLabel { display: none; }
+      .topbar-right { gap: 8px; }
+
+      .app-canvas { padding: 16px; gap: 18px; }
+      .portfolio-hero-card { padding: 22px 18px; border-radius: 20px; }
+      .portfolio-main-balance { letter-spacing: -0.8px; }
+      .section-card { padding: 18px; border-radius: 18px; }
+      .section-title { font-size: 17px; }
+
+      .action-buttons-grid { gap: 8px; }
+      .action-pill-btn { padding: 12px 4px; font-size: 11px; gap: 6px; border-radius: 12px; }
+      .action-pill-btn svg { width: 17px; height: 17px; }
+
+      .screens-showcase img { height: 300px; }
+      .screens-showcase { margin: 0 -18px; padding: 0 18px 10px; }
+
+      .mobile-tab-bar {
+        display: flex;
+        position: fixed;
+        left: 0; right: 0; bottom: 0;
+        z-index: 60;
+        align-items: center;
+        padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+        background: rgba(11, 14, 20, 0.92);
+        backdrop-filter: blur(20px) saturate(140%);
+        -webkit-backdrop-filter: blur(20px) saturate(140%);
+        border-top: 1px solid var(--border);
+      }
+      #appMainContainer { padding-bottom: 88px; }
+    }
+
+    @media (max-width: 430px) {
+      .topbar { padding: 0 14px; gap: 8px; }
+      #currentNetworkName { display: none; }
+      .brand-title { font-size: 15px; }
+      .topbar-right { gap: 6px; }
+      .dropdown-btn { padding: 6px 8px; }
+    }
+
+    @media (max-width: 380px) {
+      .action-buttons-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .action-pill-btn { font-size: 10.5px; }
+    }
   </style>
 </head>
 <body>
@@ -1607,6 +1730,30 @@
       </button>
     </div>
   </header>
+
+  <!-- Mobile Bottom Tab Bar -->
+  <nav class="mobile-tab-bar" id="mobileTabBar">
+    <button class="mobile-tab-btn active" data-nav="wallet" onclick="switchNavTab('wallet')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="20" height="14" x="2" y="5" rx="3"/><path d="M2 10h20"/><circle cx="16.5" cy="14" r="1.2" fill="currentColor" stroke="none"/></svg>
+      Wallet
+    </button>
+    <button class="mobile-tab-btn" data-nav="swap" onclick="switchNavTab('swap')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+      Swap
+    </button>
+    <button class="mobile-tab-btn" data-nav="activity" onclick="switchNavTab('activity')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 13.8"/></svg>
+      Activity
+    </button>
+    <button class="mobile-tab-btn" data-nav="contacts" onclick="switchNavTab('contacts')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M21 21v-2a4 4 0 0 0-3-3.87"/></svg>
+      Contacts
+    </button>
+    <button class="mobile-tab-btn" data-nav="security" onclick="switchNavTab('security')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 5 6v6c0 4 3 7.5 7 9 4-1.5 7-5 7-9V6l-7-3Z"/></svg>
+      Security
+    </button>
+  </nav>
 
   <!-- High Priority Price Alert Banner -->
   <div id="priceAlertBanner" class="price-alert-banner" style="display: none;">
@@ -2845,7 +2992,7 @@
   </div>
 
   <!-- Load Ethers v6 UMD script served from express /vendor route -->
-  <script src="/vendor/ethers.umd.min.js"></script>
+  <script src="vendor/ethers.umd.min.js"></script>
 
   <!-- Application Logic -->
   <script>
@@ -3521,10 +3668,10 @@
       }
 
       container.innerHTML = contacts.map(c => `
-        <div style="padding: 14px 16px; background: var(--bg-surface-elevated); border: 1px solid var(--border); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: space-between;">
-          <div>
+        <div class="contact-row">
+          <div class="contact-meta">
             <div style="font-weight: 700; font-size: 14px; margin-bottom: 2px;">${c.name}</div>
-            <div class="mono" style="font-size: 12px; color: var(--text-muted);">${c.address}</div>
+            <div class="mono contact-address" style="font-size: 12px; color: var(--text-muted);">${c.address}</div>
           </div>
           <button class="btn btn-secondary" onclick="prepareSendToContact('${c.address}')" style="font-size: 12px; padding: 6px 12px;">
             Send
@@ -3535,8 +3682,9 @@
 
     // --- 7. Nav Tabs Navigation ---
     function switchNavTab(tab) {
-      document.querySelectorAll('.nav-tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('viewWalletHome').style.display = 'none';
+          document.querySelectorAll('.nav-tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.mobile-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === tab));
+          document.getElementById('viewWalletHome').style.display = 'none';
       document.getElementById('viewSwap').style.display = 'none';
       document.getElementById('viewActivity').style.display = 'none';
       document.getElementById('viewContacts').style.display = 'none';
