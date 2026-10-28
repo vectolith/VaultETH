@@ -8,6 +8,11 @@ struct ERC20TokenContract: Hashable, Sendable {
     let decimals: Int
 }
 
+/// Token sends stay disabled until the feature has been security reviewed.
+enum ERC20Feature {
+    static let sendsEnabled = false
+}
+
 enum ERC20ABI {
     private static let balanceOfSelector = "70a08231"
     static let transferSelector = Data([0xa9, 0x05, 0x9c, 0xbb])

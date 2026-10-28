@@ -28,7 +28,7 @@ VaultETH is a self-custody multi-chain vault designed with zero trust principles
 - **Simulation Gate:** Every transaction is simulated on-chain via `eth_call` and gas estimation prior to requesting biometric user authorization.
 - **Revert Prevention:** If the node detects an execution failure, the ABI revert reason (`Error(string)`) is parsed and decoded. The authorization button is locked to prevent users from burning non-refundable gas fees on transactions guaranteed to revert.
 - **Smart Contract Warnings:** Recipient addresses are inspected via `eth_getCode`. Verified contracts display an amber advisory warning users to confirm the contract accepts direct native transfers.
-- **ERC-20 Read Foundation:** Token metadata and `balanceOf` ABI/RPC helpers are read-only. ERC-20 sends, approvals, and arbitrary contract calls are not supported.
+- **ERC-20 Read Foundation:** Token metadata and `balanceOf` ABI/RPC helpers are read-only. An ERC-20 `transfer` signing method exists (verifies node chain ID, simulates via `eth_call` before the biometric prompt, zeroes mnemonic/key bytes) but is **disabled by default** (`ERC20Feature.sendsEnabled`) pending review. Approvals and arbitrary contract calls are not supported.
 
 See [THREAT_MODEL.md](THREAT_MODEL.md) for assets, trust boundaries, mitigations, and residual risks.
 

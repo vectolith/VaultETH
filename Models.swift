@@ -322,7 +322,7 @@ enum WalletError: LocalizedError, Equatable {
     case signingFailed, addressMismatch, rpcFailure(String), rpcMalformedResult
     case keyNotFound, authenticationUnavailable, authenticationFailed, keychain(Int32)
     case invalidMnemonic, duplicateWallet, walletCreationFailed
-    case ensNotFound, invalidNetwork(String), simulationReverted(String)
+    case ensNotFound, invalidNetwork(String), simulationReverted(String), tokenSendsDisabled
 
     var errorDescription: String? {
         switch self {
@@ -346,6 +346,7 @@ enum WalletError: LocalizedError, Equatable {
         case .ensNotFound:             return "That ENS name is not registered or has no address record."
         case .invalidNetwork(let n):   return "Invalid or unsupported network: \(n)"
         case .simulationReverted(let r): return "Transaction simulation reverted: \(r)"
+        case .tokenSendsDisabled:      return "Token sends are disabled pending security review."
         }
     }
 }
