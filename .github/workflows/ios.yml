@@ -108,7 +108,7 @@ jobs:
         run: test -s build_output/VaultETH-unsigned.ipa
 
       - name: Upload iOS App Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: VaultETH-iOS-unsigned-ipa
           path: build_output/VaultETH-unsigned.ipa

@@ -8,9 +8,8 @@ struct RootView: View {
 
     enum VaultTab: Int, CaseIterable, Identifiable {
         case home = 0
-        case wallets = 1
-        case activity = 2
-        case settings = 3
+        case activity = 1
+        case settings = 2
 
         var id: Int { rawValue }
     }
@@ -20,9 +19,6 @@ struct RootView: View {
                 NavigationStack { HomeView(selectedTab: $selectedTab, isDiscreetMode: $isDiscreetMode) }
                     .opacity(selectedTab == .home ? 1 : 0)
                     .allowsHitTesting(selectedTab == .home)
-                NavigationStack { WalletsView() }
-                    .opacity(selectedTab == .wallets ? 1 : 0)
-                    .allowsHitTesting(selectedTab == .wallets)
                 NavigationStack { TransactionHistoryView() }
                     .opacity(selectedTab == .activity ? 1 : 0)
                     .allowsHitTesting(selectedTab == .activity)
@@ -45,8 +41,7 @@ struct RootView: View {
 
     private var vaultTabBar: some View {
         HStack(spacing: 0) {
-            tabButton(.home, "Vault", active: "shield.lefthalf.filled", inactive: "shield")
-            tabButton(.wallets, "Wallets", active: "wallet.pass.fill", inactive: "wallet.pass")
+            tabButton(.home, "Wallet", active: "wallet.pass.fill", inactive: "wallet.pass")
             tabButton(.activity, "Activity", active: "clock.arrow.circlepath", inactive: "clock")
             tabButton(.settings, "Settings", active: "gearshape.fill", inactive: "gearshape")
         }
@@ -116,6 +111,8 @@ struct PulsingAlertBadge: View {
 
 // MARK: - Home / Vault Cockpit
 
+// MARK: - Home / Wallet Cockpit (Spec 01: Wallet Home)
+
 struct HomeView: View {
     @EnvironmentObject private var store: WalletStore
     @Binding var selectedTab: RootView.VaultTab
@@ -129,12 +126,15 @@ struct HomeView: View {
     @State private var showBuySheet = false
     @State private var showSwapSheet = false
     @State private var showScanner = false
-    @State private var showNetworkPicker = false
-    @State private var showENSManager = false
     @State private var showAlertsSheet = false
+    @State private var showWalletsSheet = false
+    @State private var showAssetsSheet = false
     @State private var selectedTokenForDetail: TokenAsset? = nil
-    @State private var tokenFilter: String = "all"
-    @State private var copiedToast = false
+    @State private var chartRange: ChartRange = .d1
+
+    enum ChartRange: String, CaseIterable {
+        case d1 = "1D", w1 = "1W", m1 = "1M", y1 = "1Y", all = "ALL"
+    }
 
     private func refreshWalletData() async {
         await store.refreshBalance()
@@ -145,50 +145,67 @@ struct HomeView: View {
         await store.refreshPendingTransactions()
     }
 
+    /// Demo series for the selected range; 1D uses the live oracle sparkline.
+    private static func synth(_ n: Int, _ amp: Double) -> [Double] {
+        var out: [Double] = []
+        out.reserveCapacity(n)
+        for i in 0..<n {
+            let t = Double(i)
+            out.append(1.0 + sin(t / 4.5) * amp + t * 0.004)
+        }
+        return out
+    }
+
+    private var chartSeries: [Double] {
+        switch chartRange {
+        case .d1: return store.heroSparkline.isEmpty ? HomeView.synth(48, 0.06) : store.heroSparkline
+        case .w1: return HomeView.synth(56, 0.10)
+        case .m1: return HomeView.synth(64, 0.16)
+        case .y1: return HomeView.synth(72, 0.38)
+        case .all: return HomeView.synth(84, 0.85)
+        }
+    }
+
+    private var portfolioChangePct: Double {
+        let series = chartSeries
+        guard series.count > 1, let first = series.first, first > 0 else { return 0 }
+        return ((series.last ?? first) - first) / first * 100
+    }
+
+    private var formattedTodayChange: String {
+        let change = store.totalPortfolioUSD * portfolioChangePct / 100
+        let f = NumberFormatter()
+        f.numberStyle = .decimal
+        f.maximumFractionDigits = 2
+        f.minimumFractionDigits = 2
+        let body = f.string(from: NSNumber(value: abs(change))) ?? "0.00"
+        return "\(change >= 0 ? "+" : "-")$\(body) today"
+    }
+
     var body: some View {
         ScrollView {
-            VStack(spacing: 14) {
-                // Editorial masthead with contextual actions
-                editorialHeader
+            VStack(spacing: 18) {
+                walletHeader
 
-                // Interactive Multi-Chain Network Selector
-                networkSelectorButton
-
-                // Autonomous Price Alert Notification Banner (when active)
                 if let alert = store.activeBannerAlert {
                     priceAlertBanner(alert: alert)
                 }
 
-                // Hero Portfolio & Vault Card
-                vaultHeroCard
+                balanceCard
+                quickActions
+                assetsSection
 
-                // Core Action Tiles (Send, Receive, Buy)
-                coreActionButtons
-
-                // Trending tokens row (Cash App-style cards)
-                trendingTokensSection
-
-                // Token Assets Section
-                tokensSection
-
-                // Autonomous Price Alerts Section
-                priceAlertsSection
-
-                // Backup Status Banner
-                if let account = store.selectedAccount, !account.backedUp {
-                    backupWarningBanner(account: account)
-                }
-
-                // Recent Multi-Chain Activity Snapshot
-                recentActivitySection
+                Text("Sample prices and holdings shown for demonstration — not live market data or your wallet balance.")
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 8)
             }
             .padding(.horizontal, 18)
-            .padding(.vertical, 12)
+            .padding(.vertical, 14)
         }
         .background(VaultCarbonBackground().ignoresSafeArea())
-        .refreshable {
-            await refreshWalletData()
-        }
+        .refreshable { await refreshWalletData() }
         .task { await refreshWalletData() }
         .task {
             ScreenshotMode.presentSheet { screen in
@@ -198,13 +215,12 @@ struct HomeView: View {
                 case "buy", "buy-payment", "buy-review": showBuySheet = true
                 case "swap", "swap-review": showSwapSheet = true
                 case "addasset": showAddAsset = true
+                case "wallets": showWalletsSheet = true
+                case "assets": showAssetsSheet = true
                 default: break
                 }
             }
         }
-        .navigationTitle(store.selectedAccount?.name ?? "VaultETH")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showAlertsSheet) {
             NavigationStack { PriceAlertsSheet() }
         }
@@ -225,11 +241,14 @@ struct HomeView: View {
         .sheet(isPresented: $showSwapSheet) {
             NavigationStack { SwapFlowView(initialStage: ScreenshotMode.swapStage) }
         }
+        .sheet(isPresented: $showWalletsSheet) {
+            NavigationStack { WalletsView(onClose: { showWalletsSheet = false }) }
+        }
+        .sheet(isPresented: $showAssetsSheet) {
+            NavigationStack { AssetsView() }
+        }
         .sheet(item: $selectedTokenForDetail) { token in
             NavigationStack { TokenDetailSheet(token: token) }
-        }
-        .sheet(isPresented: $showNetworkPicker) {
-            NavigationStack { NetworkPickerSheet() }
         }
         .sheet(isPresented: $showScanner) {
             QRScannerView { scanned in
@@ -241,68 +260,31 @@ struct HomeView: View {
                 }
             }
         }
-        .sheet(isPresented: $showENSManager) {
-            if let account = store.selectedAccount {
-                ENSManagerView(account: account)
-            }
-        }
-        .overlay(alignment: .bottom) {
-            if copiedToast {
-                HStack(spacing: 8) {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.vaultMint)
-                    Text("Address copied to clipboard").font(.footnote.weight(.medium))
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
-                .background(.ultraThinMaterial, in: Capsule())
-                .overlay(Capsule().strokeBorder(Color.vaultMint.opacity(0.4), lineWidth: 1))
-                .transition(.move(edge: .bottom).combined(with: .opacity))
-                .padding(.bottom, 24)
-            }
-        }
     }
 
-    // MARK: - Subviews
+    // MARK: Spec 01 header: "Wallet" + account subtext, tap to switch wallets
 
-    private var networkSelectorButton: some View {
-        Button {
-            showNetworkPicker = true
-        } label: {
-            HStack(spacing: 8) {
-                Circle()
-                    .fill(Color(hex: store.selectedNetwork.accentColorHex))
-                    .frame(width: 8, height: 8)
+    private var walletHeader: some View {
+        HStack(alignment: .center, spacing: 12) {
+            Button {
+                showWalletsSheet = true
+            } label: {
+                VStack(alignment: .leading, spacing: 4) {
+                    (Text("Wallet").foregroundStyle(.primary) + Text(".").foregroundStyle(Color.vaultMint))
+                        .font(.system(size: 32, weight: .heavy, design: .rounded))
 
-                Text(store.selectedNetwork.name)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.primary)
-
-                Image(systemName: "chevron.down")
-                    .font(.caption2.bold())
-                    .foregroundStyle(.secondary)
-
-                Spacer()
-
-                if store.isLoadingBalance {
-                    ProgressView()
-                        .controlSize(.mini)
-                } else {
-                    Text("Chain \(store.selectedNetwork.chainID)")
-                        .font(.caption2.monospaced())
-                        .foregroundStyle(.tertiary)
+                    HStack(spacing: 5) {
+                        Image(systemName: store.selectedAccount?.backedUp == true ? "checkmark.shield.fill" : "shield")
+                            .font(.caption2)
+                            .foregroundStyle(store.selectedAccount?.backedUp == true ? Color.vaultMint : Color.vaultAmber)
+                        Text(walletSubtext)
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 9)
-            .vaultGlass(cornerRadius: 14)
-        }
-        .buttonStyle(.plain)
-    }
-
-    private var editorialHeader: some View {
-        HStack(spacing: 14) {
-            (Text("Vault").foregroundStyle(.primary) + Text(".").foregroundStyle(Color.vaultMint))
-                .font(.system(size: 32, weight: .heavy, design: .rounded))
+            .buttonStyle(PressableStyle())
+            .accessibilityIdentifier("home-wallet-switcher")
 
             Spacer()
 
@@ -318,23 +300,12 @@ struct HomeView: View {
             .buttonStyle(PressableStyle())
 
             Button {
-                Task { await refreshWalletData() }
-            } label: {
-                Image(systemName: "arrow.clockwise")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Color.vaultMint)
-            }
-            .buttonStyle(PressableStyle())
-            .accessibilityLabel("Refresh wallet")
-
-            Button {
                 showAlertsSheet = true
             } label: {
                 ZStack(alignment: .topTrailing) {
                     Image(systemName: "bell.fill")
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(store.activeBannerAlert != nil ? Color.vaultMint : Color.secondary)
-
                     if store.priceAlerts.contains(where: { $0.isEnabled }) {
                         PulsingAlertBadge()
                             .offset(x: 4, y: -4)
@@ -351,278 +322,173 @@ struct HomeView: View {
                     .foregroundStyle(Color.vaultMint)
             }
             .buttonStyle(PressableStyle())
-
-            if store.accounts.count > 1 {
-                walletSwitchMenu
-            }
         }
-        .padding(.horizontal, 18)
         .padding(.top, 2)
     }
 
-    private var vaultHeroCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            // Cash App-style hero: giant tabular balance straight on the background
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Demo Portfolio Value")
-                    .font(.caption2.weight(.bold))
-                    .tracking(1.2)
-                    .textCase(.uppercase)
-                    .foregroundStyle(.secondary)
+    private var walletSubtext: String {
+        guard let account = store.selectedAccount else { return "No wallet" }
+        return account.backedUp ? "\(account.name) - Backed up" : "\(account.name) - Not backed up"
+    }
 
-                if isDiscreetMode {
-                    Text("••••••••")
-                        .font(.system(size: 34, weight: .heavy, design: .monospaced))
-                        .foregroundStyle(Color.vaultMint)
-                } else {
-                    Text(store.formattedTotalPortfolioUSD)
-                        .font(.system(size: 34, weight: .heavy, design: .monospaced))
-                        .minimumScaleFactor(0.4)
-                        .lineLimit(1)
-                        .contentTransition(.numericText())
-                        .animation(.easeInOut(duration: 0.45), value: store.formattedTotalPortfolioUSD)
-                }
+    // MARK: Spec 01 balance card: TOTAL BALANCE, % badge, today change, chart, range pills
 
-                HStack(spacing: 8) {
-                    HStack(spacing: 3) {
-                        Image(systemName: "arrow.up.right")
-                        Text("Demo +4.82%")
-                    }
-                    .font(.caption.bold())
+    private var balanceCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("TOTAL BALANCE")
+                .font(.caption2.weight(.bold))
+                .tracking(1.2)
+                .textCase(.uppercase)
+                .foregroundStyle(.secondary)
+
+            if isDiscreetMode {
+                Text("••••••••")
+                    .font(.system(size: 38, weight: .heavy, design: .monospaced))
                     .foregroundStyle(Color.vaultMint)
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 3)
-                    .background(Color.vaultMint.opacity(0.15), in: Capsule())
-                    .overlay(Capsule().strokeBorder(Color.vaultMint.opacity(0.35), lineWidth: 0.5))
-                }
+            } else {
+                Text(store.formattedTotalPortfolioUSD)
+                    .font(.system(size: 38, weight: .heavy, design: .monospaced))
+                    .minimumScaleFactor(0.4)
+                    .lineLimit(1)
+                    .contentTransition(.numericText())
+                    .animation(.easeInOut(duration: 0.45), value: store.formattedTotalPortfolioUSD)
             }
 
-            // Live 24h portfolio sparkline (CoinGecko oracle)
-            if !isDiscreetMode && !store.heroSparkline.isEmpty {
-                SparklineView(points: store.heroSparkline)
-                    .frame(height: 56)
+            HStack(spacing: 10) {
+                HStack(spacing: 3) {
+                    Image(systemName: portfolioChangePct >= 0 ? "arrow.up.right" : "arrow.down.right")
+                    Text(String(format: "%+.2f%%", portfolioChangePct))
+                }
+                .font(.caption.bold().monospaced())
+                .foregroundStyle(portfolioChangePct >= 0 ? Color.vaultMint : Color.vaultDanger)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background((portfolioChangePct >= 0 ? Color.vaultMint : Color.vaultDanger).opacity(0.15), in: Capsule())
+                .overlay(
+                    Capsule().strokeBorder((portfolioChangePct >= 0 ? Color.vaultMint : Color.vaultDanger).opacity(0.35), lineWidth: 0.5)
+                )
+
+                Text(formattedTodayChange)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.secondary)
+            }
+
+            if !isDiscreetMode {
+                SparklineView(points: chartSeries)
+                    .frame(height: 64)
                     .padding(.vertical, 2)
             }
 
-            // Compact account strip
-            HStack(alignment: .center, spacing: 10) {
-                if let account = store.selectedAccount {
-                    VaultIdenticon(address: account.address, size: 28, showGlow: false)
+            HStack(spacing: 6) {
+                ForEach(ChartRange.allCases, id: \.rawValue) { range in
+                    rangePill(range)
                 }
-
-                VStack(alignment: .leading, spacing: 3) {
-                    HStack(spacing: 6) {
-                        Text(store.selectedAccount?.name ?? "No Wallet")
-                            .font(.subheadline.weight(.semibold))
-
-                        if store.selectedAccount?.backedUp == true {
-                            Image(systemName: "checkmark.shield.fill")
-                                .font(.caption2)
-                                .foregroundStyle(Color.vaultEmerald)
-                        }
-                    }
-
-                    if let ens = store.selectedENSName {
-                        Button {
-                            showENSManager = true
-                        } label: {
-                            HStack(spacing: 4) {
-                                Text(ens)
-                                    .font(.caption.bold())
-                                    .foregroundStyle(Color.vaultMint)
-                                Image(systemName: "checkmark.seal.fill")
-                                    .font(.caption2)
-                                    .foregroundStyle(Color.vaultMint)
-                            }
-                        }
-                        .buttonStyle(.plain)
-                    } else if store.selectedAccount != nil {
-                        Button {
-                            showENSManager = true
-                        } label: {
-                            HStack(spacing: 3) {
-                                Image(systemName: "at")
-                                    .font(.caption2)
-                                Text("Buy or Link ENS")
-                                    .font(.caption2.weight(.medium))
-                            }
-                            .foregroundStyle(Color.vaultMint)
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 2)
-                            .background(Color.vaultMint.opacity(0.12), in: Capsule())
-                        }
-                        .buttonStyle(.plain)
-                    }
-
-                    if let addr = store.selectedAccount?.address {
-                        Button {
-                            copyAddress(addr)
-                        } label: {
-                            HStack(spacing: 4) {
-                                Text(shortAddress(addr))
-                                    .font(.caption2.monospaced())
-                                    .foregroundStyle(.secondary)
-                                Image(systemName: "doc.on.doc")
-                                    .font(.system(size: 9))
-                                    .foregroundStyle(.tertiary)
-                            }
-                        }
-                        .buttonStyle(.plain)
-                    }
-
-                    HStack(spacing: 5) {
-                        Text(store.selectedNetwork.name)
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                        Text(isDiscreetMode ? "••••" : store.balanceETH)
-                            .font(.caption2.monospaced().weight(.medium))
-                            .foregroundStyle(.primary)
-                    }
-                }
-
-                Spacer()
-
-                Text(store.selectedNetwork.symbol)
-                    .font(.caption2.bold())
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(Color(hex: store.selectedNetwork.accentColorHex).opacity(0.18), in: Capsule())
-                    .overlay(Capsule().strokeBorder(Color(hex: store.selectedNetwork.accentColorHex).opacity(0.4), lineWidth: 1))
-            }
-
-            if let error = store.balanceError {
-                Label(error, systemImage: "exclamationmark.triangle")
-                    .font(.caption2)
-                    .foregroundStyle(Color.red)
             }
         }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .vaultGlass(cornerRadius: 22)
     }
 
-    private var coreActionButtons: some View {
-        HStack(spacing: 10) {
-            bigActionButton(title: "Send", systemImage: "arrow.up.right", isProminent: true) {
-                sendInitialRecipient = ""
-                sendInitialAmount = ""
-                showSendSheet = true
-            }
-
-            bigActionButton(title: "Receive", systemImage: "arrow.down.left", isProminent: false) {
-                showReceiveSheet = true
-            }
-
-            bigActionButton(title: "Buy", systemImage: "plus", isProminent: false) {
-                showBuySheet = true
-            }
-        }
-    }
-
-    private func bigActionButton(title: String, systemImage: String, isProminent: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(spacing: 7) {
-                Image(systemName: systemImage)
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(isProminent ? Color.black : .primary)
-                    .frame(width: 36, height: 36)
-                    .background(
-                        Circle().fill(isProminent ? Color.black.opacity(0.14) : Color.white.opacity(0.07))
-                    )
-                    .overlay(
-                        Circle().strokeBorder(isProminent ? Color.clear : Color.white.opacity(0.12), lineWidth: 1)
-                    )
-
-                Text(title)
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(isProminent ? Color.black : .primary)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 10)
-            .background(
-                Group {
-                    if isProminent {
-                        RoundedRectangle(cornerRadius: 20, style: .continuous)
-                            .fill(
-                                LinearGradient(
-                                    colors: [Color(red: 0, green: 0.90, blue: 0.23), Color(red: 0, green: 0.72, blue: 0.17)],
-                                    startPoint: .top, endPoint: .bottom
-                                )
-                            )
-                    } else {
-                        RoundedRectangle(cornerRadius: 20, style: .continuous)
-                            .fill(Color.vaultCardSurface.opacity(0.55))
-                            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                    .strokeBorder(Color.vaultBorder, lineWidth: 1)
-                            )
-                    }
-                }
-            )
-            .shadow(color: isProminent ? Color.vaultMint.opacity(0.30) : Color.black.opacity(0.35), radius: isProminent ? 16 : 10, x: 0, y: 6)
+    private func rangePill(_ range: ChartRange) -> some View {
+        let selected = chartRange == range
+        return Button {
+            withAnimation(.easeInOut(duration: 0.2)) { chartRange = range }
+        } label: {
+            Text(range.rawValue)
+                .font(.caption2.weight(.bold).monospaced())
+                .foregroundStyle(selected ? Color.black : .secondary)
+                .padding(.horizontal, 13)
+                .padding(.vertical, 6)
+                .background(Capsule().fill(selected ? Color.vaultMint : Color.white.opacity(0.06)))
+                .overlay(Capsule().strokeBorder(Color.vaultBorder, lineWidth: 0.5))
         }
         .buttonStyle(.plain)
     }
 
-    // MARK: - Trending Tokens Row
+    // MARK: Spec 01 actions: circular Send / Receive / Buy / Swap
 
-    private var trendingTokensSection: some View {
-        VStack(alignment: .leading, spacing: 9) {
-            HStack {
-                Text("TRENDING · DEMO PRICES")
-                    .font(.caption2.weight(.heavy))
-                    .tracking(1.5)
-                    .foregroundStyle(.secondary)
-
-                Spacer()
-
-                Button {
-                    showSwapSheet = true
-                } label: {
-                    HStack(spacing: 4) {
-                        Image(systemName: "arrow.triangle.2.circlepath")
-                        Text("Swap")
-                    }
-                    .font(.caption.bold())
-                    .foregroundStyle(Color.vaultMint)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
-                    .background(Color.vaultMint.opacity(0.12), in: Capsule())
-                }
-                .buttonStyle(.plain)
+    private var quickActions: some View {
+        HStack(spacing: 0) {
+            quickAction("Send", "arrow.up.right") {
+                sendInitialRecipient = ""
+                sendInitialAmount = ""
+                showSendSheet = true
             }
-
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
-                    ForEach(store.tokens.sorted { $0.change24h > $1.change24h }) { token in
-                        VStack(alignment: .leading, spacing: 5) {
-                            HStack(spacing: 7) {
-                                TokenIconView(symbol: token.symbol, accentHex: token.accentHex, size: 24)
-
-                                Text(token.symbol)
-                                    .font(.footnote.weight(.bold))
-                                    .foregroundStyle(.primary)
-                            }
-
-                            Text(token.formattedPrice)
-                                .font(.caption.monospaced().weight(.semibold))
-                                .foregroundStyle(.primary)
-
-                            HStack(spacing: 4) {
-                                Image(systemName: token.change24h >= 0 ? "arrow.up.right" : "arrow.down.right")
-                                Text(String(format: "%+.2f%%", token.change24h))
-                            }
-                            .font(.caption2.bold().monospaced())
-                            .foregroundStyle(token.change24h >= 0 ? Color.vaultMint : Color.vaultDanger)
-                        }
-                        .padding(10)
-                        .frame(width: 124, alignment: .leading)
-                        .vaultGlass(cornerRadius: 14)
-                    }
-                }
+            quickAction("Receive", "arrow.down.left") {
+                showReceiveSheet = true
+            }
+            quickAction("Buy", "plus") {
+                showBuySheet = true
+            }
+            quickAction("Swap", "arrow.triangle.2.circlepath") {
+                showSwapSheet = true
             }
         }
     }
 
-    // MARK: - Price Alert Notification Banner Component
+    private func quickAction(_ title: String, _ icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 8) {
+                Image(systemName: icon)
+                    .font(.system(size: 19, weight: .semibold))
+                    .foregroundStyle(.primary)
+                    .frame(width: 56, height: 56)
+                    .background(Circle().fill(Color.white.opacity(0.07)))
+                    .overlay(Circle().strokeBorder(Color.vaultBorder, lineWidth: 1))
+                Text(title)
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.primary)
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(PressableStyle())
+    }
+
+    // MARK: Spec 01 assets: logo, name, network, USD + coin balance, % change
+
+    private var assetsSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Button {
+                showAssetsSheet = true
+            } label: {
+                HStack(spacing: 6) {
+                    Text("Assets")
+                        .font(.headline.weight(.bold))
+                    Image(systemName: "chevron.right")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Text("Add")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(Color.vaultMint)
+                }
+                .padding(.horizontal, 4)
+            }
+            .buttonStyle(PressableStyle())
+
+            VStack(spacing: 0) {
+                ForEach(Array(store.tokens.enumerated()), id: \.element.id) { index, token in
+                    Button {
+                        selectedTokenForDetail = token
+                    } label: {
+                        AssetRow(token: token, discreet: isDiscreetMode)
+                    }
+                    .buttonStyle(PressableStyle())
+
+                    if index < store.tokens.count - 1 {
+                        Rectangle()
+                            .fill(Color.white.opacity(0.06))
+                            .frame(height: 1)
+                            .padding(.leading, 64)
+                    }
+                }
+            }
+            .vaultGlass(cornerRadius: 20, specularBorder: false)
+        }
+    }
+
+    // MARK: Price alert banner (kept from previous design)
 
     private func priceAlertBanner(alert: PriceAlertItem) -> some View {
         HStack(spacing: 10) {
@@ -652,369 +518,13 @@ struct HomeView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Color.vaultSurfaceElevated)
-        )
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.vaultSurfaceElevated))
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(Color.vaultMint.opacity(0.45), lineWidth: 1)
+                .strokeBorder(Color.vaultMint.opacity(0.35), lineWidth: 1)
         )
     }
-
-    // MARK: - Price Alerts Section
-
-    private var priceAlertsSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                HStack(spacing: 6) {
-                    Text("Price Alerts")
-                        .font(.headline.weight(.bold))
-
-                    Text("\(store.priceAlerts.filter { $0.isEnabled }.count) Active")
-                        .font(.caption2.bold())
-                        .foregroundStyle(Color.vaultMint)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 2)
-                        .background(Color.vaultMint.opacity(0.15), in: Capsule())
-                        .overlay(Capsule().strokeBorder(Color.vaultMint.opacity(0.35), lineWidth: 0.5))
-                }
-
-                Spacer()
-
-                Button {
-                    showAlertsSheet = true
-                } label: {
-                    Text("Manage")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(Color.vaultMint)
-                }
-            }
-
-            VStack(spacing: 8) {
-                ForEach(store.priceAlerts) { alert in
-                    priceAlertRow(alert: alert)
-                }
-            }
-        }
-    }
-
-    private func priceAlertRow(alert: PriceAlertItem) -> some View {
-        HStack(spacing: 12) {
-            TokenIconView(symbol: alert.symbol, accentHex: alert.accentHex, size: 30)
-
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
-                    Text(alert.symbol)
-                        .font(.subheadline.bold())
-                        .foregroundStyle(.primary)
-
-                    Text(alert.condition == .above ? "▲ Above" : "▼ Below")
-                        .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(alert.condition == .above ? Color.vaultMint : Color.vaultDanger)
-                        .padding(.horizontal, 5)
-                        .padding(.vertical, 1.5)
-                        .background((alert.condition == .above ? Color.vaultMint : Color.vaultDanger).opacity(0.12), in: Capsule())
-                }
-
-                Text(alert.note)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-
-            Spacer()
-
-            VStack(alignment: .trailing, spacing: 3) {
-                Text(alert.formattedTarget)
-                    .font(.subheadline.monospacedDigit().bold())
-                    .foregroundStyle(.primary)
-
-                Toggle("", isOn: Binding(
-                    get: { alert.isEnabled },
-                    set: { _ in store.toggleAlert(id: alert.id) }
-                ))
-                .labelsHidden()
-                .tint(Color.vaultMint)
-                .scaleEffect(0.8)
-            }
-        }
-        .padding(12)
-        .vaultGlass(cornerRadius: 16)
-    }
-
-    private var tokensSection: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Text("Demo Assets")
-                    .font(.headline.weight(.bold))
-
-                Spacer()
-
-                Text("Not live market data")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
-            Text("Sample prices and holdings shown for demonstration — not live market data or your wallet balance.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-
-                Button {
-                    showAddAsset = true
-                } label: {
-                    Label("Add asset", systemImage: "plus")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Color.vaultMint)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 7)
-                        .background(Color.vaultMint.opacity(0.12), in: Capsule())
-                        .overlay(Capsule().strokeBorder(Color.vaultMint.opacity(0.35), lineWidth: 1))
-                }
-                .buttonStyle(.plain)
-
-            // Filter pills
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    filterPill(title: "All Chains", id: "all")
-                    filterPill(title: "Ethereum", id: "ethereum")
-                    filterPill(title: "Bitcoin", id: "bitcoin")
-                    filterPill(title: "Solana", id: "solana")
-                    filterPill(title: "Arbitrum", id: "arbitrum")
-                    filterPill(title: "Optimism", id: "optimism")
-                }
-            }
-
-            // Tokens List
-            VStack(spacing: 8) {
-                let filtered = store.tokens.filter { token in
-                    if tokenFilter == "all" { return true }
-                    return token.networkID == tokenFilter
-                }
-
-                ForEach(filtered) { token in
-                    Button {
-                        selectedTokenForDetail = token
-                    } label: {
-                        HStack(spacing: 11) {
-                            TokenIconView(symbol: token.symbol, accentHex: token.accentHex, size: 32)
-
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(token.name)
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(.primary)
-
-                                HStack(spacing: 6) {
-                                    Text(token.formattedPrice)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-
-                                    Text(token.formattedChange)
-                                        .font(.caption2.weight(.bold))
-                                        .foregroundStyle(token.change24h >= 0 ? Color.vaultMint : Color.vaultDanger)
-                                        .padding(.horizontal, 6)
-                                        .padding(.vertical, 2)
-                                        .background((token.change24h >= 0 ? Color.vaultMint : Color.vaultDanger).opacity(0.12), in: Capsule())
-                                        .overlay(Capsule().strokeBorder((token.change24h >= 0 ? Color.vaultMint : Color.vaultDanger).opacity(0.3), lineWidth: 0.5))
-                                }
-                            }
-
-                            Spacer()
-
-                            VStack(alignment: .trailing, spacing: 2) {
-                                if isDiscreetMode {
-                                    Text("••••")
-                                        .font(.subheadline.bold())
-                                        .foregroundStyle(.primary)
-                                    Text("••••")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                } else {
-                                    Text(token.formattedHolding)
-                                        .font(.subheadline.weight(.semibold))
-                                        .foregroundStyle(.primary)
-                                    Text(token.formattedFiat)
-                                        .font(.caption.weight(.medium))
-                                        .foregroundStyle(Color.vaultMint)
-                                }
-                            }
-                        }
-                        .padding(14)
-                        .vaultGlass(cornerRadius: 16)
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-        }
-    }
-
-    private func filterPill(title: String, id: String) -> some View {
-        Button {
-            tokenFilter = id
-        } label: {
-            Text(title)
-                .font(.caption.bold())
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(tokenFilter == id ? Color.white.opacity(0.18) : Color.white.opacity(0.04), in: Capsule())
-                .overlay(Capsule().strokeBorder(tokenFilter == id ? Color.white.opacity(0.3) : Color.clear, lineWidth: 1))
-                .foregroundStyle(tokenFilter == id ? .white : .secondary)
-        }
-        .buttonStyle(.plain)
-    }
-
-    private func backupWarningBanner(account: WalletAccount) -> some View {
-        NavigationLink {
-            RecoveryPhraseView(account: account)
-        } label: {
-            HStack(spacing: 14) {
-                Image(systemName: "exclamationmark.shield.fill")
-                    .font(.title2)
-                    .foregroundStyle(Color.vaultAmber)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Vault Not Backed Up")
-                        .font(.subheadline.bold())
-                        .foregroundStyle(.primary)
-                    Text("Write down your 12-word recovery phrase to prevent fund loss.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-
-                Spacer()
-
-                Image(systemName: "chevron.right")
-                    .font(.caption.bold())
-                    .foregroundStyle(.secondary)
-            }
-            .padding(16)
-            .background(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(Color.vaultAmber.opacity(0.12))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .strokeBorder(Color.vaultAmber.opacity(0.35), lineWidth: 1)
-                    )
-            )
-        }
-    }
-
-    private var securityHealthPill: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "lock.shield.fill")
-                .foregroundStyle(Color.vaultEmerald)
-            Text("Multi-Chain Enclave Active • \(store.supportedNetworks.count) Blockchains Ready")
-                .font(.caption.weight(.medium))
-                .foregroundStyle(.secondary)
-            Spacer()
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .vaultGlass(cornerRadius: 14)
-    }
-
-    private var recentActivitySection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("Recent Activity")
-                    .font(.headline)
-                Spacer()
-                Button("View All") {
-                    selectedTab = .activity
-                }
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Color.vaultMint)
-            }
-
-            let recentTxs = Array(store.sentTransactions.prefix(3))
-            if recentTxs.isEmpty {
-                HStack(spacing: 12) {
-                    Image(systemName: "tray.fill")
-                        .foregroundStyle(.tertiary)
-                    Text("No transactions yet. Broadcasted transfers will appear here.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-                .padding(16)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .vaultGlass(cornerRadius: 16)
-            } else {
-                VStack(spacing: 8) {
-                    ForEach(recentTxs) { tx in
-                        HStack(spacing: 12) {
-                            VaultIdenticon(address: tx.toAddress, size: 36)
-                            VStack(alignment: .leading, spacing: 2) {
-                                HStack(spacing: 4) {
-                                    Text("Sent")
-                                        .font(.subheadline.bold())
-                                    if let netName = tx.networkName {
-                                        Text("on \(netName)")
-                                            .font(.caption2.bold())
-                                            .foregroundStyle(Color.secondary)
-                                    }
-                                }
-                                Text(shortAddress(tx.toAddress))
-                                    .font(.caption2.monospaced())
-                                    .foregroundStyle(.secondary)
-                            }
-                            Spacer()
-                            VStack(alignment: .trailing, spacing: 2) {
-                                Text("\(tx.amountETH) \(tx.symbol ?? "ETH")")
-                                    .font(.subheadline.weight(.semibold))
-                                Text(tx.status.rawValue.capitalized)
-                                    .font(.caption2)
-                                    .foregroundStyle(tx.status == .confirmed ? Color.vaultEmerald : (tx.status == .failed ? Color.red : Color.vaultAmber))
-                            }
-                        }
-                        .padding(12)
-                        .vaultGlass(cornerRadius: 14)
-                    }
-                }
-            }
-        }
-    }
-
-    private var walletSwitchMenu: some View {
-        Menu {
-            ForEach(store.accounts) { account in
-                Button {
-                    store.select(account)
-                } label: {
-                    if account.id == store.selectedAccountID {
-                        Label(account.name, systemImage: "checkmark.circle.fill")
-                    } else {
-                        Text(account.name)
-                    }
-                }
-            }
-        } label: {
-            if let account = store.selectedAccount {
-                VaultIdenticon(address: account.address, size: 28)
-            } else {
-                Image(systemName: "wallet.pass")
-            }
-        }
-    }
-
-    private func shortAddress(_ addr: String) -> String {
-        guard addr.count >= 12 else { return addr }
-        return "\(addr.prefix(6))…\(addr.suffix(4))"
-    }
-
-    private func copyAddress(_ addr: String) {
-        UIPasteboard.general.string = addr
-        #if canImport(UIKit)
-        VaultHaptics.success()
-        #endif
-        withAnimation { copiedToast = true }
-        Task {
-            try? await Task.sleep(nanoseconds: 2_000_000_000)
-            withAnimation { copiedToast = false }
-        }
-    }
 }
-
-// MARK: - Multi-Chain Network Picker Sheet
 
 struct NetworkPickerSheet: View {
     @Environment(\.dismiss) private var dismiss
@@ -1142,12 +652,15 @@ struct AddCustomNetworkSheet: View {
 
 // MARK: - Settings View
 
+// MARK: - Settings (Spec 09)
+
 struct SettingsView: View {
     @EnvironmentObject private var store: WalletStore
     @State private var showNetworkPicker = false
     @State private var showENSManager = false
     @State private var showPrivacyPolicy = false
     @State private var showSupportFAQ = false
+    @State private var viewingRecoveryPhraseFor: WalletAccount?
 
     private var version: String {
         let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0"
@@ -1156,124 +669,108 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            VaultHeader(title: "Settings")
-                .padding(.bottom, 10)
+        ScrollView {
+            VStack(spacing: 16) {
+                VaultHeader(title: "Settings")
 
-            List {
-            Section("Multi-Chain Network") {
-                Button {
-                    showNetworkPicker = true
-                } label: {
-                    HStack {
-                        Circle()
-                            .fill(Color(hex: store.selectedNetwork.accentColorHex))
-                            .frame(width: 10, height: 10)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(store.selectedNetwork.name)
-                                .font(.headline)
-                                .foregroundStyle(.primary)
-                            Text("Active Network • Chain ID \(store.selectedNetwork.chainID)")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                groupLabel("WALLET")
+                VStack(spacing: 0) {
+                    Button {
+                        showNetworkPicker = true
+                    } label: {
+                        settingsRow(
+                            icon: "globe",
+                            tint: Color(hex: store.selectedNetwork.accentColorHex),
+                            title: "Network",
+                            subtitle: store.selectedNetwork.name,
+                            badge: nil
+                        )
+                    }
+                    .buttonStyle(PressableStyle())
+
+                    settingsDivider
+
+                    Button {
+                        if let account = store.selectedAccount {
+                            viewingRecoveryPhraseFor = account
                         }
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.caption.bold())
-                            .foregroundStyle(.secondary)
+                    } label: {
+                        settingsRow(
+                            icon: "checkmark.shield",
+                            tint: .vaultMint,
+                            title: "Backup & recovery",
+                            subtitle: "Your recovery phrase",
+                            badge: store.selectedAccount?.backedUp == true ? "Done" : nil
+                        )
                     }
-                }
+                    .buttonStyle(PressableStyle())
 
-                Button {
-                    Task { await store.refreshBalance() }
-                } label: {
-                    Label("Test RPC Latency & Sync", systemImage: "bolt.horizontal.circle")
-                }
-            }
+                    settingsDivider
 
-            Section("Web3 Domain Identity") {
-                Button {
-                    showENSManager = true
-                } label: {
-                    HStack {
-                        Image(systemName: "at")
-                            .foregroundStyle(Color.vaultMint)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Buy or Import ENS (.eth)")
-                                .font(.headline)
-                                .foregroundStyle(.primary)
-                            if let ens = store.selectedENSName {
-                                Text("Linked: \(ens)")
-                                    .font(.caption)
-                                    .foregroundStyle(Color.vaultMint)
-                            } else {
-                                Text("Register a .eth name or bind existing ENS")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.caption.bold())
-                            .foregroundStyle(.secondary)
+                    settingsRow(
+                        icon: "faceid",
+                        tint: .vaultMint,
+                        title: "Security",
+                        subtitle: "Keys sealed behind Face ID",
+                        badge: "Face ID",
+                        chevron: false
+                    )
+                }
+                .vaultGlass(cornerRadius: 20, specularBorder: false)
+
+                groupLabel("ABOUT")
+                VStack(spacing: 0) {
+                    Button {
+                        showPrivacyPolicy = true
+                    } label: {
+                        settingsRow(icon: "hand.raised", tint: .secondary, title: "Privacy policy", subtitle: "", badge: nil)
                     }
-                }
-            }
+                    .buttonStyle(PressableStyle())
 
-            Section("Vault Security") {
-                HStack(spacing: 12) {
-                    Image(systemName: "lock.shield.fill")
-                        .font(.title2)
-                        .foregroundStyle(Color.vaultEmerald)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Multi-Chain Secure Enclave")
-                            .font(.headline)
-                        Text("BIP-39 phrases derive keys for all EVM blockchains, Solana, and Bitcoin, locked behind Face ID.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                    settingsDivider
+
+                    Button {
+                        showSupportFAQ = true
+                    } label: {
+                        settingsRow(icon: "questionmark.circle", tint: .secondary, title: "Help & support", subtitle: "", badge: nil)
                     }
+                    .buttonStyle(PressableStyle())
                 }
-                .padding(.vertical, 4)
-            }
+                .vaultGlass(cornerRadius: 20, specularBorder: false)
 
-            Section("Legal & Compliance") {
-                Button {
-                    showPrivacyPolicy = true
-                } label: {
-                    HStack {
-                        Label("Privacy Policy", systemImage: "hand.raised.shield")
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.caption.bold())
-                            .foregroundStyle(.secondary)
+                groupLabel("FOR ADVANCED USERS")
+                VStack(spacing: 0) {
+                    Button {
+                        showENSManager = true
+                    } label: {
+                        settingsRow(
+                            icon: "at",
+                            tint: .vaultMint,
+                            title: "Buy or Import ENS (.eth)",
+                            subtitle: store.selectedENSName ?? "Register a .eth name or bind existing ENS",
+                            badge: nil
+                        )
                     }
-                }
-                .foregroundStyle(.primary)
+                    .buttonStyle(PressableStyle())
 
-                Button {
-                    showSupportFAQ = true
-                } label: {
-                    HStack {
-                        Label("Support & FAQ", systemImage: "questionmark.circle")
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.caption.bold())
-                            .foregroundStyle(.secondary)
+                    settingsDivider
+
+                    Button {
+                        Task { await store.refreshBalance() }
+                    } label: {
+                        settingsRow(icon: "bolt.horizontal", tint: .vaultAmber, title: "Test RPC Latency & Sync", subtitle: "", badge: nil)
                     }
+                    .buttonStyle(PressableStyle())
                 }
-                .foregroundStyle(.primary)
-            }
+                .vaultGlass(cornerRadius: 20, specularBorder: false)
 
-            Section("About VaultETH") {
-                LabeledContent("Developer", value: "vault.")
-                LabeledContent("Version", value: version)
-                LabeledContent("Supported Chains", value: "\(store.supportedNetworks.count) Blockchains")
-                LabeledContent("Custody", value: "100% Self-Custodial")
+                Text("VaultETH v\(version)")
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+                    .padding(.top, 6)
             }
-            }
-            .listStyle(.insetGrouped)
-            .scrollContentBackground(.hidden)
-            .listRowBackground(Color.vaultSurfaceElevated)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 12)
         }
         .background(VaultCarbonBackground().ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
@@ -1291,10 +788,75 @@ struct SettingsView: View {
         .sheet(isPresented: $showSupportFAQ) {
             NavigationStack { InAppSupportFAQSheet() }
         }
+        .sheet(item: $viewingRecoveryPhraseFor) { account in
+            NavigationStack { RecoveryPhraseView(account: account) }
+        }
+    }
+
+    private func groupLabel(_ text: String) -> some View {
+        Text(text)
+            .font(.caption2.weight(.bold))
+            .tracking(1.4)
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 4)
+    }
+
+    private var settingsDivider: some View {
+        Rectangle()
+            .fill(Color.white.opacity(0.06))
+            .frame(height: 1)
+            .padding(.leading, 62)
+    }
+
+    private func settingsRow(icon: String,
+                             tint: Color,
+                             title: String,
+                             subtitle: String,
+                             badge: String?,
+                             chevron: Bool = true) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon)
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(tint)
+                .frame(width: 34, height: 34)
+                .background(Circle().fill(tint.opacity(0.12)))
+                .overlay(Circle().strokeBorder(tint.opacity(0.35), lineWidth: 1))
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.primary)
+                if !subtitle.isEmpty {
+                    Text(subtitle)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            Spacer()
+
+            if let badge {
+                Text(badge)
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(tint)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(tint.opacity(0.12), in: Capsule())
+                    .overlay(Capsule().strokeBorder(tint.opacity(0.35), lineWidth: 0.5))
+            }
+
+            if chevron {
+                Image(systemName: "chevron.right")
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .contentShape(Rectangle())
     }
 }
-
-// MARK: - In-App Privacy Policy Sheet
 
 struct InAppPrivacyPolicySheet: View {
     @Environment(\.dismiss) private var dismiss
@@ -1413,99 +975,92 @@ struct FAQItemView: View {
 
 // MARK: - Welcome View (First Launch Experience)
 
+// MARK: - First Run (Spec 10)
+
 struct WelcomeView: View {
     @State private var showAdd = false
 
     var body: some View {
-        VStack(spacing: 18) {
+        VStack(spacing: 24) {
             Spacer()
 
-            // Glowing Crystal Vault Motif
             ZStack {
                 Circle()
                     .fill(
                         RadialGradient(
-                            colors: [Color.vaultMint.opacity(0.3), Color.vaultViolet.opacity(0.1), .clear],
+                            colors: [Color.vaultMint.opacity(0.28), Color.vaultMint.opacity(0.06), .clear],
                             center: .center,
                             startRadius: 0,
-                            endRadius: 100
+                            endRadius: 130
                         )
                     )
-                    .frame(width: 200, height: 200)
+                    .frame(width: 240, height: 240)
 
-                Image(systemName: "shield.lefthalf.filled")
-                    .font(.system(size: 72))
+                Image(systemName: "checkmark.shield.fill")
+                    .font(.system(size: 84))
                     .foregroundStyle(
                         LinearGradient(
-                            colors: [Color.vaultMint, Color.vaultViolet],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
+                            colors: [Color.vaultMint, Color.vaultMint.opacity(0.75)],
+                            startPoint: .top,
+                            endPoint: .bottom
                         )
                     )
             }
 
-            VStack(spacing: 8) {
-                Text("VaultETH")
-                    .font(.system(size: 38, weight: .bold, design: .rounded))
+            VStack(spacing: 10) {
+                Text("Your coins. Your keys.")
+                    .font(.system(size: 32, weight: .bold, design: .rounded))
+                    .multilineTextAlignment(.center)
 
-                Text("The Sovereign Multi-Chain Vault")
-                    .font(.title3.weight(.medium))
-                    .foregroundStyle(Color.vaultMint)
-
-                Text("Send native assets on supported EVM networks. Solana and Bitcoin addresses are receive-only.")
+                Text("No account. No email. Nothing leaves your phone.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
-                    .padding(.horizontal, 24)
+                    .padding(.horizontal, 32)
             }
-
-            // Pillar Highlights
-            VStack(spacing: 12) {
-                featureRow(icon: "network", color: Color.vaultMint, title: "Universal Multi-Chain", subtitle: "Seamlessly switch between Ethereum, L2s, and alternate chains")
-                featureRow(icon: "lock.shield.fill", color: Color.vaultEmerald, title: "Hardware-Protected", subtitle: "Keys sealed in iOS Keychain with Face ID")
-                featureRow(icon: "eye.slash.fill", color: Color.vaultViolet, title: "Zero Tracking", subtitle: "No analytics, no data collection, no telemetry")
-            }
-            .padding(.horizontal, 24)
 
             Spacer()
 
-            Button {
-                showAdd = true
-            } label: {
-                Text("Create or Import Vault")
-                    .frame(maxWidth: .infinity)
+            VStack(spacing: 14) {
+                Button {
+                    showAdd = true
+                } label: {
+                    Text("Create a wallet")
+                        .font(.headline)
+                        .foregroundStyle(Color.black)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 16)
+                        .background(
+                            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                                .fill(
+                                    LinearGradient(
+                                        colors: [Color.vaultMint, Color(red: 0, green: 0.78, blue: 0.40)],
+                                        startPoint: .top, endPoint: .bottom
+                                    )
+                                )
+                        )
+                        .shadow(color: Color.vaultMint.opacity(0.30), radius: 16, x: 0, y: 6)
+                }
+                .buttonStyle(PressableStyle())
+
+                Button {
+                    showAdd = true
+                } label: {
+                    Text("Import an existing wallet")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(PressableStyle())
             }
-            .vaultButton(.prominent)
-            .padding(.horizontal, 28)
-            .padding(.bottom, 24)
+            .padding(.horizontal, 24)
+            .padding(.bottom, 28)
         }
+        .background(VaultCarbonBackground().ignoresSafeArea())
         .sheet(isPresented: $showAdd) {
             AddWalletView()
         }
     }
-
-    private func featureRow(icon: String, color: Color, title: String, subtitle: String) -> some View {
-        HStack(spacing: 14) {
-            Image(systemName: icon)
-                .font(.title3)
-                .foregroundStyle(color)
-                .frame(width: 32)
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.subheadline.bold())
-                Text(subtitle)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
-        }
-        .padding(14)
-        .vaultGlass(cornerRadius: 16)
-    }
 }
-
-// MARK: - Token Detail Sheet
 
 struct TokenDetailSheet: View {
     @Environment(\.dismiss) private var dismiss

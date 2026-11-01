@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "com.vaulteth.app"
-    compileSdk = 35
+    compileSdk = 36
 
     val releaseKeystore = System.getenv("ANDROID_RELEASE_KEYSTORE")
     val releaseStorePassword = System.getenv("ANDROID_RELEASE_KEYSTORE_PASSWORD")
@@ -88,6 +88,23 @@ android {
     }
 }
 
+tasks.withType<Test>().configureEach {
+    testLogging {
+        events("failed")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        showExceptions = true
+        showCauses = true
+        showStackTraces = true
+    }
+}
+
+// The Roborazzi screenshot renders resolve androidx.activity.ComponentActivity from
+// the debug-only ui-test-manifest. They run on testDebugUnitTest; skip them on the
+// release unit-test task where that activity is absent from the merged manifest.
+tasks.withType<Test>().matching { it.name == "testReleaseUnitTest" }.configureEach {
+    exclude("**/ScreenshotRenderTest*")
+}
+
 dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.6")
@@ -104,13 +121,13 @@ dependencies {
 
     implementation("androidx.navigation:navigation-compose:2.8.3")
     implementation("androidx.biometric:biometric:1.2.0-alpha05")
-    implementation("androidx.security:security-crypto:1.1.0-alpha06")
+    implementation("androidx.security:security-crypto:1.1.0")
 
     implementation("org.bouncycastle:bcprov-jdk18on:1.78.1")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("org.json:json:20240303")
 
-    implementation("com.google.zxing:core:3.5.3")
+    implementation("com.google.zxing:core:3.5.4")
 
     implementation("androidx.camera:camera-camera2:1.4.0")
     implementation("androidx.camera:camera-lifecycle:1.4.0")

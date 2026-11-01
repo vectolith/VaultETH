@@ -20,7 +20,6 @@ enum ScreenshotMode {
 
     static var initialTab: RootView.VaultTab {
         switch screen {
-        case "wallets":  return .wallets
         case "activity": return .activity
         case "settings": return .settings
         default:         return .home
@@ -48,7 +47,7 @@ enum ScreenshotMode {
                              onPresent: @escaping (String) -> Void) {
         guard let screen else { return }
         guard ["send", "receive", "buy", "buy-payment", "buy-review",
-               "swap", "swap-review", "addasset"].contains(screen) else { return }
+               "swap", "swap-review", "addasset", "wallets", "assets"].contains(screen) else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
             onPresent(screen)
         }

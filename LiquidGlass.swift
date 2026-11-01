@@ -3,24 +3,24 @@ import SwiftUI
 // MARK: - Color Tokens & Identity Palettes
 
 extension Color {
-    /// Deep obsidian matte background tone (#080A0E)
-    static let vaultBackground = Color(red: 11/255.0, green: 13/255.0, blue: 16/255.0)
-    /// Obsidian secondary surface tone (#0E1219)
-    static let vaultSurface = Color(red: 18/255.0, green: 21/255.0, blue: 26/255.0)
-    /// Obsidian elevated surface tone (#141A24)
-    static let vaultSurfaceElevated = Color(red: 24/255.0, green: 28/255.0, blue: 35/255.0)
-    /// Surface tone for frosted glass cards (#121822)
-    static let vaultCardSurface = Color(red: 20/255.0, green: 24/255.0, blue: 29/255.0)
-    /// Obsidian secondary card / surface tone (#121822)
-    static let vaultSurfaceVariant = Color(red: 20/255.0, green: 24/255.0, blue: 29/255.0)
-    /// Obsidian card hover surface tone (#18202D)
-    static let vaultCardHover = Color(red: 28/255.0, green: 33/255.0, blue: 40/255.0)
+    /// Deep charcoal background (#0A0A0A) — reference spec
+    static let vaultBackground = Color(red: 10/255.0, green: 10/255.0, blue: 10/255.0)
+    /// Glass panel tone (#1A1A1A) — reference spec
+    static let vaultSurface = Color(red: 26/255.0, green: 26/255.0, blue: 26/255.0)
+    /// Elevated glass panel tone (#1E1E1E)
+    static let vaultSurfaceElevated = Color(red: 30/255.0, green: 30/255.0, blue: 30/255.0)
+    /// Frosted glass panel tone (#1A1A1A) — reference spec
+    static let vaultCardSurface = Color(red: 26/255.0, green: 26/255.0, blue: 26/255.0)
+    /// Secondary glass panel tone (#1A1A1A)
+    static let vaultSurfaceVariant = Color(red: 26/255.0, green: 26/255.0, blue: 26/255.0)
+    /// Glass hover tone (#222222)
+    static let vaultCardHover = Color(red: 34/255.0, green: 34/255.0, blue: 34/255.0)
     /// Specular hairline border highlight (8% opacity)
     static let vaultBorder = Color.white.opacity(0.10)
     /// Hairline border specular highlight (16% opacity)
     static let vaultBorderHighlight = Color.white.opacity(0.20)
-    /// Cash App Mint Green Signature Accent (#00D632)
-    static let vaultMint = Color(red: 0.0, green: 214/255.0, blue: 50/255.0)
+    /// Vibrant Neon Mint (#00FF7F) — reference spec accent
+    static let vaultMint = Color(red: 0.0, green: 255/255.0, blue: 127/255.0)
     /// Primary Brand Accent
     static let vaultPrimary = vaultMint
     /// Electric Cyan aliased to Cash App Mint Green for full backwards-compatibility
@@ -35,12 +35,12 @@ extension Color {
     static let vaultEmerald = vaultMint
     /// Accent Blue (#3867D6)
     static let vaultBlue = Color(red: 0.42, green: 0.45, blue: 0.49) // neutral slate (monochrome system)
-    /// Text Primary (#F8FAFC)
-    static let vaultText = Color(red: 232/255.0, green: 234/255.0, blue: 237/255.0)
-    /// Text Muted (#94A3B8)
-    static let vaultTextMuted = Color(red: 138/255.0, green: 145/255.0, blue: 156/255.0)
-    /// Text Dim (#64748B)
-    static let vaultTextDim = Color(red: 107/255.0, green: 114/255.0, blue: 128/255.0)
+    /// Text Primary (#FFFFFF) — reference spec
+    static let vaultText = Color.white
+    /// Text Muted (#888888) — reference spec
+    static let vaultTextMuted = Color(red: 136/255.0, green: 136/255.0, blue: 136/255.0)
+    /// Text Dim (#707070)
+    static let vaultTextDim = Color(red: 112/255.0, green: 112/255.0, blue: 112/255.0)
 }
 
 // MARK: - Liquid Glass Modifier
@@ -122,17 +122,16 @@ struct VaultAuroraField: View {
         GeometryReader { geo in
             let side = max(geo.size.width, geo.size.height)
             ZStack {
-                pool(CGPoint(x: 0.14, y: 0.07), side * 0.62, Color.vaultMint.opacity(0.30))
-                pool(CGPoint(x: 0.96, y: 0.15), side * 0.58, Color(red: 0.38, green: 0.58, blue: 1.0).opacity(0.22))
-                pool(CGPoint(x: 0.86, y: 0.96), side * 0.60, Color(red: 0.66, green: 0.41, blue: 1.0).opacity(0.20))
-                pool(CGPoint(x: 0.02, y: 0.88), side * 0.58, Color(red: 0.0, green: 0.82, blue: 0.74).opacity(0.18))
+                // Single faint mint ambience from the top — near-black overall,
+                // so the frosted panels read as true glass on charcoal
+                pool(CGPoint(x: 0.14, y: 0.06), side * 0.70, Color.vaultMint.opacity(0.10))
                 LinearGradient(
-                    colors: [Color.white.opacity(0.06), Color.clear],
+                    colors: [Color.white.opacity(0.04), Color.clear],
                     startPoint: .top,
-                    endPoint: UnitPoint(x: 0.5, y: 0.34)
+                    endPoint: UnitPoint(x: 0.5, y: 0.22)
                 )
             }
-            .blur(radius: 36)
+            .blur(radius: 40)
         }
         .allowsHitTesting(false)
         .ignoresSafeArea()
