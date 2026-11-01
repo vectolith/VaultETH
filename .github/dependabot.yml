@@ -19,6 +19,16 @@ updates:
       # AGP 9 brings built-in Kotlin and conflicts with the kotlin.android plugin
       - dependency-name: "com.android.application"
         update-types: ["version-update:semver-major"]
+      # These releases all require AGP 9.1+ / 8.9.1+ (gated on the AGP migration)
+      - dependency-name: "androidx.compose:compose-bom"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "androidx.navigation:navigation-compose"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "androidx.biometric:biometric"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
+      # Compose compiler plugin must exactly match the Kotlin version
+      - dependency-name: "org.jetbrains.kotlin.plugin.compose"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
