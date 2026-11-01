@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "com.vaulteth.app"
-    compileSdk = 35
+    compileSdk = 36
 
     val releaseKeystore = System.getenv("ANDROID_RELEASE_KEYSTORE")
     val releaseStorePassword = System.getenv("ANDROID_RELEASE_KEYSTORE_PASSWORD")
