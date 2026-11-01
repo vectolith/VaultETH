@@ -29,6 +29,11 @@ updates:
       # Compose compiler plugin must exactly match the Kotlin version
       - dependency-name: "org.jetbrains.kotlin.plugin.compose"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # Kotlin toolchain moves as one unit (kotlin, compose plugin, roborazzi)
+      - dependency-name: "org.jetbrains.kotlin.android"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "io.github.takahirom.roborazzi*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
