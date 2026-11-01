@@ -8,6 +8,17 @@ updates:
     directory: /android
     schedule:
       interval: weekly
+    ignore:
+      # Blocked majors: each needs a deliberate migration, not an auto-bump.
+      # androidx.core 1.19+ requires compileSdk 37
+      - dependency-name: "androidx.core:core-ktx"
+        update-types: ["version-update:semver-major"]
+      # OkHttp 5 is a Kotlin rewrite with API changes
+      - dependency-name: "com.squareup.okhttp3:okhttp"
+        update-types: ["version-update:semver-major"]
+      # AGP 9 brings built-in Kotlin and conflicts with the kotlin.android plugin
+      - dependency-name: "com.android.application"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
