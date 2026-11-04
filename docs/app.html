@@ -1985,7 +1985,7 @@
             <div class="section-header">
               <div>
                 <h2 class="section-title">Transaction History</h2>
-                <span class="section-subtitle">Real-time ledger of on-chain operations</span>
+                <span class="section-subtitle">Simulated activity in this tab only. No on-chain settlement.</span>
               </div>
               <div style="display: flex; gap: 8px;">
                 <button class="btn btn-secondary" onclick="filterActivity('all')" id="filterAllBtn" style="font-size: 12px; padding: 6px 12px;">All</button>
@@ -2244,9 +2244,9 @@
       </div>
       <div class="modal-body">
         <div class="form-group">
-          <label class="form-label">Recipient Address or ENS</label>
+          <label class="form-label">Recipient Address (Sandbox only)</label>
           <div class="input-with-action">
-            <input type="text" class="form-input mono" id="sendRecipientInput" placeholder="0x... or vitalik.eth" oninput="validateRecipientInput()" />
+            <input type="text" class="form-input mono" id="sendRecipientInput" placeholder="0x... recipient address" oninput="validateRecipientInput()" />
             <button class="input-addon-btn" onclick="pasteRecipientAddress()">PASTE</button>
           </div>
           <div id="ensResolveFeedback" style="font-size: 11px; margin-top: 4px; color: var(--text-dim);"></div>
@@ -2293,12 +2293,12 @@
   <div class="modal-backdrop" id="receiveModal">
     <div class="modal-box" style="text-align: center;">
       <div class="modal-header">
-        <h3 class="modal-title">Receive Assets</h3>
+        <h3 class="modal-title">Demo Address — Never Deposit Real Funds</h3>
         <button class="modal-close-btn" onclick="closeModal('receiveModal')">✕</button>
       </div>
       <div class="modal-body">
         <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
-          Send only <strong id="receiveNetworkSymbolText" style="color:#fff;">ETH or EVM tokens</strong> to this address on <span id="receiveNetworkNameText">Ethereum</span>.
+          Never deposit real funds. Use only simulated <strong id="receiveNetworkSymbolText" style="color:#fff;">ETH</strong> on <span id="receiveNetworkNameText">Vault Sandbox</span>.
         </div>
 
         <!-- SVG QR code loaded from /api/qr -->
@@ -3520,7 +3520,7 @@
       if (!account) return;
 
       document.getElementById('receiveFullAddress').textContent = account.address;
-      document.getElementById('receiveNetworkSymbolText').textContent = `${network.symbol} or EVM tokens`;
+      document.getElementById('receiveNetworkSymbolText').textContent = `Sandbox ${network.symbol}`;
       document.getElementById('receiveNetworkNameText').textContent = network.name;
 
       // Request SVG QR code from express server
