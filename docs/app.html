@@ -460,6 +460,14 @@
       flex-shrink: 0;
     }
 
+    .asset-icon-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+
     .asset-names {
       display: flex;
       flex-direction: column;
@@ -3483,6 +3491,26 @@
       }
     ];
 
+    // Official token artwork shipped in docs/assets/tokens.
+    const TOKEN_LOGO_FILES = new Set([
+      'eth','weth','btc','sol','usdc','usdt','dai','usde','pyusd','eurc',
+      'arb','op','pol','bnb','busd','avax','link','uni','aave'
+    ]);
+
+    function tokenLogoFile(symbol) {
+      const key = String(symbol || '').toLowerCase();
+      return TOKEN_LOGO_FILES.has(key) ? key : null;
+    }
+
+    function assetIconHtml(asset, size) {
+      size = size || 24;
+      const svg = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none">' + (asset.iconSvg || '') + '</svg>';
+      const file = asset.logo || tokenLogoFile(asset.symbol);
+      if (!file) return svg;
+      const img = '<img class="asset-icon-img" src="assets/tokens/' + file + '.png" alt="' + escapeHtml(asset.symbol) + '" width="' + size + '" height="' + size + '" loading="lazy" decoding="async" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">';
+      return img + '<span style="display:none">' + svg + '</span>';
+    }
+
     function updateBalanceDisplays() {
       const account = getActiveAccount();
       const network = getActiveNetwork();
@@ -3583,7 +3611,7 @@
         <div class="asset-row" onclick="openSendWithToken('${a.symbol}')">
           <div class="asset-info">
             <div class="asset-icon-box" style="background: ${a.color ? a.color + '15' : 'transparent'};">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">${a.iconSvg}</svg>
+              ${assetIconHtml(a, 22)}
             </div>
             <div class="asset-names">
               <div style="display: flex; align-items: center; gap: 6px;">
