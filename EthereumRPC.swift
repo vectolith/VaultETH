@@ -145,6 +145,13 @@ struct EthereumRPC: Sendable {
         return result
     }
 
+    func ethCall(from: String, to: String, data: String) async throws -> String {
+        guard let result = try await call("eth_call", [["from": from, "to": to, "data": data], "latest"]) as? String else {
+            throw WalletError.rpcMalformedResult
+        }
+        return result
+    }
+
     func erc20Balance(token: ERC20TokenContract, ownerAddress: String) async throws -> Data {
         guard network.chainID == token.chainID else { throw WalletError.wrongNetwork }
         let contractAddress = try WalletEngine.validateRecipient(token.contractAddress)
