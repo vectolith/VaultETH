@@ -76,7 +76,7 @@ VaultETH is intentionally scoped and honest about what ships today:
 
 - Outgoing sends are supported only for **native assets** on the listed EVM networks.
 - Solana and Bitcoin addresses are derived for **receiving deposits only** — VaultETH cannot sign or broadcast Solana or Bitcoin transactions.
-- **ERC-20 / token transfers are not supported.** The iOS and Android codebases include ERC-20 token metadata and read-only `balanceOf` call foundations; these helpers do not enable token transfers, approvals, or swaps.
+- **ERC-20 / token transfers are not supported.** The iOS and Android codebases include ERC-20 token metadata and read-only `balanceOf` call foundations; an ERC-20 `transfer` signing path (chain-ID check, `eth_call` simulation, biometric authorization) exists in code but is **disabled by default** (`ERC20Feature.sendsEnabled = false`) and is not reachable from the UI until it passes security review. Approvals and swaps are not supported.
 - The token list, holdings, USD prices, percentage changes, charts, and portfolio total shown in the apps are **static demo data**, not live market data.
 - **Buy and Swap are UI-only.** Both flows ship as complete, working screens (amount, payment method, review) over demo data; no fiat on-ramp, DEX or swap router is wired to them yet, so they do not settle on-chain. VaultETH charges no protocol fee; sends are single native-asset transactions to the recipient, and the displayed outlay is the transfer amount plus the estimated network gas fee.
 
@@ -134,6 +134,19 @@ VaultETH is intentionally scoped and honest about what ships today:
 └── THREAT_MODEL.md           # Assets, trust boundaries, mitigations, residual risks
 ```
 
+## Web showcase safety and release checks
+
+The deployed website is a **disposable Sandbox demo**, not a real-money wallet.
+It never accepts real secret imports or broadcasts to external chains. Demo keys
+and simulated balances live only in the current tab and reset on reload. Sample
+prices are not a live market feed; swaps and purchases do not execute.
+
+Run `npm ci --ignore-scripts`, `npm run build`, `npm test`, and
+`npm audit --omit=dev --audit-level=high` before shipping web changes. Start the
+Express server with `npm start` (`PORT` defaults to 3000).
+See [web release readiness](docs/PRODUCTION_READINESS.md) for existing-browser
+wallet migration, security boundaries, preview checks and remaining audit gates.
+
 ## Build & Testing
 
 ### iOS (Xcode 15 / 16, macOS 14+)
@@ -166,6 +179,6 @@ cd android
 
 ## License
 
-**Proprietary — All Rights Reserved.** Copyright (c) 2026 Ganiyu.
+**Proprietary — All Rights Reserved.** Copyright (c) 2026 pluco.dev
 
 This software and its source are proprietary. No part of it may be copied, modified, distributed, sublicensed, sold, or used to create derivative or competing works without prior written permission from the copyright holder. See `LICENSE` for the full terms.

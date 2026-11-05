@@ -181,14 +181,32 @@ final class WalletEngine: @unchecked Sendable {
         token: ERC20TokenContract,
         to recipient: String,
         amount: Data,
+        from fromAddress: String,
         accountID: UUID,
         network: BlockchainNetwork,
         nonce: Data,
         gasLimit: Data,
         maxFeePerGas: Data,
-        maxPriorityFeePerGas: Data
+        maxPriorityFeePerGas: Data,
+        rpc: EthereumRPC? = nil,
+        sendsEnabled: Bool = ERC20Feature.sendsEnabled
     ) async throws -> String {
+        guard sendsEnabled else { throw WalletError.tokenSendsDisabled }
         guard network.chainID == token.chainID else { throw WalletError.wrongNetwork }
+        let contractAddress = try Self.validateRecipient(token.contractAddress)
+        let callData = try ERC20ABI.transferCallData(to: recipient, amount: amount)
+
+        // Verify the node's chain ID and simulate the transfer before any biometric prompt.
+        let node = rpc ?? EthereumRPC(network: network)
+        guard Wei.compare(try await node.chainID(), Wei.from(network.chainID)) == .orderedSame else {
+            throw WalletError.wrongNetwork
+        }
+        let from = try Self.validateRecipient(fromAddress)
+        do {
+            _ = try await node.ethCall(from: from, to: contractAddress, data: callData.vaultHex0x)
+        } catch {
+            throw WalletError.simulationReverted(EthereumRPC.decodeRevertReason(from: error.localizedDescription))
+        }
 
         var mnemonicData = try await vault.loadData(
             id: accountID,
@@ -196,11 +214,12 @@ final class WalletEngine: @unchecked Sendable {
         )
         defer { mnemonicData.resetBytes(in: 0..<mnemonicData.count) }
 
-        let callData = try ERC20ABI.transferCallData(to: recipient, amount: amount)
-
         guard let phrase = String(data: mnemonicData, encoding: .utf8),
               let wallet = HDWallet(mnemonic: phrase, passphrase: "") else {
             throw WalletError.signingFailed
+        }
+        guard wallet.getAddressForCoin(coin: .ethereum).lowercased() == from.lowercased() else {
+            throw WalletError.addressMismatch
         }
         let privateKey = wallet.getKeyForCoin(coin: .ethereum)
 
@@ -214,7 +233,7 @@ final class WalletEngine: @unchecked Sendable {
             $0.gasLimit = gasLimit
             $0.maxFeePerGas = maxFeePerGas
             $0.maxInclusionFeePerGas = maxPriorityFeePerGas
-            $0.toAddress = token.contractAddress
+            $0.toAddress = contractAddress
             $0.privateKey = keyData
             $0.transaction = EthereumTransaction.with {
                 $0.contractGeneric = EthereumTransaction.ContractGeneric.with {

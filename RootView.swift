@@ -195,7 +195,7 @@ struct HomeView: View {
                 quickActions
                 assetsSection
 
-                Text("Sample prices and holdings shown for demonstration — not live market data or your wallet balance.")
+                Text("DEMO DATA: sample prices and holdings shown for demonstration — not live market data or your wallet balance.")
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
                     .multilineTextAlignment(.center)
