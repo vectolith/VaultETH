@@ -128,7 +128,7 @@ dependencies {
     implementation("androidx.security:security-crypto:1.1.0")
 
     implementation("org.bouncycastle:bcprov-jdk18on:1.78.1")
-    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("com.squareup.okhttp3:okhttp:4.12.1")
     implementation("org.json:json:20260814")
 
     implementation("com.google.zxing:core:3.5.4")
