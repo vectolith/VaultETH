@@ -134,6 +134,19 @@ VaultETH is intentionally scoped and honest about what ships today:
 └── THREAT_MODEL.md           # Assets, trust boundaries, mitigations, residual risks
 ```
 
+## Web showcase safety and release checks
+
+The deployed website is a **disposable Sandbox demo**, not a real-money wallet.
+It never accepts real secret imports or broadcasts to external chains. Demo keys
+and simulated balances live only in the current tab and reset on reload. Sample
+prices are not a live market feed; swaps and purchases do not execute.
+
+Run `npm ci --ignore-scripts`, `npm run build`, `npm test`, and
+`npm audit --omit=dev --audit-level=high` before shipping web changes. Start the
+Express server with `npm start` (`PORT` defaults to 3000).
+See [web release readiness](docs/PRODUCTION_READINESS.md) for existing-browser
+wallet migration, security boundaries, preview checks and remaining audit gates.
+
 ## Build & Testing
 
 ### iOS (Xcode 15 / 16, macOS 14+)
