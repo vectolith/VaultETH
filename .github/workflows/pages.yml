@@ -30,7 +30,7 @@ jobs:
       # Pages must be enabled once in Settings -> Pages -> Source: GitHub Actions.
       # The default GITHUB_TOKEN cannot create the site, so `enablement: true` is not used.
       - name: Setup Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Verify Pages source
         run: test -s docs/index.html
