@@ -2,6 +2,14 @@
 
 VaultETH is a self-custody multi-chain vault designed with zero trust principles and local-first cryptographic security.
 
+## Public website boundary
+
+The web deployment is demo-only. Secret imports, persistent keys, cloud backups,
+repository exports and real-chain broadcasts are disabled. Legacy browser data
+is preserved for recovery, not loaded into the demo. Treat any real-money keys
+previously entered into the web demo as exposed and migrate through a trusted
+wallet. See [web release readiness](docs/PRODUCTION_READINESS.md).
+
 ---
 
 ## 1. Cryptographic Key Architecture & Storage

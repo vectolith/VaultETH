@@ -8,6 +8,32 @@ updates:
     directory: /android
     schedule:
       interval: weekly
+    ignore:
+      # Blocked majors: each needs a deliberate migration, not an auto-bump.
+      # androidx.core 1.19+ requires compileSdk 37
+      - dependency-name: "androidx.core:core-ktx"
+        update-types: ["version-update:semver-major"]
+      # OkHttp 5 is a Kotlin rewrite with API changes
+      - dependency-name: "com.squareup.okhttp3:okhttp"
+        update-types: ["version-update:semver-major"]
+      # AGP 9 brings built-in Kotlin and conflicts with the kotlin.android plugin
+      - dependency-name: "com.android.application"
+        update-types: ["version-update:semver-major"]
+      # These releases all require AGP 9.1+ / 8.9.1+ (gated on the AGP migration)
+      - dependency-name: "androidx.compose:compose-bom"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "androidx.navigation:navigation-compose"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "androidx.biometric:biometric"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
+      # Compose compiler plugin must exactly match the Kotlin version
+      - dependency-name: "org.jetbrains.kotlin.plugin.compose"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # Kotlin toolchain moves as one unit (kotlin, compose plugin, roborazzi)
+      - dependency-name: "org.jetbrains.kotlin.android"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "io.github.takahirom.roborazzi*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
