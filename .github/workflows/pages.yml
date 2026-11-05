@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # Pages must be enabled once in Settings -> Pages -> Source: GitHub Actions.
       # The default GITHUB_TOKEN cannot create the site, so `enablement: true` is not used.
