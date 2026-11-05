@@ -76,7 +76,7 @@ VaultETH is intentionally scoped and honest about what ships today:
 
 - Outgoing sends are supported only for **native assets** on the listed EVM networks.
 - Solana and Bitcoin addresses are derived for **receiving deposits only** — VaultETH cannot sign or broadcast Solana or Bitcoin transactions.
-- **ERC-20 / token transfers are not supported.** The iOS and Android codebases include ERC-20 token metadata and read-only `balanceOf` call foundations; these helpers do not enable token transfers, approvals, or swaps.
+- **ERC-20 / token transfers are not supported.** The iOS and Android codebases include ERC-20 token metadata and read-only `balanceOf` call foundations; an ERC-20 `transfer` signing path (chain-ID check, `eth_call` simulation, biometric authorization) exists in code but is **disabled by default** (`ERC20Feature.sendsEnabled = false`) and is not reachable from the UI until it passes security review. Approvals and swaps are not supported.
 - The token list, holdings, USD prices, percentage changes, charts, and portfolio total shown in the apps are **static demo data**, not live market data.
 - **Buy and Swap are UI-only.** Both flows ship as complete, working screens (amount, payment method, review) over demo data; no fiat on-ramp, DEX or swap router is wired to them yet, so they do not settle on-chain. VaultETH charges no protocol fee; sends are single native-asset transactions to the recipient, and the displayed outlay is the transfer amount plus the estimated network gas fee.
 

@@ -6,10 +6,12 @@ const assert = require('node:assert/strict');
 const docs = path.resolve(__dirname, '../docs');
 for (const name of fs.readdirSync(docs).filter(name => name.endsWith('.html'))) {
   const html = fs.readFileSync(path.join(docs, name), 'utf8');
-  for (const [, attrs, source] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+  const assetHtml = html.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi, (_, attrs, source) => {
     if (!attrs.includes('src=') && !attrs.includes('application/ld+json')) new vm.Script(source, { filename: name });
-  }
-  for (const [, url] of html.matchAll(/(?:href|src)="([^"#?]+)(?:[?#][^"]*)?"/g)) {
+    // Script bodies can contain generated markup, not literal HTML asset paths.
+    return `<script${attrs}></script>`;
+  });
+  for (const [, url] of assetHtml.matchAll(/(?:href|src)="([^"#?]+)(?:[?#][^"]*)?"/g)) {
     if (/^(?:https?:|data:|mailto:|tel:)/.test(url)) continue;
     const target = path.resolve(docs, url.replace(/^\//, ''));
     assert.ok(fs.existsSync(target), `${name}: missing asset ${url}`);
