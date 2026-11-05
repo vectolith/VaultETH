@@ -353,16 +353,23 @@ enum WalletError: LocalizedError, Equatable {
 // MARK: - Tokens & Asset Holdings
 
 /// Represents an individual cryptocurrency / token held across supported networks.
-struct TokenAsset: Identifiable, Hashable, Sendable {
-    let id: String
-    let symbol: String
-    let name: String
-    let networkID: String
-    let networkName: String
-    let priceUSD: Double
-    let change24h: Double
-    var balance: Double
-    let accentHex: String
+    struct TokenAsset: Identifiable, Hashable, Sendable {
+        let id: String
+        let symbol: String
+        let name: String
+        let networkID: String
+        let networkName: String
+        var priceUSD: Double
+        var change24h: Double
+        var balance: Double
+        let accentHex: String
+        /// Verified ERC-20 contract for this chain; nil for native assets.
+        var contractAddress: String? = nil
+        var decimals: Int = 18
+        /// CoinGecko coin id used for live pricing.
+        var coingeckoID: String = ""
+
+        var isNative: Bool { contractAddress == nil }
 
     var fiatValueUSD: Double { balance * priceUSD }
 
@@ -388,19 +395,19 @@ struct TokenAsset: Identifiable, Hashable, Sendable {
     }
 
     static let defaultAssets: [TokenAsset] = [
-        TokenAsset(id: "eth", symbol: "ETH", name: "Ethereum", networkID: "ethereum", networkName: "Ethereum Mainnet", priceUSD: 2501.10, change24h: 1.81, balance: 4.8250, accentHex: "#627EEA"),
-        TokenAsset(id: "btc", symbol: "BTC", name: "Bitcoin", networkID: "bitcoin", networkName: "Bitcoin SegWit", priceUSD: 83222.52, change24h: 1.17, balance: 0.1850, accentHex: "#F7931A"),
-        TokenAsset(id: "sol", symbol: "SOL", name: "Solana", networkID: "solana", networkName: "Solana Native", priceUSD: 107.03, change24h: 2.03, balance: 24.50, accentHex: "#14F195"),
-        TokenAsset(id: "usdc", symbol: "USDC", name: "USD Coin", networkID: "ethereum", networkName: "Ethereum", priceUSD: 1.00, change24h: 0.00, balance: 1430.00, accentHex: "#2775CA"),
-        TokenAsset(id: "usdt", symbol: "USDT", name: "Tether USD", networkID: "ethereum", networkName: "Ethereum", priceUSD: 1.00, change24h: 0.01, balance: 500.00, accentHex: "#26A17B"),
-        TokenAsset(id: "dai", symbol: "DAI", name: "Dai Stablecoin", networkID: "ethereum", networkName: "Ethereum", priceUSD: 1.00, change24h: 0.00, balance: 250.00, accentHex: "#F5AC37"),
-        TokenAsset(id: "usde", symbol: "USDe", name: "Ethena USDe", networkID: "ethereum", networkName: "Ethereum", priceUSD: 1.00, change24h: 0.02, balance: 350.00, accentHex: "#A855F7"),
-        TokenAsset(id: "pyusd", symbol: "PYUSD", name: "PayPal USD", networkID: "ethereum", networkName: "Ethereum", priceUSD: 1.00, change24h: 0.00, balance: 100.00, accentHex: "#0079C1"),
-        TokenAsset(id: "eurc", symbol: "EURC", name: "Euro Coin", networkID: "ethereum", networkName: "Ethereum", priceUSD: 1.08, change24h: -0.15, balance: 150.00, accentHex: "#1E40AF"),
-        TokenAsset(id: "arb", symbol: "ARB", name: "Arbitrum", networkID: "arbitrum", networkName: "Arbitrum One", priceUSD: 0.1907, change24h: 5.59, balance: 1500.00, accentHex: "#28A0F0"),
-        TokenAsset(id: "op", symbol: "OP", name: "Optimism", networkID: "optimism", networkName: "Optimism", priceUSD: 0.1574, change24h: 20.34, balance: 420.00, accentHex: "#FF0420"),
-        TokenAsset(id: "pol", symbol: "POL", name: "Polygon", networkID: "polygon", networkName: "Polygon PoS", priceUSD: 0.1009, change24h: 1.11, balance: 1250.00, accentHex: "#8247E5"),
-        TokenAsset(id: "bnb", symbol: "BNB", name: "BNB", networkID: "bsc", networkName: "BNB Smart Chain", priceUSD: 742.43, change24h: 1.04, balance: 2.10, accentHex: "#F3BA2F")
+        TokenAsset(id: "eth", symbol: "ETH", name: "Ethereum", networkID: "ethereum", networkName: "Ethereum Mainnet", priceUSD: 2501.10, change24h: 1.81, balance: 4.8250, accentHex: "#627EEA", contractAddress: nil, decimals: 18, coingeckoID: "ethereum"),
+        TokenAsset(id: "btc", symbol: "BTC", name: "Bitcoin", networkID: "bitcoin", networkName: "Bitcoin SegWit", priceUSD: 83222.52, change24h: 1.17, balance: 0.1850, accentHex: "#F7931A", contractAddress: nil, decimals: 8, coingeckoID: "bitcoin"),
+        TokenAsset(id: "sol", symbol: "SOL", name: "Solana", networkID: "solana", networkName: "Solana Native", priceUSD: 107.03, change24h: 2.03, balance: 24.50, accentHex: "#14F195", contractAddress: nil, decimals: 9, coingeckoID: "solana"),
+        TokenAsset(id: "usdc", symbol: "USDC", name: "USD Coin", networkID: "ethereum", networkName: "Ethereum", priceUSD: 1.00, change24h: 0.00, balance: 1430.00, accentHex: "#2775CA", contractAddress: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", decimals: 6, coingeckoID: "usd-coin"),
+        TokenAsset(id: "usdt", symbol: "USDT", name: "Tether USD", networkID: "ethereum", networkName: "Ethereum", priceUSD: 1.00, change24h: 0.01, balance: 500.00, accentHex: "#26A17B", contractAddress: "0xdAC17F958D2ee523a2206206994597C13D831ec7", decimals: 6, coingeckoID: "tether"),
+        TokenAsset(id: "dai", symbol: "DAI", name: "Dai Stablecoin", networkID: "ethereum", networkName: "Ethereum", priceUSD: 1.00, change24h: 0.00, balance: 250.00, accentHex: "#F5AC37", contractAddress: "0x6B175474E89094C44Da98b954EedeAC495271d0F", decimals: 18, coingeckoID: "dai"),
+        TokenAsset(id: "usde", symbol: "USDe", name: "Ethena USDe", networkID: "ethereum", networkName: "Ethereum", priceUSD: 1.00, change24h: 0.02, balance: 350.00, accentHex: "#A855F7", contractAddress: "0x4c9EDD5852cd905f086C759E8383e09bff1E68B3", decimals: 18, coingeckoID: "ethena-usde"),
+        TokenAsset(id: "pyusd", symbol: "PYUSD", name: "PayPal USD", networkID: "ethereum", networkName: "Ethereum", priceUSD: 1.00, change24h: 0.00, balance: 100.00, accentHex: "#0079C1", contractAddress: "0x6c3ea9036406852006290770BEdFcAbA0e23A0e8", decimals: 6, coingeckoID: "paypal-usd"),
+        TokenAsset(id: "eurc", symbol: "EURC", name: "Euro Coin", networkID: "ethereum", networkName: "Ethereum", priceUSD: 1.08, change24h: -0.15, balance: 150.00, accentHex: "#1E40AF", contractAddress: "0x1aBaEA1f7C830bD89Acc67eC4af516284b1bC33c", decimals: 6, coingeckoID: "euro-coin"),
+        TokenAsset(id: "arb", symbol: "ARB", name: "Arbitrum", networkID: "arbitrum", networkName: "Arbitrum One", priceUSD: 0.1907, change24h: 5.59, balance: 1500.00, accentHex: "#28A0F0", contractAddress: "0x912CE59144191C1204E64559FE8253a0e49E6548", decimals: 18, coingeckoID: "arbitrum"),
+        TokenAsset(id: "op", symbol: "OP", name: "Optimism", networkID: "optimism", networkName: "Optimism", priceUSD: 0.1574, change24h: 20.34, balance: 420.00, accentHex: "#FF0420", contractAddress: "0x4200000000000000000000000000000000000042", decimals: 18, coingeckoID: "optimism"),
+        TokenAsset(id: "pol", symbol: "POL", name: "Polygon", networkID: "polygon", networkName: "Polygon PoS", priceUSD: 0.1009, change24h: 1.11, balance: 1250.00, accentHex: "#8247E5", contractAddress: nil, decimals: 18, coingeckoID: "polygon-ecosystem-token"),
+        TokenAsset(id: "bnb", symbol: "BNB", name: "BNB", networkID: "bsc", networkName: "BNB Smart Chain", priceUSD: 742.43, change24h: 1.04, balance: 2.10, accentHex: "#F3BA2F", contractAddress: nil, decimals: 18, coingeckoID: "binancecoin"),
     ]
 }
 

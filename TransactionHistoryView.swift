@@ -63,6 +63,68 @@ struct TransactionHistoryView: View {
         .padding(.top, 2)
     }
 
+    private struct ActivityDay: Identifiable {
+        let id: String
+        let title: String
+        let transactions: [SentTransaction]
+    }
+
+    private var groupedTransactions: [ActivityDay] {
+        let cal = Calendar.current
+        let formatter = DateFormatter()
+        formatter.dateFormat = "EEEE, MMM d"
+
+        var order: [String] = []
+        var bucket: [String: [SentTransaction]] = [:]
+
+        for tx in filteredTransactions.sorted(by: { $0.date > $1.date }) {
+            let label: String
+            if cal.isDateInToday(tx.date) {
+                label = "TODAY"
+            } else if cal.isDateInYesterday(tx.date) {
+                label = "YESTERDAY"
+            } else {
+                label = formatter.string(from: tx.date).uppercased()
+            }
+            if bucket[label] == nil {
+                order.append(label)
+                bucket[label] = []
+            }
+            bucket[label]?.append(tx)
+        }
+
+        return order.map { ActivityDay(id: $0, title: $0, transactions: bucket[$0] ?? []) }
+    }
+
+    private func rowButton(_ tx: SentTransaction) -> some View {
+        Button {
+            selectedTx = tx
+        } label: {
+            TimelineRow(tx: tx)
+        }
+        .buttonStyle(.plain)
+        .contextMenu {
+            Button("Copy Hash", systemImage: "doc.on.doc") {
+                UIPasteboard.general.string = tx.hash
+                VaultHaptics.success()
+            }
+            Button("Copy Recipient", systemImage: "wallet.pass") {
+                UIPasteboard.general.string = tx.toAddress
+                VaultHaptics.success()
+            }
+            let explorerBase = tx.blockExplorerURL ?? "https://etherscan.io"
+            if let url = URL(string: "\(explorerBase)/tx/\(tx.hash)") {
+                ShareLink("Share on Explorer", item: url)
+            }
+            Divider()
+            Button(role: .destructive) {
+                store.deleteTransaction(id: tx.id)
+            } label: {
+                Label("Remove from History", systemImage: "trash")
+            }
+        }
+    }
+
     var body: some View {
         Group {
             if allTransactions.isEmpty {
@@ -76,52 +138,55 @@ struct TransactionHistoryView: View {
                     VStack(spacing: 14) {
                         activityHeader
 
-                        // Filter Pills
-                        Picker("Filter", selection: $selectedFilter) {
+                        // Filter chips
+                        HStack(spacing: 8) {
                             ForEach(Filter.allCases) { filter in
-                                Text(filter.rawValue).tag(filter)
-                            }
-                        }
-                        .pickerStyle(.segmented)
-                        .padding(.horizontal, 4)
-                        .padding(.bottom, 4)
-
-                        // Transaction List Cards
-                        ForEach(filteredTransactions) { tx in
-                            Button {
-                                selectedTx = tx
-                            } label: {
-                                ModernTxCard(tx: tx)
-                            }
-                            .buttonStyle(.plain)
-                            .contextMenu {
-                                Button("Copy Hash", systemImage: "doc.on.doc") {
-                                    UIPasteboard.general.string = tx.hash
-                                    #if canImport(UIKit)
-                                    VaultHaptics.success()
-                                    #endif
-                                }
-                                Button("Copy Recipient", systemImage: "wallet.pass") {
-                                    UIPasteboard.general.string = tx.toAddress
-                                    #if canImport(UIKit)
-                                    VaultHaptics.success()
-                                    #endif
-                                }
-                                let explorerBase = tx.blockExplorerURL ?? "https://etherscan.io"
-                                if let url = URL(string: "\(explorerBase)/tx/\(tx.hash)") {
-                                    ShareLink("Share on Explorer", item: url)
-                                }
-                                Divider()
-                                Button(role: .destructive) {
-                                    store.deleteTransaction(id: tx.id)
+                                Button {
+                                    UISelectionFeedbackGenerator().selectionChanged()
+                                    withAnimation(.easeInOut(duration: 0.15)) { selectedFilter = filter }
                                 } label: {
-                                    Label("Remove from History", systemImage: "trash")
+                                    Text(filter.rawValue)
+                                        .font(.footnote.weight(.semibold))
+                                        .foregroundStyle(selectedFilter == filter ? Color.black.opacity(0.85) : Color.vaultTextDim)
+                                        .padding(.horizontal, 14)
+                                        .padding(.vertical, 8)
+                                        .background(Capsule().fill(selectedFilter == filter ? Color.vaultMint : Color.white.opacity(0.06)))
+                                        .overlay(Capsule().strokeBorder(Color.white.opacity(selectedFilter == filter ? 0 : 0.10), lineWidth: 1))
+                                }
+                                .buttonStyle(.plain)
+                            }
+                            Spacer()
+                        }
+                        .padding(.horizontal, 2)
+                        .padding(.bottom, 6)
+
+                        // Day-grouped timeline
+                        ForEach(groupedTransactions) { day in
+                            VStack(alignment: .leading, spacing: 0) {
+                                Text(day.title)
+                                    .font(.caption2.weight(.bold))
+                                    .tracking(1.1)
+                                    .foregroundStyle(Color.vaultMint.opacity(0.85))
+                                    .padding(.horizontal, 16)
+                                    .padding(.top, 14)
+                                    .padding(.bottom, 4)
+
+                                ForEach(Array(day.transactions.enumerated()), id: \.element.id) { idx, tx in
+                                    rowButton(tx)
+                                    if idx < day.transactions.count - 1 {
+                                        Rectangle()
+                                            .fill(Color.white.opacity(0.07))
+                                            .frame(height: 1)
+                                            .padding(.leading, 62)
+                                    }
                                 }
                             }
+                            .padding(.bottom, 8)
+                            .vaultGlass(cornerRadius: 18)
                         }
                     }
-                    .padding(.horizontal, 18)
-                    .padding(.vertical, 12)
+                        .padding(.horizontal, 18)
+                        .padding(.vertical, 12)
                 }
             }
         }
@@ -154,78 +219,55 @@ struct TransactionHistoryView: View {
     }
 }
 
-// MARK: - Modern Transaction Card
+// MARK: - Timeline Row
 
-private struct ModernTxCard: View {
+private struct TimelineRow: View {
     let tx: SentTransaction
 
     var body: some View {
-        HStack(spacing: 14) {
-            TokenIconView(symbol: tx.symbol ?? "ETH", accentHex: "00D632", size: 36)
+        HStack(spacing: 12) {
+            TokenIconView(symbol: tx.symbol ?? "ETH", accentHex: "00D632", size: 34)
 
             VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
-                    Text("Sent")
-                        .font(.subheadline.bold())
-                        .foregroundStyle(.primary)
-
-                    if let netName = tx.networkName {
-                        Text(netName)
-                            .font(.caption2.bold())
-                            .foregroundStyle(Color.vaultCyan)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(Color.vaultCyan.opacity(0.12), in: Capsule())
-                    }
-                }
-
-                if let ens = tx.toENSName {
-                    Text(ens)
-                        .font(.caption.bold())
-                        .foregroundStyle(.secondary)
-                } else {
-                    Text(shortAddress(tx.toAddress))
-                        .font(.caption2.monospaced())
-                        .foregroundStyle(.secondary)
-                }
+                Text("Sent")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.primary)
+                Text(subtitle)
+                    .font(.caption)
+                    .foregroundStyle(Color.vaultTextDim)
+                    .lineLimit(1)
             }
 
-            Spacer()
+            Spacer(minLength: 8)
 
             VStack(alignment: .trailing, spacing: 3) {
                 Text("-\(tx.amountETH) \(tx.symbol ?? "ETH")")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.primary)
-
-                HStack(spacing: 4) {
-                    statusBadge
+                HStack(spacing: 5) {
+                    Circle().fill(statusColor).frame(width: 5, height: 5)
                     Text(tx.date, style: .time)
                         .font(.caption2)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(Color.vaultTextDim)
                 }
             }
         }
-        .padding(14)
-        .vaultGlass(cornerRadius: 16)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .contentShape(Rectangle())
     }
 
-    @ViewBuilder private var statusBadge: some View {
+    private var subtitle: String {
+        let addr = tx.toENSName ?? shortAddress(tx.toAddress)
+        if let net = tx.networkName { return "\(net) · \(addr)" }
+        return addr
+    }
+
+    private var statusColor: Color {
         switch tx.status {
-        case .pending:
-            HStack(spacing: 3) {
-                Circle().fill(Color.vaultAmber).frame(width: 5, height: 5)
-                Text("Pending").font(.caption2.bold()).foregroundStyle(Color.vaultAmber)
-            }
-        case .confirmed:
-            HStack(spacing: 3) {
-                Circle().fill(Color.vaultEmerald).frame(width: 5, height: 5)
-                Text("Confirmed").font(.caption2.bold()).foregroundStyle(Color.vaultEmerald)
-            }
-        case .failed:
-            HStack(spacing: 3) {
-                Circle().fill(Color.red).frame(width: 5, height: 5)
-                Text("Failed").font(.caption2.bold()).foregroundStyle(.red)
-            }
+        case .pending: return Color.vaultAmber
+        case .confirmed: return Color.vaultEmerald
+        case .failed: return Color.red
         }
     }
 

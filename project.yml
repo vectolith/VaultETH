@@ -23,7 +23,6 @@ targets:
     sources:
       - path: .
         excludes:
-          - .antigravity
           - .github
           - .build
           - android
@@ -80,7 +79,6 @@ targets:
           - "*Tests.swift"
         excludes:
           - "*UITests.swift"
-          - .antigravity
           - .github
           - .build
           - android

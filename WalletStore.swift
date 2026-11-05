@@ -10,7 +10,9 @@ final class WalletStore: ObservableObject {
     @Published private(set) var selectedENSName: String?
     @Published private(set) var sentTransactions: [SentTransaction] = []
     @Published var tokens: [TokenAsset] = TokenAsset.defaultAssets
-    @Published var heroSparkline: [Double] = []
+        @Published var heroSparkline: [Double] = []
+        @Published private(set) var lastPriceUpdate: Date?
+        @Published private(set) var pricesAreLive = false
     @Published var priceAlerts: [PriceAlertItem] = PriceAlertItem.defaultAlerts
     @Published var activeBannerAlert: PriceAlertItem? = PriceAlertItem.defaultAlerts.first(where: { $0.status == .triggered })
 
@@ -89,7 +91,9 @@ final class WalletStore: ObservableObject {
             rpc = EthereumRPC(network: match)
         }
 
-        // CI screenshot hook: seed a deterministic demo vault when launched with this
+            Task { [weak self] in await self?.refreshMarketData() }
+
+            // CI screenshot hook: seed a deterministic demo vault when launched with this
         // launch argument so App Store screenshots can be captured on GitHub Actions
         // without a manual onboarding flow. Harmless in production: it only imports
         // the canonical BIP39 test mnemonic, which anyone can already do via Import.
@@ -221,9 +225,57 @@ final class WalletStore: ObservableObject {
             guard account.id == selectedAccountID else { return }
             balanceETH = "\(ETHAmount.format(wei: wei)) \(selectedNetwork.symbol)"
             balanceError = nil
+            await refreshMarketData()
+            await refreshTokenBalances()
         } catch {
             balanceError = error.localizedDescription
         }
+    }
+
+    // MARK: - Live market data
+
+    /// One batched CoinGecko request covers every asset in the wallet. Cached for
+    /// two minutes and backed by the last known prices when the oracle is
+    /// unreachable, so the portfolio value never silently drops to zero.
+    func refreshMarketData(force: Bool = false) async {
+        let ids = Array(Set(tokens.map(\.coingeckoID).filter { !$0.isEmpty }))
+        guard !ids.isEmpty else { return }
+        let snapshot = await MarketPriceService.quotes(for: ids, force: force)
+        guard !snapshot.quotes.isEmpty else { return }
+        tokens = tokens.map { token in
+            guard let quote = snapshot.quotes[token.coingeckoID] else { return token }
+            var updated = token
+            updated.priceUSD = quote.priceUSD
+            updated.change24h = quote.change24h
+            return updated
+        }
+        pricesAreLive = snapshot.isLive
+        lastPriceUpdate = Date()
+    }
+
+    /// Reads the real on-chain balance of every verified token on the selected
+    /// network. Native balances come from refreshBalance(); tokens that live on a
+    /// different chain are left untouched.
+    func refreshTokenBalances() async {
+        guard let account = selectedAccount, !account.address.isEmpty else { return }
+        let network = selectedNetwork
+        let client = rpc
+        var updated = tokens
+        for index in updated.indices where updated[index].networkID == network.id {
+            let asset = updated[index]
+            guard let contract = asset.contractAddress,
+                  let record = TokenCatalog.record(networkID: network.id, contract: contract)
+            else { continue }
+            let tokenContract = ERC20TokenContract(chainID: network.chainID,
+                                                   contractAddress: contract,
+                                                   name: asset.name,
+                                                   symbol: asset.symbol,
+                                                   decimals: asset.decimals)
+            guard let raw = try? await client.erc20Balance(token: tokenContract, ownerAddress: account.address)
+            else { continue }
+            updated[index].balance = record.amount(from: raw)
+        }
+        tokens = updated
     }
 
     func refreshENS() async {
