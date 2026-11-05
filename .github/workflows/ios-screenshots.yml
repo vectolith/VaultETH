@@ -1,0 +1,141 @@
+name: iOS Screenshots
+
+# Captures real PNG screenshots of the running iOS app on a Simulator with
+# "xcrun simctl io booted screenshot" and uploads them as workflow artifacts.
+# Separate from iOS CI (build + unit tests) so screenshot capture never
+# affects the build-and-test signal, and vice versa.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - '**/*.swift'
+      - 'project.yml'
+      - 'Info.plist'
+      - '.github/workflows/ios-screenshots.yml'
+
+concurrency:
+  group: ios-screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  capture:
+    name: Capture iOS Simulator Screenshots
+    runs-on: macos-14
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          if [ -d "/Applications/Xcode_16.0.app" ]; then
+            sudo xcode-select -switch /Applications/Xcode_16.0.app
+          elif [ -d "/Applications/Xcode.app" ]; then
+            sudo xcode-select -switch /Applications/Xcode.app
+          fi
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode Project
+        run: xcodegen generate --spec project.yml
+
+      - name: Boot Simulator
+        id: sim
+        run: |
+          xcrun simctl shutdown all || true
+          UDID=$(xcrun simctl list devices available | grep -E "iPhone 1[56]" | head -n 1 | sed -E 's/.*\(([0-9A-Fa-f-]{36})\).*/\1/')
+          if [ -z "$UDID" ]; then
+            UDID=$(xcrun simctl list devices available | grep "iPhone" | head -n 1 | sed -E 's/.*\(([0-9A-Fa-f-]{36})\).*/\1/')
+          fi
+          if [ -z "$UDID" ]; then
+            echo "No available iPhone simulator found" >&2
+            exit 1
+          fi
+          echo "Using simulator $UDID"
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+
+      - name: Build for Simulator
+        run: |
+          xcodebuild build \
+            -project VaultETH.xcodeproj \
+            -scheme VaultETH \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            COMPILER_INDEX_STORE_ENABLE=NO
+
+          APP_PATH=$(find DerivedData/Build/Products -name "VaultETH.app" -type d | head -n 1)
+          if [ -z "$APP_PATH" ]; then
+            echo "VaultETH.app not found" >&2
+            exit 1
+          fi
+          echo "Built $APP_PATH"
+          echo "APP_PATH=$APP_PATH" >> "$GITHUB_ENV"
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP_PATH/Info.plist")
+          echo "BUNDLE_ID=$BUNDLE_ID" >> "$GITHUB_ENV"
+          xcrun simctl install ${{ steps.sim.outputs.udid }} "$APP_PATH"
+
+      - name: Capture Screenshots
+        run: |
+          set -euo pipefail
+          mkdir -p shots
+
+          capture() {
+            local name="$1"
+            local screen="$2"
+            echo "::group::Capture $name ($screen)"
+            xcrun simctl terminate booted "$BUNDLE_ID" >/dev/null 2>&1 || true
+            sleep 1
+            xcrun simctl launch booted "$BUNDLE_ID" --vaulteth-demo-vault "--vaulteth-screenshot=$screen"
+            sleep 10
+            xcrun simctl io booted screenshot "shots/$name.png"
+            ls -l "shots/$name.png"
+            echo "::endgroup::"
+          }
+
+          capture 01-vault-home   home
+          capture 02-wallets      wallets
+          capture 03-activity     activity
+          capture 04-settings     settings
+          capture 05-send         send
+          capture 06-receive      receive
+          capture 07-buy          buy
+          capture 08-buy-payment  buy-payment
+          capture 09-buy-review   buy-review
+          capture 10-swap         swap
+          capture 11-swap-review  swap-review
+          capture 12-add-asset    addasset
+
+          xcrun simctl terminate booted "$BUNDLE_ID" >/dev/null 2>&1 || true
+
+      - name: Summarise Captures
+        run: |
+          {
+            echo "## iOS Simulator Screenshots"
+            echo
+            echo "Captured from the real app running on a booted Simulator."
+            echo
+            echo "| File | Size |"
+            echo "| --- | --- |"
+            for f in shots/*.png; do
+              echo "| $f | $(du -h "$f" | cut -f1) |"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: vaulteth-ios-screenshots
+          path: shots/*.png
+          retention-days: 30
+          if-no-files-found: error
+

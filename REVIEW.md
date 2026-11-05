@@ -31,7 +31,7 @@ The review screen cannot be dismissed while sending, to avoid double sends.
 | `project.yml` | `SWIFT_VERSION: "5.0"` — too old for modern concurrency features used throughout the codebase | bumped to `"5.9"` |
 | `project.yml` | `PrivacyInfo.xcprivacy` was excluded from the app target's sources; it must be bundled as a resource for App Store review | added as an explicit `buildPhase: resources` entry |
 | `project.yml` | Missing `ITSAppUsesNonExemptEncryption` key — required for all apps using cryptography to pass App Store export-compliance | set to `false` (the signing is done by Trust Wallet Core, a library; the app itself does not implement its own encryption algorithms) |
-| `project.yml` | `.antigravity/` directory not excluded from source scanning | excluded |
+| `project.yml` | `.antigravity/` directory not excluded from source scanning | excluded - later reverted when the Antigravity agent workflow was removed (no longer present) |
 | `WalletsView` (`RecoveryPhraseView`) | Recovery phrase remained visible in the iOS app-switcher snapshot when shown immediately after wallet creation (`initialMnemonic != nil`) | removed the `initialMnemonic == nil` guard; phrase is now always cleared on foreground loss |
 | `SendView` (`ReviewTransferView`) | Receipt-polling `Task` ran for up to 2 minutes after the user dismissed the review sheet | stored polling task in `@State receiptTask`; cancelled on sheet close |
 | `Wei.multiply` | Accumulator used `[Int]` — technically safe on 64-bit iOS but misleading; product of many UInt8 pairs would overflow on 32-bit | changed accumulator and carry to `UInt64` |

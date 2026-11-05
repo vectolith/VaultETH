@@ -2,6 +2,7 @@ import SwiftUI
 
 struct WalletsView: View {
     @EnvironmentObject private var store: WalletStore
+    var onClose: (() -> Void)? = nil
     @State private var showAdd = false
     @State private var pendingDelete: WalletAccount?
     @State private var pendingRename: WalletAccount?
@@ -45,8 +46,25 @@ struct WalletsView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
-                // Editorial masthead
-                VaultHeader(title: "Vaults")
+                // Editorial masthead (Done when presented as a sheet)
+                HStack(alignment: .firstTextBaseline) {
+                    (Text("Wallets").foregroundStyle(.primary) + Text(".").foregroundStyle(Color.vaultMint))
+                        .font(.system(size: 32, weight: .heavy, design: .rounded))
+                    Spacer()
+                    if let onClose {
+                        Button {
+                            onClose()
+                        } label: {
+                            Text("Done")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(Color.vaultMint)
+                        }
+                        .buttonStyle(PressableStyle())
+                        .accessibilityIdentifier("wallets-done")
+                    }
+                }
+                .padding(.horizontal, 18)
+                .padding(.top, 2)
 
                 // Portfolio summary hero
                 VStack(alignment: .leading, spacing: 10) {

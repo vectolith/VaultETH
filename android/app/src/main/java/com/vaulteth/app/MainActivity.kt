@@ -344,7 +344,7 @@ fun VaultApp(viewModel: VaultViewModel) {
                             .fillMaxWidth()
                             .shadow(elevation = 18.dp, spotColor = Color.Black.copy(alpha = 0.55f), ambientColor = Color.Black.copy(alpha = 0.40f))
                             .clip(RoundedCornerShape(30.dp))
-                            .background(Color(0xE614161B))
+                            .background(Color(0xE61A1A1A))
                             .border(1.dp, VaultBorder, RoundedCornerShape(30.dp))
                             .padding(vertical = 8.dp),
                         horizontalArrangement = Arrangement.SpaceEvenly,
