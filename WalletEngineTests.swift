@@ -102,4 +102,44 @@ final class WalletEngineTests: XCTestCase {
 
         XCTAssertEqual(transfer.maxTotalWei, Wei.add(value, fee.maxFeeWei))
     }
+
+    func testERC20TransferCallDataEncoding() throws {
+        let data = try ERC20ABI.transferCallData(to: "0xde0B295669a9FD93d5F28D9Ec85E40f4cb697BAe",
+                                                 amount: Data([0x0d, 0xe0, 0xb6, 0xb3, 0xa7, 0x64, 0x00, 0x00]))
+        XCTAssertEqual(data.count, 68)
+        XCTAssertEqual(data.prefix(4), Data([0xa9, 0x05, 0x9c, 0xbb]))
+        XCTAssertEqual(data.subdata(in: 16..<36), Data(vaultHex: "de0b295669a9fd93d5f28d9ec85e40f4cb697bae")!)
+        XCTAssertEqual(data.suffix(32), Data(repeating: 0, count: 24) + Data([0x0d, 0xe0, 0xb6, 0xb3, 0xa7, 0x64, 0x00, 0x00]))
+        XCTAssertThrowsError(try ERC20ABI.transferCallData(to: "0x1234", amount: Data([1])))
+    }
+
+    func testERC20SendsDisabledByDefault() async {
+        XCTAssertFalse(ERC20Feature.sendsEnabled)
+        let token = ERC20TokenContract(chainID: 1, contractAddress: "0xde0B295669a9FD93d5F28D9Ec85E40f4cb697BAe",
+                                       name: "Test", symbol: "TST", decimals: 18)
+        do {
+            _ = try await WalletEngine().signERC20Transfer(
+                token: token, to: "0x9858EfFD232B4033E47d90003D41EC34EcaEda94", amount: Data([1]),
+                from: "0x9858EfFD232B4033E47d90003D41EC34EcaEda94", accountID: UUID(), network: .ethereum,
+                nonce: Data([0]), gasLimit: Data([0x52, 0x08]), maxFeePerGas: Data([1]), maxPriorityFeePerGas: Data([1]))
+            XCTFail("Expected tokenSendsDisabled")
+        } catch {
+            XCTAssertEqual(error as? WalletError, .tokenSendsDisabled)
+        }
+    }
+
+    func testERC20WrongChainRejectedWhenEnabled() async {
+        let token = ERC20TokenContract(chainID: 137, contractAddress: "0xde0B295669a9FD93d5F28D9Ec85E40f4cb697BAe",
+                                       name: "Test", symbol: "TST", decimals: 18)
+        do {
+            _ = try await WalletEngine().signERC20Transfer(
+                token: token, to: "0x9858EfFD232B4033E47d90003D41EC34EcaEda94", amount: Data([1]),
+                from: "0x9858EfFD232B4033E47d90003D41EC34EcaEda94", accountID: UUID(), network: .ethereum,
+                nonce: Data([0]), gasLimit: Data([0x52, 0x08]), maxFeePerGas: Data([1]), maxPriorityFeePerGas: Data([1]),
+                sendsEnabled: true)
+            XCTFail("Expected wrongNetwork")
+        } catch {
+            XCTAssertEqual(error as? WalletError, .wrongNetwork)
+        }
+    }
 }
