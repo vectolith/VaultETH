@@ -166,6 +166,6 @@ cd android
 
 ## License
 
-**Proprietary — All Rights Reserved.** Copyright (c) 2026 Ganiyu.
+**Proprietary — All Rights Reserved.** Copyright (c) 2026 pluco.dev
 
 This software and its source are proprietary. No part of it may be copied, modified, distributed, sublicensed, sold, or used to create derivative or competing works without prior written permission from the copyright holder. See `LICENSE` for the full terms.
