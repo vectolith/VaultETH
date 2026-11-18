@@ -49,13 +49,8 @@ class EthereumRPC(private val network: BlockchainNetwork) {
     }
 
     suspend fun getMaxPriorityFeePerGas(): BigInteger = withContext(Dispatchers.IO) {
-        try {
-            val result = executeRpc("eth_maxPriorityFeePerGas", JSONArray())
-            parseHexBigInteger(result)
-        } catch (_: Exception) {
-            // Fallback default tip: 1.5 Gwei
-            BigInteger.valueOf(1_500_000_000L)
-        }
+        val result = executeRpc("eth_maxPriorityFeePerGas", JSONArray())
+        parseHexBigInteger(result)
     }
 
     suspend fun getLatestBaseFee(): BigInteger? = withContext(Dispatchers.IO) {
@@ -70,6 +65,68 @@ class EthereumRPC(private val network: BlockchainNetwork) {
         } catch (_: Exception) {
             null
         }
+    }
+
+    suspend fun estimateNativeTransferGas(
+        from: String,
+        to: String,
+        valueWei: BigInteger,
+        gasPriceWei: BigInteger? = null,
+        maxPriorityFeePerGasWei: BigInteger? = null,
+        maxFeePerGasWei: BigInteger? = null
+    ): BigInteger = withContext(Dispatchers.IO) {
+        val call = nativeTransferCallObject(
+            from = from,
+            to = to,
+            valueWei = valueWei,
+            gasLimit = null,
+            gasPriceWei = gasPriceWei,
+            maxPriorityFeePerGasWei = maxPriorityFeePerGasWei,
+            maxFeePerGasWei = maxFeePerGasWei
+        )
+        parseHexBigInteger(executeRpc("eth_estimateGas", JSONArray().put(call)))
+    }
+
+    suspend fun simulateNativeTransfer(
+        from: String,
+        to: String,
+        valueWei: BigInteger,
+        gasLimit: BigInteger,
+        gasPriceWei: BigInteger? = null,
+        maxPriorityFeePerGasWei: BigInteger? = null,
+        maxFeePerGasWei: BigInteger? = null
+    ) = withContext(Dispatchers.IO) {
+        val call = nativeTransferCallObject(
+            from = from,
+            to = to,
+            valueWei = valueWei,
+            gasLimit = gasLimit,
+            gasPriceWei = gasPriceWei,
+            maxPriorityFeePerGasWei = maxPriorityFeePerGasWei,
+            maxFeePerGasWei = maxFeePerGasWei
+        )
+        executeRpc("eth_call", JSONArray().put(call).put("latest"))
+        Unit
+    }
+
+    private fun nativeTransferCallObject(
+        from: String,
+        to: String,
+        valueWei: BigInteger,
+        gasLimit: BigInteger?,
+        gasPriceWei: BigInteger?,
+        maxPriorityFeePerGasWei: BigInteger?,
+        maxFeePerGasWei: BigInteger?
+    ): JSONObject = JSONObject().apply {
+        put("from", from)
+        put("to", to)
+        put("value", "0x" + valueWei.toString(16))
+        gasLimit?.let { put("gas", "0x" + it.toString(16)) }
+        gasPriceWei?.let { put("gasPrice", "0x" + it.toString(16)) }
+        maxPriorityFeePerGasWei?.let {
+            put("maxPriorityFeePerGas", "0x" + it.toString(16))
+        }
+        maxFeePerGasWei?.let { put("maxFeePerGas", "0x" + it.toString(16)) }
     }
 
     suspend fun sendRawTransaction(signedHex: String): String = withContext(Dispatchers.IO) {
