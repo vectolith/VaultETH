@@ -1,5 +1,7 @@
 # Review notes
 
+> **Privacy correction — 2026-11-18:** Earlier review entries and the previous submission kit described VaultETH as collecting or transmitting no personal data. That statement was too broad and must not be reused. Blockchain RPC providers can receive IP/network metadata, queried public wallet and contract addresses, RPC methods and parameters, timestamps, and signed transaction payloads. The current authoritative disclosures are `PRIVACY_POLICY.md`, `docs/privacy.html`, `APP_STORE_CHECKLIST.md`, and `SUBMISSION_KIT.md`. Store privacy declarations must be reconciled with actual RPC provider policies and the final app binary. The app is designed not to transmit recovery phrases or private keys.
+
 ## What was merged
 Base: `VaultETH-LATEST` (newer, SwiftUI + WalletCore, Keychain, Siri). Taken from `VaultETH-complete-GitHub-upload`
 (older): backup-confirmation flow when creating a wallet, `SecureVault` use of a Keychain access-control context,
