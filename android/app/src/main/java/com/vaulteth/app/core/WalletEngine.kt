@@ -1,7 +1,6 @@
 package com.vaulteth.app.core
 
 import org.bouncycastle.crypto.digests.KeccakDigest
-import org.bouncycastle.crypto.digests.RIPEMD160Digest
 import org.bouncycastle.crypto.digests.SHA256Digest
 import org.bouncycastle.crypto.digests.SHA512Digest
 import org.bouncycastle.crypto.macs.HMac
@@ -118,34 +117,6 @@ object WalletEngine {
         val privateKey = p5.first
         val address = privateKeyToAddress(privateKey)
         return Pair(privateKey, address)
-    }
-
-    fun deriveSolanaAddress(seed: ByteArray): String {
-        // Deterministic Solana derivation from seed using SHA-256 digest + Base58
-        val sha = SHA256Digest()
-        val path = "solana:m/44'/501'/0'/0'".toByteArray(StandardCharsets.UTF_8)
-        sha.update(seed, 0, seed.size)
-        sha.update(path, 0, path.size)
-        val hash = ByteArray(32)
-        sha.doFinal(hash, 0)
-        return Base58.encode(hash)
-    }
-
-    fun deriveBitcoinAddress(seed: ByteArray): String {
-        // Native SegWit BIP-84 address derivation stub (bc1q...)
-        val sha = SHA256Digest()
-        val path = "bitcoin:m/84'/0'/0'/0/0".toByteArray(StandardCharsets.UTF_8)
-        sha.update(seed, 0, seed.size)
-        sha.update(path, 0, path.size)
-        val pubKeyHash = ByteArray(32)
-        sha.doFinal(pubKeyHash, 0)
-
-        val ripemd = RIPEMD160Digest()
-        ripemd.update(pubKeyHash, 0, pubKeyHash.size)
-        val hash160 = ByteArray(20)
-        ripemd.doFinal(hash160, 0)
-
-        return Bech32.encode("bc", 0, hash160)
     }
 
     fun privateKeyToAddress(privateKey: ByteArray): String {
