@@ -66,7 +66,7 @@ The same materials drive the marketing site in docs/.
 - **Linea** (Chain ID: 59144)
 - **Sepolia Testnet** (Chain ID: 11155111)
 - **Custom EVM Networks** (User-configurable RPC URL and Chain ID)
-- **Cross-Chain Derived Addresses**: Native deposit derivation for **Solana** (Ed25519) and **Bitcoin SegWit** (BIP-84 Bech32)
+- **iOS cross-chain receive addresses**: Trust Wallet Core derives Solana and Bitcoin addresses. Android currently derives EVM addresses only; Solana and Bitcoin deposit addresses are not available in the Android app.
 
 ---
 
@@ -75,7 +75,8 @@ The same materials drive the marketing site in docs/.
 VaultETH is intentionally scoped and honest about what ships today:
 
 - Outgoing sends are supported only for **native assets** on the listed EVM networks.
-- Solana and Bitcoin addresses are derived for **receiving deposits only** — VaultETH cannot sign or broadcast Solana or Bitcoin transactions.
+- **iOS:** Solana and Bitcoin addresses are receive-only; VaultETH cannot sign or broadcast Solana or Bitcoin transactions.
+- **Android:** EVM address derivation only. Solana and Bitcoin address fields are intentionally empty until standards-compliant derivation is implemented and independently tested.
 - **ERC-20 / token transfers are not supported.** The iOS and Android codebases include ERC-20 token metadata and read-only `balanceOf` call foundations; an ERC-20 `transfer` signing path (chain-ID check, `eth_call` simulation, biometric authorization) exists in code but is **disabled by default** (`ERC20Feature.sendsEnabled = false`) and is not reachable from the UI until it passes security review. Approvals and swaps are not supported.
 - The token list, holdings, USD prices, percentage changes, charts, and portfolio total shown in the apps are **static demo data**, not live market data.
 - **Buy and Swap are UI-only.** Both flows ship as complete, working screens (amount, payment method, review) over demo data; no fiat on-ramp, DEX or swap router is wired to them yet, so they do not settle on-chain. VaultETH charges no protocol fee; sends are single native-asset transactions to the recipient, and the displayed outlay is the transfer amount plus the estimated network gas fee.
