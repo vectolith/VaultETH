@@ -22,6 +22,10 @@ class EthereumRPC(private val network: BlockchainNetwork) {
     private val idCounter = AtomicLong(1)
     private val jsonMediaType = "application/json; charset=utf-8".toMediaType()
 
+    suspend fun getChainId(): Long = withContext(Dispatchers.IO) {
+        parseHexBigInteger(executeRpc("eth_chainId", JSONArray())).longValueExact()
+    }
+
     suspend fun getBalance(address: String): BigInteger = withContext(Dispatchers.IO) {
         val result = executeRpc("eth_getBalance", JSONArray().put(address).put("latest"))
         parseHexBigInteger(result)
