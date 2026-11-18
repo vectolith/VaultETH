@@ -1,5 +1,7 @@
 # Review notes
 
+> **Privacy correction — 2026-11-18:** Earlier review entries and the previous submission kit described VaultETH as collecting or transmitting no personal data. That statement was too broad and must not be reused. Blockchain RPC providers can receive IP/network metadata, queried public wallet and contract addresses, RPC methods and parameters, timestamps, and signed transaction payloads. The current authoritative disclosures are `PRIVACY_POLICY.md`, `docs/privacy.html`, `APP_STORE_CHECKLIST.md`, and `SUBMISSION_KIT.md`. Store privacy declarations must be reconciled with actual RPC provider policies and the final app binary. The app is designed not to transmit recovery phrases or private keys.
+
 ## What was merged
 Base: `VaultETH-LATEST` (newer, SwiftUI + WalletCore, Keychain, Siri). Taken from `VaultETH-complete-GitHub-upload`
 (older): backup-confirmation flow when creating a wallet, `SecureVault` use of a Keychain access-control context,
@@ -119,10 +121,12 @@ The review screen cannot be dismissed while sending, to avoid double sends.
 - A Keychain item with user-presence protection is deleted if the device passcode is removed: backup of the 12-word recovery phrase remains essential.
 - Non-EVM chains (Solana, Bitcoin) currently support address derivation and receiving; outgoing broadcast is enabled for all EVM chains.
 
-## Cross-chain derivation correctness and Android release gate
-- Replaced Android SHA-256 placeholder address generation with SLIP-0010 Ed25519 derivation for Solana at `m/44'/501'/0'/0'` and BIP-84 native SegWit derivation for Bitcoin at `m/84'/0'/0'/0/0`.
-- Added published SLIP-0010 Ed25519 and BIP-84 address-vector assertions; tests now validate exact outputs rather than non-empty strings or prefixes.
-- Removed Android and iOS receive-screen fallbacks that could display an EVM address under the Solana or Bitcoin network selector.
-- Re-derive stored Android Solana/Bitcoin addresses from each locally stored mnemonic on load, replacing previously persisted placeholder values; if the mnemonic is unavailable, the chain address remains blank and copy/share is disabled.
-- Security review confirmed that Android currently lacks a BiometricPrompt gate for mnemonic reads/signing and an iOS-equivalent transaction-simulation gate. Documentation now states this explicitly and the release workflow blocks Google Play deployment unless the repository variable `ANDROID_RELEASE_READY=true` is set after those controls and physical-device tests pass.
-- Android is prototype-only and not approved for real-fund use until those release gates are completed.
+
+
+## Android security implementation update — 2026-11-18
+
+The earlier review finding that Android did not enforce per-operation biometric authorization is superseded by the current implementation on the wallet-security branch. The app now uses a strong-biometric-authenticated Android Keystore signing key. Recovery-phrase viewing, legacy Solana/Bitcoin receive-address re-derivation, and native EVM transaction signing each use a fresh challenge bound to the wallet/action/nonce or reviewed transaction plan. The `SecureVault.getMnemonic` storage boundary verifies the signature before releasing the recovery phrase. Startup no longer reads legacy recovery phrases. The Android send path rechecks wallet/network identity, chain ID, nonce, balance and transaction simulation before signing.
+
+This is source-level implementation evidence, not a production security certification. The branch still requires successful current-head CI, physical-device testing across biometric enrollment/key invalidation and failure cases, recovery-flow testing, and independent specialist review. Android remains unapproved for real-fund use and store release until those gates pass.
+
+Cross-chain receive derivation uses SLIP-0010 Ed25519 for Solana and BIP-84 native SegWit derivation for Bitcoin, with published-vector tests. Unsupported chains remain receive-only; no EVM-address fallback is permitted.
