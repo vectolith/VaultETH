@@ -88,7 +88,8 @@ class ScreenshotRenderTest {
             onCreateWallet = {},
             onImportWallet = { _, _ -> },
             onDeleteWallet = {},
-            onViewMnemonic = { null }
+            onViewMnemonic = { _, _, _ -> null },
+            onReDeriveAddresses = { _, _, _ -> false }
         )
     }
 
