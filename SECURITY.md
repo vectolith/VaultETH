@@ -58,7 +58,7 @@ recovery-phrase read and signing operation.
 ## 3. Pre-Flight Transaction Simulation & Contract Safety
 
 - **iOS simulation gate:** The iOS send flow simulates supported transactions via `eth_call` and gas estimation before requesting device-owner authorization. ABI revert reasons (`Error(string)`) are parsed and surfaced.
-- **Android gap:** The current Android native-send path does not implement an equivalent pre-flight `eth_call` / gas-estimation gate and does not request biometric authorization. Android is not ready for real-fund use.
+- **Android implementation:** The native-send path now performs pre-flight simulation and gas estimation, rechecks wallet/network/chain/nonce/balance state, and verifies a fresh strong-biometric-bound authorization proof before the signing path can read the mnemonic. Independent physical-device validation and specialist review remain mandatory.
 - **Smart Contract Warnings:** Recipient addresses are inspected via `eth_getCode`. Verified contracts display an amber advisory warning users to confirm the contract accepts direct native transfers.
 - **ERC-20 Read Foundation:** Token metadata and `balanceOf` ABI/RPC helpers are read-only. An ERC-20 `transfer` signing method exists (verifies node chain ID, simulates via `eth_call` before the biometric prompt, zeroes mnemonic/key bytes) but is **disabled by default** (`ERC20Feature.sendsEnabled`) pending review. Approvals and arbitrary contract calls are not supported.
 
@@ -83,4 +83,4 @@ VaultETH does not charge or collect protocol fees. Outgoing transfers are native
 
 ## Reporting Vulnerabilities
 
-If you discover a security vulnerability in VaultETH, please open a private security advisory on GitHub or email the development team at `security@vectolith.com`.
+If you discover a security vulnerability in VaultETH, use GitHub's private vulnerability-reporting process for this repository. Do not include recovery phrases, private keys, signing proofs, or live access tokens in a report.
