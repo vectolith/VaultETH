@@ -45,11 +45,8 @@ class WalletEngineTest {
         assertEquals(42, evm.second.length)
         assertTrue(WalletEngine.isValidAddress(evm.second))
 
-        val solana = WalletEngine.deriveSolanaAddress(seed)
-        assertTrue(solana.isNotBlank())
-
-        val btc = WalletEngine.deriveBitcoinAddress(seed)
-        assertTrue(btc.startsWith("bc1q"))
+        // Android currently supports EVM derivation only. Do not fabricate
+        // Solana or Bitcoin receive addresses from non-standard hash shortcuts.
     }
 
     @Test
