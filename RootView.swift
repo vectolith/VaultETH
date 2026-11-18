@@ -166,6 +166,7 @@ struct HomeView: View {
         }
     }
 
+    // Never derive portfolio performance from demo holdings or an asset-price sparkline.
     private var formattedTodayChange: String {
         if chartRange == .d1 && !store.heroSparkline.isEmpty {
             return "ETH price trend · not portfolio performance"
