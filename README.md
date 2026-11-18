@@ -10,9 +10,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ganiyucall911/VaultETH/actions/workflows/ios.yml"><img src="https://github.com/ganiyucall911/VaultETH/actions/workflows/ios.yml/badge.svg" alt="iOS CI"></a>
-  <a href="https://github.com/ganiyucall911/VaultETH/actions/workflows/android.yml"><img src="https://github.com/ganiyucall911/VaultETH/actions/workflows/android.yml/badge.svg" alt="Android CI"></a>
-  <a href="https://ganiyucall911.github.io/VaultETH/"><img src="https://github.com/ganiyucall911/VaultETH/actions/workflows/pages.yml/badge.svg" alt="Pages"></a>
+  <a href="https://github.com/vectolith/VaultETH/actions/workflows/ios.yml"><img src="https://github.com/vectolith/VaultETH/actions/workflows/ios.yml/badge.svg" alt="iOS CI"></a>
+  <a href="https://github.com/vectolith/VaultETH/actions/workflows/android.yml"><img src="https://github.com/vectolith/VaultETH/actions/workflows/android.yml/badge.svg" alt="Android CI"></a>
+  <a href="https://ganiyucall911.github.io/VaultETH/"><img src="https://github.com/vectolith/VaultETH/actions/workflows/pages.yml/badge.svg" alt="Pages"></a>
   <img src="https://img.shields.io/badge/platform-iOS%20%7C%20Android-111418" alt="Platform">
   <img src="https://img.shields.io/badge/license-Proprietary-red" alt="License: Proprietary">
 </p>
@@ -23,7 +23,7 @@
 
 ---
 
-VaultETH is an executive, self-custodial multi-chain wallet engineered for sovereign asset ownership and uncompromising privacy. Built natively for **iOS (SwiftUI, iOS 17+)** and **Android (Jetpack Compose, Android 8.0+)**, it manages multi-chain assets from a single 12-word master seed phrase — no accounts, no cloud dependency, and no telemetry.
+VaultETH is a self-custodial multi-chain wallet maintained by Vectolith. The app is designed to keep recovery phrases and signing keys on-device; blockchain RPC providers still receive network metadata and queried public addresses. Built natively for **iOS (SwiftUI, iOS 17+)** and **Android (Jetpack Compose, Android 8.0+)**, it manages multi-chain assets from a single 12-word master seed phrase — no Vectolith-hosted wallet account service. The app uses third-party blockchain RPC endpoints, which receive network metadata and queried public addresses. No analytics or advertising SDKs are present in the current codebase.
 
 ## Screenshots
 
