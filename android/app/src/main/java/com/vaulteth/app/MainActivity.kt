@@ -123,14 +123,12 @@ class VaultViewModel(private val secureVault: SecureVault) : ViewModel() {
             val words = WalletEngine.generateMnemonic()
             val seed = WalletEngine.mnemonicToSeed(words)
             val evm = WalletEngine.deriveEVMAddress(seed)
-            val solana = WalletEngine.deriveSolanaAddress(seed)
-            val btc = WalletEngine.deriveBitcoinAddress(seed)
 
             val newWallet = VaultWallet(
                 name = name,
                 address = evm.second,
-                solanaAddress = solana,
-                bitcoinAddress = btc
+                solanaAddress = "",
+                bitcoinAddress = ""
             )
             secureVault.saveMnemonic(newWallet.id, words)
 
@@ -145,14 +143,12 @@ class VaultViewModel(private val secureVault: SecureVault) : ViewModel() {
         viewModelScope.launch {
             val seed = WalletEngine.mnemonicToSeed(words)
             val evm = WalletEngine.deriveEVMAddress(seed)
-            val solana = WalletEngine.deriveSolanaAddress(seed)
-            val btc = WalletEngine.deriveBitcoinAddress(seed)
 
             val newWallet = VaultWallet(
                 name = name,
                 address = evm.second,
-                solanaAddress = solana,
-                bitcoinAddress = btc,
+                solanaAddress = "",
+                bitcoinAddress = "",
                 isBackedUp = true
             )
             secureVault.saveMnemonic(newWallet.id, words)
