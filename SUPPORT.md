@@ -1,36 +1,48 @@
-# VaultETH Support by vault.
+# VaultETH Support
 
-Welcome to the official VaultETH support and assistance page. VaultETH is a sovereign, self-custodial multi-chain wallet developed by **vault.**
+VaultETH is a self-custodial wallet product maintained by **Vectolith**.
 
----
+## Frequently asked questions
 
-## Frequently Asked Questions
+### 1. What does non-custodial mean?
 
-### 1. What does "non-custodial" mean?
-Non-custodial means you, and only you, own and control the cryptographic keys to your wallet. VaultETH never has access to your funds, private keys, or recovery phrase.
+Wallet signing material is protected on your device. Vectolith does not operate a hosted wallet account or custody service. Never share your recovery phrase or private key with anyone, including support personnel.
 
-### 2. Can you recover my wallet if I lose my 12-word recovery phrase?
-**No.** Because VaultETH is strictly non-custodial, your recovery phrase is generated directly on your device and stored in the hardware-backed Secure Keychain and Keystore. It is never transmitted to any server. If you lose your recovery phrase and delete the app, **no one** (including the developers) can restore your wallet or recover your funds. **Always write down your phrase and store it safely.**
+### 2. Can my wallet be recovered if I lose my recovery phrase?
 
-### 3. Does VaultETH charge any fees?
-VaultETH does not charge or collect a protocol fee. You still pay the network gas fee required for an EVM transaction. The apps' token holdings, USD prices, and portfolio totals are static demo data, not live market information or balances from your wallet.
+No. If you lose your recovery phrase and cannot access the protected key material on your device, Vectolith cannot recover the wallet. Back up your recovery phrase securely before relying on the wallet. Do not assume uninstalling the app removes all platform secure-storage items; use the wallet-management controls and verify the platform behavior.
 
-### 4. Which networks can I send from?
-Outgoing sends are supported for native assets on the listed EVM networks. Solana and Bitcoin addresses are receive-only; the app cannot sign or broadcast transactions on those networks. ERC-20/token transfers are not supported.
+### 3. What information is sent to blockchain providers?
 
-### 5. Can I buy or swap crypto in VaultETH?
-No. Buy and swap are not integrated and cannot submit a purchase or exchange. Use a separate service if you want those features.
+VaultETH sends HTTPS JSON-RPC requests to the selected network endpoint. The provider can receive your IP address, queried public wallet and contract addresses, RPC methods and parameters, request timestamps, and signed transaction payloads. RPC providers are independent third parties with their own privacy and retention policies. The app is designed not to transmit recovery phrases or private keys.
 
-### 6. What should I do if a transaction is pending for a long time?
-Blockchain network congestion can occasionally cause transactions with lower priority fees to wait for confirmation. VaultETH uses real-time EIP-1559 base fee queries plus headroom to prevent stuck transactions. You can tap **Check status** or pull to refresh in the **Activity** tab to query the latest on-chain receipt from the network.
+Confirmed public-chain transactions may permanently reveal addresses, assets, amounts, fees, and contract interactions.
 
-### 7. Why does VaultETH require Biometrics or Device Passcode?
-Face ID, Touch ID, or your device passcode is used by the hardware keystore to protect your recovery phrase from unauthorized access. Every time you view your phrase or sign a transaction, the operating system prompts you to authenticate.
+### 4. Does VaultETH charge fees?
 
----
+VaultETH does not charge a protocol fee. EVM transactions require network gas fees. Token holdings, token prices, portfolio totals, and most chart data shown in the app are static demonstration data, not live market information or wallet-derived balances.
 
-## Support & Assistance
+### 5. Which networks can I send from?
 
-- **Developer:** vault.
-- **In-App Diagnostics:** You can access the complete Support & FAQ guide and network RPC diagnostic tool anytime under **Settings > Support & FAQ**.
-- **Security Notice:** The developer will **never** ask you for your 12-word recovery phrase or private keys. Never disclose them to anyone.
+Outgoing sends are supported for native assets on the listed EVM networks. Solana and Bitcoin addresses are receive-only. ERC-20/token transfers are not enabled.
+
+### 6. Can I buy or swap crypto in VaultETH?
+
+No. Buy and swap screens are demonstration UI only and do not execute purchases or exchanges.
+
+### 7. What if a transaction is pending?
+
+Network congestion or RPC-provider issues can delay confirmation. Use the Activity screen to refresh transaction status. A transaction hash can also be checked with a trusted block explorer for the selected network.
+
+### 8. Why does VaultETH require biometric or device-passcode authorization?
+
+The operating system uses local authentication to protect access to wallet secrets and signing operations. Availability and fallback behavior depend on the device and platform.
+
+## Support and security
+
+- **Product owner:** Vectolith.
+- **In-app help:** Settings → Support & FAQ.
+- **Privacy:** See [PRIVACY_POLICY.md](PRIVACY_POLICY.md).
+- **Security reports:** See [SECURITY.md](SECURITY.md).
+
+Support will never ask for your recovery phrase, private key, or live access token. Never send them in a support request.

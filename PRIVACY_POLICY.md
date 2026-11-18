@@ -1,70 +1,59 @@
-# Privacy Policy for VaultETH
+# VaultETH Privacy Policy
 
-**Last Updated:** October 2026
+**Last updated:** November 18, 2026  
+**Product owner:** Vectolith  
+**Applies to:** VaultETH for iOS and Android
 
-VaultETH is a sovereign, self-custodial multi-chain wallet application developed by **vault.** ("we", "our", or "the app"). Your privacy and financial self-sovereignty are the fundamental design principles of VaultETH.
+VaultETH is designed as a self-custodial wallet. The current application does not require a Vectolith-hosted account or wallet service. That does not mean that no information is transmitted: blockchain network requests necessarily disclose certain connection metadata and public wallet information to the RPC provider selected for the active network.
 
----
+## 1. Information stored on your device
 
-## 1. Summary
+VaultETH stores wallet and app data locally, which may include:
+- Recovery phrases and derived signing material in the platform's protected storage (iOS Keychain and Android Keystore-backed storage).
+- Public wallet addresses, wallet labels, imported ENS names, and wallet preferences.
+- Locally maintained transaction history, including transaction hashes, recipients, amounts, timestamps, and status.
+- App preferences and local backup-confirmation state.
 
-- **Zero Personal Data Collected:** We do not collect, store, transmit, or sell your personal information, name, email address, phone number, location, or device identifiers.
-- **Zero Analytics or Tracking:** VaultETH contains no analytics SDKs, tracking frameworks, advertising libraries, or telemetry.
-- **Non-Custodial Architecture:** Your recovery phrase (seed phrase) and private keys never leave your device. We have no access to your funds and cannot recover or reset your recovery phrase if lost.
+The app is designed not to upload recovery phrases or private keys to Vectolith servers or RPC providers. Do not share your recovery phrase with anyone, including support personnel. Device compromise, malware, operating-system compromise, or a user intentionally exporting a secret can defeat local protections.
 
----
+## 2. Blockchain RPC providers and network metadata
 
-## 2. On-Device Key Storage & Security
+To resolve balances, estimate fees, read public contract data, resolve ENS names, and broadcast signed transactions, VaultETH sends JSON-RPC requests to network endpoints. Built-in endpoints vary by chain and may include PublicNode, Cloudflare, and the official or community RPC endpoint configured for that network. You may also configure a custom RPC endpoint where supported.
 
-- **Local Keychain Storage:** Your BIP-39 recovery phrases are stored exclusively in the iOS Keychain on your local device.
-- **Hardware-Backed Protection:** Key items are stored with `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` and protected by `kSecAccessControlUserPresence` (Face ID, Touch ID, or device passcode).
-- **No Cloud Backup:** Keys and recovery phrases are explicitly flagged not to sync with iCloud Keychain or unencrypted device backups.
-- **Memory Hygiene:** Mnemonic buffers in memory are wiped immediately after saving to Keychain.
+An RPC provider may receive:
+- Your device's public IP address and ordinary connection metadata.
+- Public wallet addresses and contract addresses included in query parameters.
+- Requested RPC methods, timestamps, and request metadata.
+- A signed raw transaction when you broadcast a transaction. This transaction contains public transaction data and a signature; it does not contain your recovery phrase or private key.
 
----
+RPC providers operate independently of Vectolith and apply their own privacy, logging, and retention policies. Review the provider's terms and privacy policy before using an endpoint. Using a custom endpoint changes which provider receives this information.
 
-## 3. Third-Party Network Services (RPC Providers)
+## 3. Public blockchain information
 
-To display balances, gas fee estimates, and broadcast transactions to Ethereum Mainnet, VaultETH connects to public Ethereum JSON-RPC nodes:
+Transactions broadcast to a public blockchain can permanently expose the sender and recipient addresses, transferred assets and amounts, fees, transaction hashes, and related contract interactions. This information is public and generally cannot be removed by Vectolith or VaultETH.
 
-- **Primary Provider:** PublicNode (`https://ethereum-rpc.publicnode.com`)
-- **Fallback Provider:** Cloudflare Ethereum Gateway (`https://cloudflare-eth.com`)
+## 4. Analytics, advertising, and Vectolith-operated services
 
-### What RPC Providers See:
-When the app communicates with these nodes over standard HTTPS:
-1. **IP Address:** The node provider sees your device's IP address, as required by the TCP/IP and HTTP protocols.
-2. **Public Ethereum Address:** The node provider receives the public address being queried (e.g. for `eth_getBalance` or `eth_getTransactionCount`).
-3. **Signed Transactions:** When sending funds, the raw signed transaction hex is sent via `eth_sendRawTransaction`.
+The current app codebase does not include an analytics or advertising SDK, and VaultETH does not require a Vectolith-hosted account service for the wallet operations described above. This statement does not cover third-party RPC providers, blockchain explorers, ENS services, app distribution platforms, or websites you choose to open.
 
-*Note: RPC providers never receive your private keys or recovery phrase. You can verify network traffic by inspecting our open-source codebase.*
+If future releases add analytics, account services, cloud backup, customer support integrations, or other third-party processing, this policy and the relevant app-store privacy disclosures must be updated before release.
 
----
+## 5. Data retention and deletion
 
-## 4. Local Data Stored on Device
+Wallet information and transaction history are maintained locally by the app. Use the app's wallet-management controls to remove wallet data where available. Removing a wallet from the app does not erase transactions already published to a blockchain, and it may not erase copies you exported or stored elsewhere. OS-level secure-storage behavior can differ between iOS and Android; do not assume that uninstalling the app is a substitute for explicitly removing wallet data and safely managing recovery phrases.
 
-VaultETH stores minimal, non-sensitive preferences locally on your device via iOS `UserDefaults`:
-- Wallet metadata (user-assigned wallet names and public Ethereum addresses).
-- Local history of sent transactions (transaction hash, recipient address, amount, date, status).
-- Backed-up confirmation status flags.
+RPC providers may retain request logs under their own policies. Vectolith does not control those provider retention periods.
 
-This data is used solely to operate the app locally and can be deleted at any time by deleting the wallet or uninstalling the app.
+## 6. Children's privacy
 
----
+VaultETH is a financial software product and is not designed to solicit personal information from children. Users must comply with the age and eligibility requirements that apply in their jurisdiction and in the relevant app store.
 
-## 5. Public Blockchain Notice
+## 7. Security
 
-Transactions sent via VaultETH are broadcast to the decentralized Ethereum public network. Once confirmed on-chain, transaction details (sender address, recipient address, amount, gas fees, and transaction hash) are permanent, immutable, and publicly visible to anyone on the Ethereum blockchain.
+VaultETH uses platform-provided secure storage and HTTPS for configured production RPC endpoints. These controls reduce risk but cannot guarantee security on a compromised device, protect against every malicious RPC response, or guarantee transaction success. Review transaction details and network selection before authorizing a transfer.
 
----
+Report security vulnerabilities through the private vulnerability-reporting process described in the repository's SECURITY.md. Never include a recovery phrase or private key in a report.
 
-## 6. Children's Privacy
+## 8. Changes and contact
 
-VaultETH does not knowingly collect or solicit any personal information from children under 13.
-
----
-
-## 7. Contact & Support
-
-If you have questions regarding this Privacy Policy or VaultETH's non-custodial security architecture:
-- **Developer:** vault.
-- **In-App Support:** Access the offline Support & FAQ guide directly within VaultETH (*Settings > Support & FAQ*).
+This policy may be updated when the app's data flows or third-party services change. The effective date above will be revised when material changes are published. For product support, use the in-app Support & FAQ information. Security reports should use the private reporting route in SECURITY.md.
