@@ -223,7 +223,7 @@ The automated workflow will build and publish a GitHub Release containing:
 The workflow does not sign iOS builds or submit them to App Store Connect.
 
 ### 3. Optional Google Play Delivery
-To enable Google Play Internal Testing delivery, add the service-account secret in your repository (**Settings > Secrets and variables > Actions**). Android release signing secrets are documented in the README. TestFlight delivery and iOS release signing are not configured.
+Google Play Internal Testing delivery is currently blocked. In addition to the service-account secret and Android signing secrets, the workflow requires the repository Actions variable `ANDROID_RELEASE_READY=true`. Set that variable only after Android biometric authorization, pre-flight transaction simulation, key-material lifecycle review, and physical-device security tests have all passed. The current Android build does not satisfy those gates, so do not set the variable or submit the build. TestFlight delivery and iOS release signing are not configured.
 
 | Secret Name | Platform | Description |
 |---|---|---|
