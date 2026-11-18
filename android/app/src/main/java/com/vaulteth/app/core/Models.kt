@@ -25,6 +25,7 @@ data class VaultWallet(
     val address: String,
     val solanaAddress: String = "",
     val bitcoinAddress: String = "",
+    val addressDerivationVersion: Int = 1,
     val isBackedUp: Boolean = false,
     val importedEnsName: String? = null,
     val createdAt: Long = System.currentTimeMillis()
