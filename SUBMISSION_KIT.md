@@ -7,7 +7,7 @@
 
 ## Verified feature scope
 
-- Self-custodial wallet implementation with iOS Keychain and Android Keystore-backed storage.
+- Self-custodial wallet implementation with iOS Keychain and Android Keystore-backed storage. Android recovery-phrase reads and native transaction signing now require a fresh strong-biometric-bound Keystore proof in the reviewed source flows.
 - Native-asset sends on supported EVM networks.
 - Solana and Bitcoin address derivation for receiving only; signing and sending on those networks are not implemented.
 - ERC-20 transfers are disabled and are not a released capability.
@@ -23,7 +23,7 @@ Do not submit until all of the following are resolved:
 2. Privacy-policy and support URLs are deployed on a domain controlled by Vectolith and verified from a signed-out browser.
 3. Apple App Privacy and Google Play Data Safety declarations account for third-party RPC provider processing. Do not select a blanket “no data collected” response without reviewing provider policies and the final app binary.
 4. The exact iOS and Android release artifacts pass physical-device testing and the applicable automated test suites.
-5. Security review, recovery testing, signing, store metadata, and release/rollback procedures are complete.
+5. Android physical-device verification of biometric gating, key invalidation, recovery, transaction simulation and signing is complete; independent security review, release signing, store metadata, and rollback procedures are complete.
 
 ## 1. Store identity and URLs
 
@@ -82,7 +82,7 @@ Test only on supported test networks and with no real funds. Buy and swap are no
 
 Permissions:
 - Camera: QR-code scanning.
-- Face ID / Touch ID / Android BiometricPrompt: local authorization for protected wallet operations, subject to platform/device support.
+- Face ID / Touch ID / Android BiometricPrompt: local authorization for protected wallet operations. Android source enforces a fresh strong-biometric-bound Keystore proof before each reviewed recovery-phrase read or native transaction signing operation; physical-device verification remains outstanding.
 
 ## 4. Privacy and data-safety questionnaire preparation
 
@@ -116,9 +116,10 @@ Permissions:
 ## 5. Security and functionality release checks
 
 - [ ] Verify wallet creation, recovery, import, and address derivation on physical iOS and Android devices.
+- [ ] Verify Android strong-biometric proof enforcement, cancellation/failure behavior, key invalidation after biometric enrollment changes, and rejection of replayed or wrong-wallet challenges.
 - [ ] Verify local secret storage, biometric/passcode fallback, key invalidation, app-switcher privacy, and device compromise limitations.
 - [ ] Confirm recovery phrases and private keys never appear in network requests, logs, analytics, crash reports, or screenshots.
-- [ ] Test EVM chain-ID validation, recipient validation, transaction simulation, fee estimation, signing, broadcast, and receipt handling.
+- [ ] Test EVM chain-ID validation, recipient validation, transaction simulation, fee estimation, signing, broadcast, and receipt handling on physical Android and iOS devices.
 - [ ] Verify custom RPC endpoint validation and HTTPS requirements for production.
 - [ ] Verify that unsupported ERC-20, swap, purchase, Solana-send, and Bitcoin-send actions remain disabled and clearly described.
 - [ ] Ensure demo balances and charts are prominently labeled and cannot be mistaken for real holdings or performance.

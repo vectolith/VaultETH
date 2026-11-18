@@ -121,3 +121,12 @@ The review screen cannot be dismissed while sending, to avoid double sends.
 - A Keychain item with user-presence protection is deleted if the device passcode is removed: backup of the 12-word recovery phrase remains essential.
 - Non-EVM chains (Solana, Bitcoin) currently support address derivation and receiving; outgoing broadcast is enabled for all EVM chains.
 
+
+
+## Android security implementation update — 2026-11-18
+
+The earlier review finding that Android did not enforce per-operation biometric authorization is superseded by the current implementation on the wallet-security branch. The app now uses a strong-biometric-authenticated Android Keystore signing key. Recovery-phrase viewing, legacy Solana/Bitcoin receive-address re-derivation, and native EVM transaction signing each use a fresh challenge bound to the wallet/action/nonce or reviewed transaction plan. The `SecureVault.getMnemonic` storage boundary verifies the signature before releasing the recovery phrase. Startup no longer reads legacy recovery phrases. The Android send path rechecks wallet/network identity, chain ID, nonce, balance and transaction simulation before signing.
+
+This is source-level implementation evidence, not a production security certification. The branch still requires successful current-head CI, physical-device testing across biometric enrollment/key invalidation and failure cases, recovery-flow testing, and independent specialist review. Android remains unapproved for real-fund use and store release until those gates pass.
+
+Cross-chain receive derivation uses SLIP-0010 Ed25519 for Solana and BIP-84 native SegWit derivation for Bitcoin, with published-vector tests. Unsupported chains remain receive-only; no EVM-address fallback is permitted.

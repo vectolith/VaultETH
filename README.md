@@ -4,6 +4,8 @@
 
 <h1 align="center">VaultETH</h1>
 
+<p align="center"><strong>Product owner: Vectolith</strong></p>
+
 <p align="center">
   <strong>Universal self-custodial multi-chain wallet</strong><br>
   An executive, non-custodial crypto vault — built natively for iOS and Android.
@@ -22,7 +24,7 @@
 
 ---
 
-VaultETH is a self-custodial multi-chain wallet maintained by Vectolith. The app is designed to keep recovery phrases and signing keys on-device; blockchain RPC providers still receive network metadata and queried public addresses. Built natively for **iOS (SwiftUI, iOS 17+)** and **Android (Jetpack Compose, Android 8.0+)**, it manages multi-chain assets from a single 12-word master seed phrase — no Vectolith-hosted wallet account service. The app uses third-party blockchain RPC endpoints, which receive network metadata and queried public addresses. No analytics or advertising SDKs are present in the current codebase.
+VaultETH is a self-custodial multi-chain wallet maintained by Vectolith. It is a standalone wallet product: it owns its native clients, wallet identity, key lifecycle, signing, transaction validation, local state and release lifecycle, and does not require another Vectolith product. Blockchain RPC endpoints and optional wallet-connect surfaces are configured and secured by VaultETH itself. The app is designed to keep recovery phrases and signing keys on-device; blockchain RPC providers still receive network metadata and queried public addresses. Built natively for **iOS (SwiftUI, iOS 17+)** and **Android (Jetpack Compose, Android 8.0+)**, it manages multi-chain assets from a single 12-word master seed phrase — no Vectolith-hosted wallet account service. The app uses third-party blockchain RPC endpoints, which receive network metadata and queried public addresses. No analytics or advertising SDKs are present in the current codebase.
 
 ## Screenshots
 
@@ -74,8 +76,9 @@ The same materials drive the marketing site in docs/.
 VaultETH is intentionally scoped and honest about what ships today:
 
 - Outgoing sends are supported only for **native assets** on the listed EVM networks.
-- Solana and Bitcoin addresses are derived for **receiving deposits only** — VaultETH cannot sign or broadcast Solana or Bitcoin transactions.
+- Solana and Bitcoin addresses are derived for **receiving deposits only** — VaultETH cannot sign or broadcast Solana or Bitcoin transactions. Legacy Android receive addresses are not derived automatically at startup; the owner must explicitly request re-derivation and complete fresh strong-biometric authorization.
 - **ERC-20 / token transfers are not supported.** The iOS and Android codebases include ERC-20 token metadata and read-only `balanceOf` call foundations; an ERC-20 `transfer` signing path (chain-ID check, `eth_call` simulation, biometric authorization) exists in code but is **disabled by default** (`ERC20Feature.sendsEnabled = false`) and is not reachable from the UI until it passes security review. Approvals and swaps are not supported.
+- **Android is not approved for real-fund release.** Recovery-phrase viewing, legacy receive-address re-derivation and native transaction signing require a fresh strong-biometric-bound Android Keystore proof. The send path rechecks wallet/network identity, chain ID, nonce, balance and transaction simulation before signing. Independent physical-device security testing and specialist review remain mandatory.
 - The token list, holdings, USD prices, percentage changes, charts, and portfolio total shown in the apps are **static demo data**, not live market data.
 - **Buy and Swap are UI-only.** Both flows ship as complete, working screens (amount, payment method, review) over demo data; no fiat on-ramp, DEX or swap router is wired to them yet, so they do not settle on-chain. VaultETH charges no protocol fee; sends are single native-asset transactions to the recipient, and the displayed outlay is the transfer amount plus the estimated network gas fee.
 
@@ -83,21 +86,22 @@ VaultETH is intentionally scoped and honest about what ships today:
 
 ## Core Architecture & Features
 
-1. **Hardware-Backed Key Protection**
+1. **Platform Key Storage and Authentication**
    - **iOS:** Stored in the iOS Keychain with `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` and gated by device-owner authentication (Face ID / Touch ID / passcode).
-   - **Android:** Encrypted via `EncryptedSharedPreferences` backed by the Android Keystore (`AES256_GCM` and `AES256_SIV`) with `BiometricPrompt` authorization.
-   - Cloud backup is strictly disabled (`allowBackup="false"`, no iCloud sync).
-   - In-memory key buffers are zeroed out via `resetBytes` immediately after use.
+   - **Android:** Recovery phrases are stored using `EncryptedSharedPreferences` backed by Android Keystore encryption. Each reviewed app-initiated read—recovery-phrase viewing, legacy receive-address re-derivation and transaction signing—requires a fresh strong-biometric-bound Keystore proof. The `SecureVault` read boundary verifies that proof before releasing the phrase. Legacy wallets are not read automatically at startup.
+   - Cloud backup is disabled (`allowBackup="false"`, no iCloud sync).
+   - iOS key buffers are cleared on documented signing/storage paths. Android byte arrays are cleared at selected derivation points, but Kotlin `String` and provider-managed copies cannot be reliably zeroed.
 
 2. **Pre-Flight Transaction Simulation**
-   - Executes dry-run `eth_call` and gas-limit estimation prior to user authorization.
-   - Parses standard ABI revert reasons (`Error(string)`) so failed contract calls are caught before spending gas.
+   - Both native-asset send flows perform pre-flight simulation and gas estimation before authorization.
+   - Android rechecks wallet/network identity, chain ID, nonce and balance, then simulates the reviewed transfer again before signing. The authorization proof is bound to the transaction plan and expires after two minutes.
+   - The iOS flow parses standard ABI revert reasons (`Error(string)`) so failed contract calls can be surfaced before spending gas.
 
 3. **EVM Native-Asset Transaction Signing**
    - Dynamic dual-mode signing: EIP-1559 (Type 2) and legacy gas pricing, applied per network.
    - Deterministic derivation: BIP-39 / BIP-32 / BIP-44 (`m/44'/60'/0'/0/x`).
 
-4. **Discreet Privacy & Zero Telemetry**
+4. **Discreet Privacy & No Analytics SDKs**
    - One-tap discreet balance masking (`•••••••• ETH`) for public environments.
    - **Zero** analytics SDKs, trackers, third-party advertising, or remote telemetry.
    - All external RPC communication strictly enforces TLS/HTTPS transport encryption.

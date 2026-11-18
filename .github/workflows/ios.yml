@@ -43,6 +43,11 @@ jobs:
           fi
           xcodebuild -version
 
+      - name: Install iOS Simulator Runtime
+        run: |
+          xcodebuild -downloadPlatform iOS
+          xcrun simctl list runtimes
+
       - name: Install XcodeGen
         run: brew install xcodegen
 
@@ -61,11 +66,12 @@ jobs:
         run: |
           SIM_ID=$(xcrun simctl list -j devices available | python3 -c 'import json, sys; devices = json.load(sys.stdin)["devices"]; print(next((device["udid"] for runtimes in devices.values() for device in runtimes if device["isAvailable"] and device["name"].startswith("iPhone")), ""))')
           echo "Selected simulator ID: $SIM_ID"
-          if [ -n "$SIM_ID" ]; then
-            DEST="platform=iOS Simulator,id=$SIM_ID"
-          else
-            DEST="platform=iOS Simulator,name=iPhone 15"
+          if [ -z "$SIM_ID" ]; then
+            echo "::error::No available iPhone simulator was found after installing the iOS runtime."
+            xcrun simctl list devices available
+            exit 1
           fi
+          DEST="platform=iOS Simulator,id=$SIM_ID"
           echo "Using destination: $DEST"
 
           set -o pipefail

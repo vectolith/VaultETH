@@ -3,6 +3,10 @@ package com.vaulteth.app.ui.screens
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.FragmentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,15 +32,18 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.vaulteth.app.core.BiometricTransactionAuthorizer
 import com.vaulteth.app.core.BlockchainNetwork
 import com.vaulteth.app.core.ENSUtils
 import com.vaulteth.app.core.EthereumRPC
 import com.vaulteth.app.core.DefaultTokenAssets
 import com.vaulteth.app.core.TokenItem
 import com.vaulteth.app.core.VaultWallet
+import com.vaulteth.app.core.WalletEngine
 import com.vaulteth.app.ui.components.VaultIdenticon
 import com.vaulteth.app.ui.theme.*
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,7 +55,8 @@ fun WalletsScreen(
     onCreateWallet: () -> Unit,
     onImportWallet: (String, List<String>) -> Unit,
     onDeleteWallet: (VaultWallet) -> Unit,
-    onViewMnemonic: (VaultWallet) -> List<String>?,
+    onViewMnemonic: (VaultWallet, String, ByteArray) -> List<String>?,
+    onReDeriveAddresses: (VaultWallet, String, ByteArray) -> Boolean,
     onSetImportedEns: (String, String?) -> Unit = { _, _ -> }
 ) {
     val context = LocalContext.current
@@ -56,6 +64,104 @@ fun WalletsScreen(
     var showImportDialog by remember { mutableStateOf(false) }
     var mnemonicToView by remember { mutableStateOf<Pair<VaultWallet, List<String>>?>(null) }
     var ensWalletToManage by remember { mutableStateOf<VaultWallet?>(null) }
+
+    fun authenticateWalletAction(
+        wallet: VaultWallet,
+        title: String,
+        challenge: ByteArray,
+        onAuthorized: (ByteArray) -> Unit
+    ) {
+        val activity = context as? FragmentActivity
+        if (activity == null) {
+            Toast.makeText(context, "Biometric authorization is unavailable", Toast.LENGTH_LONG).show()
+            return
+        }
+
+        val authenticators = BiometricManager.Authenticators.BIOMETRIC_STRONG
+        val status = BiometricManager.from(context).canAuthenticate(authenticators)
+        if (status != BiometricManager.BIOMETRIC_SUCCESS) {
+            Toast.makeText(context, "A strong enrolled biometric is required to access this recovery phrase or derive receive addresses", Toast.LENGTH_LONG).show()
+            return
+        }
+
+        val signature = try {
+            BiometricTransactionAuthorizer.prepareSignature()
+        } catch (error: Exception) {
+            Toast.makeText(context, error.message ?: "Unable to prepare biometric authorization", Toast.LENGTH_LONG).show()
+            return
+        }
+
+        val promptInfo = BiometricPrompt.PromptInfo.Builder()
+            .setTitle(title)
+            .setSubtitle("Authenticate for ${wallet.name}")
+            .setDescription("This action requires a fresh strong-biometric authorization.")
+            .setAllowedAuthenticators(authenticators)
+            .setNegativeButtonText("Cancel")
+            .build()
+
+        val prompt = BiometricPrompt(
+            activity,
+            ContextCompat.getMainExecutor(context),
+            object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                    super.onAuthenticationError(errorCode, errString)
+                    Toast.makeText(context, errString, Toast.LENGTH_LONG).show()
+                }
+
+                override fun onAuthenticationFailed() {
+                    super.onAuthenticationFailed()
+                    Toast.makeText(context, "Biometric not recognized. Try again.", Toast.LENGTH_SHORT).show()
+                }
+
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    super.onAuthenticationSucceeded(result)
+                    val authenticatedSignature = result.cryptoObject?.signature
+                    if (authenticatedSignature == null) {
+                        Toast.makeText(context, "Biometric authorization did not return a signing operation", Toast.LENGTH_LONG).show()
+                        return
+                    }
+                    try {
+                        authenticatedSignature.update(challenge)
+                        onAuthorized(authenticatedSignature.sign())
+                    } catch (error: Exception) {
+                        Toast.makeText(context, error.message ?: "Biometric authorization failed", Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        )
+
+        try {
+            prompt.authenticate(promptInfo, BiometricPrompt.CryptoObject(signature))
+        } catch (error: Exception) {
+            Toast.makeText(context, error.message ?: "Unable to start biometric authorization", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    fun requestMnemonic(wallet: VaultWallet) {
+        val nonce = UUID.randomUUID().toString()
+        val challenge = BiometricTransactionAuthorizer.mnemonicViewChallenge(wallet.id, nonce)
+        authenticateWalletAction(wallet, "Reveal recovery phrase", challenge) { proof ->
+            val words = onViewMnemonic(wallet, nonce, proof)
+            if (words != null) {
+                mnemonicToView = Pair(wallet, words)
+            } else {
+                Toast.makeText(context, "Recovery phrase could not be authorized or was not found", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    fun requestAddressDerivation(wallet: VaultWallet) {
+        val nonce = UUID.randomUUID().toString()
+        val challenge = BiometricTransactionAuthorizer.crossChainAddressDerivationChallenge(wallet.id, nonce)
+        authenticateWalletAction(wallet, "Re-derive receive addresses", challenge) { proof ->
+            val success = onReDeriveAddresses(wallet, nonce, proof)
+            Toast.makeText(
+                context,
+                if (success) "Solana and Bitcoin receive addresses updated" else "Address derivation could not be authorized",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
 
     Scaffold(
         containerColor = VaultBackground,
@@ -253,22 +359,23 @@ fun WalletsScreen(
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
-                            IconButton(
-                                onClick = {
-                                    val words = onViewMnemonic(w)
-                                    if (words != null) {
-                                        mnemonicToView = Pair(w, words)
-                                    } else {
-                                        Toast.makeText(context, "Recovery phrase not found", Toast.LENGTH_SHORT).show()
-                                    }
-                                }
-                            ) {
+                            IconButton(onClick = { requestMnemonic(w) }) {
                                 Icon(
                                     imageVector = Icons.Default.Key,
-                                    contentDescription = "View Phrase",
+                                    contentDescription = "View Phrase (requires biometric authentication)",
                                     tint = VaultAmber,
                                     modifier = Modifier.size(20.dp)
                                 )
+                            }
+                            if (w.addressDerivationVersion < 1 || w.solanaAddress.isBlank() || w.bitcoinAddress.isBlank()) {
+                                IconButton(onClick = { requestAddressDerivation(w) }) {
+                                    Icon(
+                                        imageVector = Icons.Default.Refresh,
+                                        contentDescription = "Re-derive Solana and Bitcoin receive addresses (requires biometric authentication)",
+                                        tint = VaultMint,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
                             }
                         }
                     }
@@ -318,12 +425,12 @@ fun WalletsScreen(
                 Button(
                     onClick = {
                         val words = mnemonicInput.trim().split("\\s+".toRegex()).filter { it.isNotBlank() }
-                        if (words.size in listOf(12, 15, 18, 21, 24)) {
+                        if (WalletEngine.isValidMnemonic(words)) {
                             val name = walletName.ifBlank { "Vault #${wallets.size + 1}" }
                             onImportWallet(name, words)
                             showImportDialog = false
                         } else {
-                            Toast.makeText(context, "Please enter 12 or 24 words", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Invalid BIP-39 phrase or checksum", Toast.LENGTH_LONG).show()
                         }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = VaultMint)
