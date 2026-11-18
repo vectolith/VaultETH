@@ -351,24 +351,9 @@ struct HomeView: View {
                     .animation(.easeInOut(duration: 0.45), value: store.formattedTotalPortfolioUSD)
             }
 
-            HStack(spacing: 10) {
-                HStack(spacing: 3) {
-                    Image(systemName: portfolioChangePct >= 0 ? "arrow.up.right" : "arrow.down.right")
-                    Text(String(format: "%+.2f%%", portfolioChangePct))
-                }
-                .font(.caption.bold().monospaced())
-                .foregroundStyle(portfolioChangePct >= 0 ? Color.vaultMint : Color.vaultDanger)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
-                .background((portfolioChangePct >= 0 ? Color.vaultMint : Color.vaultDanger).opacity(0.15), in: Capsule())
-                .overlay(
-                    Capsule().strokeBorder((portfolioChangePct >= 0 ? Color.vaultMint : Color.vaultDanger).opacity(0.35), lineWidth: 0.5)
-                )
-
-                Text(formattedTodayChange)
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.secondary)
-            }
+            Text(formattedTodayChange)
+                .font(.caption.weight(.medium))
+                .foregroundStyle(.secondary)
 
             if !isDiscreetMode {
                 SparklineView(points: chartSeries)
