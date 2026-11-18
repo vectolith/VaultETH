@@ -166,7 +166,7 @@ struct HomeView: View {
         }
     }
 
-    // Never derive portfolio performance from demo holdings or an asset-price sparkline.
+    // The 1D sparkline is an asset-price series; longer ranges are illustrative. None represents portfolio performance.
     private var formattedTodayChange: String {
         if chartRange == .d1 && !store.heroSparkline.isEmpty {
             return "ETH price trend · not portfolio performance"
