@@ -65,8 +65,11 @@ class SecureVault(context: Context) {
                     id = obj.getString("id"),
                     name = obj.getString("name"),
                     address = obj.getString("address"),
-                    solanaAddress = obj.optString("solanaAddress", ""),
-                    bitcoinAddress = obj.optString("bitcoinAddress", ""),
+                    // Earlier Android builds populated these with non-standard hash-derived
+                    // placeholders, not valid Solana/Bitcoin BIP-44/BIP-84 addresses.
+                    // Never display those persisted values as deposit addresses.
+                    solanaAddress = "",
+                    bitcoinAddress = "",
                     isBackedUp = obj.optBoolean("isBackedUp", false),
                     importedEnsName = if (obj.has("importedEnsName") && !obj.isNull("importedEnsName")) obj.optString("importedEnsName").ifBlank { null } else null,
                     createdAt = obj.optLong("createdAt", System.currentTimeMillis())
