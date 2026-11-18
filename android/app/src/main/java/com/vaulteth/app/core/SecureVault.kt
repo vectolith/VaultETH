@@ -45,6 +45,7 @@ class SecureVault(context: Context) {
                 put("address", w.address)
                 put("solanaAddress", w.solanaAddress)
                 put("bitcoinAddress", w.bitcoinAddress)
+                put("addressDerivationVersion", w.addressDerivationVersion)
                 put("isBackedUp", w.isBackedUp)
                 put("importedEnsName", w.importedEnsName)
                 put("createdAt", w.createdAt)
@@ -67,6 +68,7 @@ class SecureVault(context: Context) {
                     address = obj.getString("address"),
                     solanaAddress = obj.optString("solanaAddress", ""),
                     bitcoinAddress = obj.optString("bitcoinAddress", ""),
+                    addressDerivationVersion = obj.optInt("addressDerivationVersion", 0),
                     isBackedUp = obj.optBoolean("isBackedUp", false),
                     importedEnsName = if (obj.has("importedEnsName") && !obj.isNull("importedEnsName")) obj.optString("importedEnsName").ifBlank { null } else null,
                     createdAt = obj.optLong("createdAt", System.currentTimeMillis())
