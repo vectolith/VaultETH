@@ -229,6 +229,11 @@ fun VaultHomeScreen(
                             Spacer(modifier = Modifier.height(14.dp))
 
                             if (priceHistory.size > 1 && !isDiscreetMode) {
+                                Text(
+                                    text = "NATIVE ASSET PRICE TREND · NOT PORTFOLIO PERFORMANCE",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = VaultTextMuted
+                                )
                                 Sparkline(
                                     points = priceHistory,
                                     modifier = Modifier.fillMaxWidth().height(56.dp)
@@ -466,7 +471,7 @@ fun VaultHomeScreen(
             }
             item {
                 Text(
-                    text = "Demo only — sample prices and holdings, not live market data or your wallet balance.",
+                    text = "Demo data — token holdings, token prices, and portfolio estimates below are not live. The native balance above is queried from the selected network.",
                     style = MaterialTheme.typography.bodySmall,
                     color = VaultTextMuted
                 )
