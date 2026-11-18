@@ -60,6 +60,7 @@ object BiometricTransactionAuthorizer {
                 if (privateKey != null && certificate != null) {
                     return KeyPair(certificate.publicKey, privateKey)
                 }
+                keyStore.deleteEntry(KEY_ALIAS)
             } catch (_: KeyPermanentlyInvalidatedException) {
                 keyStore.deleteEntry(KEY_ALIAS)
             } catch (_: UnrecoverableKeyException) {
