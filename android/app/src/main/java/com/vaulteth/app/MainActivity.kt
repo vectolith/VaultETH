@@ -141,6 +141,7 @@ class VaultViewModel(private val secureVault: SecureVault) : ViewModel() {
 
     fun importWallet(name: String, words: List<String>) {
         viewModelScope.launch {
+            if (!WalletEngine.isValidMnemonic(words)) return@launch
             val seed = WalletEngine.mnemonicToSeed(words)
             val evm = WalletEngine.deriveEVMAddress(seed)
 
