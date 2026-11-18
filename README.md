@@ -75,8 +75,9 @@ The same materials drive the marketing site in docs/.
 VaultETH is intentionally scoped and honest about what ships today:
 
 - Outgoing sends are supported only for **native assets** on the listed EVM networks.
-- Solana and Bitcoin addresses are derived for **receiving deposits only** — VaultETH cannot sign or broadcast Solana or Bitcoin transactions.
-- **ERC-20 / token transfers are not supported.** The iOS and Android codebases include ERC-20 token metadata and read-only `balanceOf` call foundations; an ERC-20 `transfer` signing path (chain-ID check, `eth_call` simulation, biometric authorization) exists in code but is **disabled by default** (`ERC20Feature.sendsEnabled = false`) and is not reachable from the UI until it passes security review. Approvals and swaps are not supported.
+- Solana and Bitcoin addresses are derived for **receiving deposits only** — VaultETH cannot sign or broadcast Solana or Bitcoin transactions. Android wallets created before the verified derivation fix are re-derived from their locally stored recovery phrase on load; missing phrases produce no cross-chain address, never an EVM-address fallback.
+- **ERC-20 / token transfers are not supported.** The iOS and Android codebases include ERC-20 token metadata and read-only `balanceOf` call foundations; an ERC-20 `transfer` signing path exists in code but is **disabled by default** (`ERC20Feature.sendsEnabled = false`) and is not reachable from the UI until it passes security review. Approvals and swaps are not supported.
+- **Android is not ready for real-fund release.** Its local secret store uses Android Keystore-backed encrypted preferences, but the current Android access path does not enforce `BiometricPrompt` authorization and does not run the iOS transaction-simulation gate. Do not use the Android build to protect or transfer real funds until those controls are implemented and independently tested.
 - The token list, holdings, USD prices, percentage changes, charts, and portfolio total shown in the apps are **static demo data**, not live market data.
 - **Buy and Swap are UI-only.** Both flows ship as complete, working screens (amount, payment method, review) over demo data; no fiat on-ramp, DEX or swap router is wired to them yet, so they do not settle on-chain. VaultETH charges no protocol fee; sends are single native-asset transactions to the recipient, and the displayed outlay is the transfer amount plus the estimated network gas fee.
 
@@ -86,13 +87,14 @@ VaultETH is intentionally scoped and honest about what ships today:
 
 1. **Hardware-Backed Key Protection**
    - **iOS:** Stored in the iOS Keychain with `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` and gated by device-owner authentication (Face ID / Touch ID / passcode).
-   - **Android:** Encrypted via `EncryptedSharedPreferences` backed by the Android Keystore (`AES256_GCM` and `AES256_SIV`) with `BiometricPrompt` authorization.
-   - Cloud backup is strictly disabled (`allowBackup="false"`, no iCloud sync).
-   - In-memory key buffers are zeroed out via `resetBytes` immediately after use.
+   - **Android:** Recovery phrases are stored using `EncryptedSharedPreferences` backed by Android Keystore encryption (`AES256_GCM` / `AES256_SIV`). The current Android code does **not** enforce `BiometricPrompt` authorization before mnemonic reads or signing; this is an open release blocker.
+   - Cloud backup is disabled (`allowBackup="false"`, no iCloud sync).
+   - **iOS:** Keychain byte buffers are cleared with `resetBytes` on the documented signing and storage paths. Android byte arrays are cleared at selected derivation points, but Kotlin `String` and provider-managed copies cannot be reliably zeroed.
 
-2. **Pre-Flight Transaction Simulation**
-   - Executes dry-run `eth_call` and gas-limit estimation prior to user authorization.
-   - Parses standard ABI revert reasons (`Error(string)`) so failed contract calls are caught before spending gas.
+2. **Pre-Flight Transaction Simulation (iOS)**
+   - The iOS send flow executes dry-run `eth_call` and gas-limit estimation prior to user authorization.
+   - It parses standard ABI revert reasons (`Error(string)`) so failed contract calls can be caught before spending gas.
+   - The Android send flow does not yet implement an equivalent simulation gate; Android remains prototype-only until it does.
 
 3. **EVM Native-Asset Transaction Signing**
    - Dynamic dual-mode signing: EIP-1559 (Type 2) and legacy gas pricing, applied per network.
