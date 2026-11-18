@@ -153,10 +153,15 @@ class VaultViewModel(private val secureVault: SecureVault) : ViewModel() {
             val seed = WalletEngine.mnemonicToSeed(words)
             val evm = WalletEngine.deriveEVMAddress(seed)
             val evmAddress = evm.second
-            evm.first.fill(0)
-            val solana = WalletEngine.deriveSolanaAddress(seed)
-            val btc = WalletEngine.deriveBitcoinAddress(seed)
-            seed.fill(0)
+            val solana: String
+            val btc: String
+            try {
+                solana = WalletEngine.deriveSolanaAddress(seed)
+                btc = WalletEngine.deriveBitcoinAddress(seed)
+            } finally {
+                evm.first.fill(0)
+                seed.fill(0)
+            }
 
             val newWallet = VaultWallet(
                 name = name,
@@ -179,10 +184,15 @@ class VaultViewModel(private val secureVault: SecureVault) : ViewModel() {
             val seed = WalletEngine.mnemonicToSeed(words)
             val evm = WalletEngine.deriveEVMAddress(seed)
             val evmAddress = evm.second
-            evm.first.fill(0)
-            val solana = WalletEngine.deriveSolanaAddress(seed)
-            val btc = WalletEngine.deriveBitcoinAddress(seed)
-            seed.fill(0)
+            val solana: String
+            val btc: String
+            try {
+                solana = WalletEngine.deriveSolanaAddress(seed)
+                btc = WalletEngine.deriveBitcoinAddress(seed)
+            } finally {
+                evm.first.fill(0)
+                seed.fill(0)
+            }
 
             val newWallet = VaultWallet(
                 name = name,
@@ -248,6 +258,8 @@ class VaultViewModel(private val secureVault: SecureVault) : ViewModel() {
         }
 
         viewModelScope.launch {
+            var seedBytes: ByteArray? = null
+            var signingKey: ByteArray? = null
             try {
                 val rpc = EthereumRPC(_selectedNetwork.value)
                 var resolvedTo = recipient
@@ -257,8 +269,10 @@ class VaultViewModel(private val secureVault: SecureVault) : ViewModel() {
                 }
 
                 val seed = WalletEngine.mnemonicToSeed(words)
+                seedBytes = seed
                 val evm = WalletEngine.deriveEVMAddress(seed)
                 val privKey = evm.first
+                signingKey = privKey
 
                 val nonce = rpc.getTransactionCount(currentWallet.address)
                 val valueWei = WalletEngine.ethToWei(amountEth) ?: throw RuntimeException("Invalid amount")
@@ -311,6 +325,9 @@ class VaultViewModel(private val secureVault: SecureVault) : ViewModel() {
                 onResult(true, txHash)
             } catch (e: Exception) {
                 onResult(false, e.message ?: "Transaction broadcast failed")
+            } finally {
+                seedBytes?.fill(0)
+                signingKey?.fill(0)
             }
         }
     }
