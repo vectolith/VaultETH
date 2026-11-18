@@ -25,6 +25,8 @@
 
 VaultETH is an executive, self-custodial multi-chain wallet engineered for sovereign asset ownership and uncompromising privacy. Built natively for **iOS (SwiftUI, iOS 17+)** and **Android (Jetpack Compose, Android 8.0+)**, it manages multi-chain assets from a single 12-word master seed phrase — no accounts, no cloud dependency, and no telemetry.
 
+VaultETH is a standalone wallet product. It owns its native clients, wallet identity, key lifecycle, signing, transaction validation, local state and release lifecycle. It does not require PLUCO Network, Velnor, Models by Vectolith, or another Vectolith product. Blockchain RPC endpoints and optional wallet-connect surfaces are configured and secured by VaultETH itself.
+
 ## Screenshots
 
 <p align="center">
