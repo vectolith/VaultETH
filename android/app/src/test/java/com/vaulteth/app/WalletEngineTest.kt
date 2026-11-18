@@ -15,6 +15,21 @@ class WalletEngineTest {
     }
 
     @Test
+    fun testMnemonicValidationRejectsInvalidChecksum() {
+        val valid = listOf(
+            "abandon", "abandon", "abandon", "abandon",
+            "abandon", "abandon", "abandon", "abandon",
+            "abandon", "abandon", "abandon", "about"
+        )
+        val invalidChecksum = valid.dropLast(1) + "art"
+
+        assertTrue(WalletEngine.isValidMnemonic(valid))
+        assertFalse(WalletEngine.isValidMnemonic(invalidChecksum))
+        assertFalse(WalletEngine.isValidMnemonic(valid.dropLast(1)))
+        assertFalse(WalletEngine.isValidMnemonic(valid + "about"))
+    }
+
+    @Test
     fun testAddressDerivation() {
         val testWords = listOf(
             "abandon", "abandon", "abandon", "abandon",
