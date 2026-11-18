@@ -248,7 +248,7 @@ fun SettingsScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("Product owner: Vectolith", color = VaultMint, style = MaterialTheme.typography.bodySmall)
                         Text(
-                            "• Local wallet data: Wallet labels, preferences, public addresses, and transaction history are stored on this device. Recovery phrases and signing material are protected by Android Keystore-backed storage.\n\n" +
+                            "• Local wallet data: Wallet labels, preferences, public addresses, and transaction history are stored on this device. Recovery phrases are stored in encrypted local storage backed by Android Keystore encryption. Reviewed recovery-phrase viewing, legacy address re-derivation and transaction signing flows require fresh strong-biometric authorization. Independent physical-device testing remains pending.\n\n" +
                             "• RPC provider disclosure: The selected provider can receive your IP address, queried public wallet and contract addresses, RPC methods and parameters, request timestamps, and signed transaction data. Providers do not receive your recovery phrase or private key.\n\n" +
                             "• Third-party services: The current codebase has no analytics or advertising SDK. RPC providers operate independently and apply their own privacy and retention policies.\n\n" +
                             "• Public blockchain records: Confirmed transactions can permanently expose addresses, assets, amounts, and contract interactions.",
@@ -275,8 +275,8 @@ fun SettingsScreen(
                         Text("Product owner: Vectolith", color = VaultMint, style = MaterialTheme.typography.bodySmall)
                         Text(
                             "1. What is non-custodial?\nYou alone hold the keys to your funds. No central entity or developer can access your wallet.\n\n" +
-                            "2. Can my wallet be recovered if I lose my phrase?\nNo. Because your keys are generated locally in the Android Keystore, no one can recover a lost phrase. Always keep offline backups.\n\n" +
-                            "3. Are there platform fees?\nZero fees. Network gas fees go 100% to blockchain validators.",
+                            "2. Can my wallet be recovered if I lose my phrase?\nIf you still have access to the wallet on your device, you may be able to reveal the stored recovery phrase after strong biometric authorization. If you lose both the phrase and access to the protected wallet on your device, Vectolith cannot recover it. Keep a secure offline backup.\n\n" +
+                            "3. Are there platform fees?\nVaultETH does not charge a protocol fee. Network gas fees are paid according to the selected chain's rules; some components may be burned or paid to validators or sequencers.",
                             color = VaultTextSecondary,
                             style = MaterialTheme.typography.bodyMedium
                         )

@@ -12,6 +12,42 @@ class WalletEngineTest {
         val mnemonic = WalletEngine.generateMnemonic()
         assertEquals(12, mnemonic.size)
         assertTrue(WalletEngine.isValidMnemonic(mnemonic))
+        assertFalse(WalletEngine.isValidMnemonic(List(12) { "abandon" }))
+    }
+
+    @Test
+    fun testBip39ChecksumValidationAcrossAllEntropySizes() {
+        val validFinalWords = mapOf(
+            12 to "about",
+            15 to "address",
+            18 to "agent",
+            21 to "admit",
+            24 to "art"
+        )
+
+        validFinalWords.forEach { (wordCount, finalWord) ->
+            val validPhrase = List(wordCount - 1) { "abandon" } + finalWord
+            val invalidChecksumPhrase = List(wordCount - 1) { "abandon" } + "abandon"
+
+            assertTrue("Expected $wordCount-word BIP-39 vector to pass", WalletEngine.isValidMnemonic(validPhrase))
+            assertFalse("Expected altered $wordCount-word checksum to fail", WalletEngine.isValidMnemonic(invalidChecksumPhrase))
+        }
+    }
+
+    @Test
+    fun testBip39SeedPublishedVectorWithNfkdPassphrase() {
+        val words = listOf(
+            "abandon", "abandon", "abandon", "abandon",
+            "abandon", "abandon", "abandon", "abandon",
+            "abandon", "abandon", "abandon", "about"
+        )
+        val seed = WalletEngine.mnemonicToSeed(words, "TREZOR")
+        val actual = seed.joinToString("") { "%02x".format(it) }
+        assertEquals(
+            "c55257c360c07c72029aebc1b53c05ed0362ada38ead3e3e9efa3708e53495531f09a6987599d18264c1e1c92f2cf141630c7a3c4ab7c81b2f001698e7463b04",
+            actual
+        )
+        seed.fill(0)
     }
 
     @Test
@@ -31,10 +67,24 @@ class WalletEngineTest {
         assertTrue(WalletEngine.isValidAddress(evm.second))
 
         val solana = WalletEngine.deriveSolanaAddress(seed)
-        assertTrue(solana.isNotBlank())
+        assertEquals("HAgk14JpMQLgt6rVgv7cBQFJWFto5Dqxi472uT3DKpqk", solana)
 
         val btc = WalletEngine.deriveBitcoinAddress(seed)
-        assertTrue(btc.startsWith("bc1q"))
+        assertEquals("bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu", btc)
+    }
+
+    @Test
+    fun testSlip0010Ed25519PublishedVector() {
+        val seed = WalletEngine.hexToBytesSafe("000102030405060708090a0b0c0d0e0f")
+        val publicKey = WalletEngine.deriveEd25519PublicKey(
+            seed,
+            intArrayOf(0x80000000.toInt())
+        )
+        val actual = publicKey.joinToString("") { "%02x".format(it) }
+        assertEquals(
+            "8c8a13df77a28f3445213a0f432fde644acaa215fc72dcdf300d5efaa85d350c",
+            actual
+        )
     }
 
     @Test

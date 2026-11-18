@@ -51,6 +51,16 @@ jobs:
         working-directory: android
         run: chmod +x gradlew
 
+      - name: Enforce Android security release gate
+        if: ${{ inputs.deploy_to_stores == true }}
+        env:
+          ANDROID_RELEASE_READY: ${{ vars.ANDROID_RELEASE_READY }}
+        run: |
+          if [[ "$ANDROID_RELEASE_READY" != "true" ]]; then
+            echo "::error::Google Play deployment is blocked. Set ANDROID_RELEASE_READY=true only after Android biometric authorization, transaction simulation, key-material lifecycle review, and physical-device security tests have passed."
+            exit 1
+          fi
+
       - name: Configure Android release signing
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
@@ -309,8 +319,8 @@ jobs:
             ### 🚀 Universal Multi-Chain Architecture
             - **EVM Networks:** Ethereum Mainnet, Arbitrum One, Base, Optimism, Polygon PoS, BNB Smart Chain, Avalanche C-Chain, Linea, Sepolia Testnet, and custom RPC EVM networks.
             - **Cross-Chain Derived Addresses:** Native deposit derivation for Solana (Ed25519) and Bitcoin SegWit (Bech32).
-            - **Hardware Enclave Protection:** iOS Keychain (`kSecAttrAccessibleWhenUnlockedThisDeviceOnly`) and Android Keystore (`AES256_GCM`) backed by Face ID / Touch ID / BiometricPrompt.
-            - **Pre-Flight Transaction Simulation:** Real-time dry-run execution (`eth_call`) with ABI smart contract revert decoding.
+            - **iOS Key Protection:** Keychain with device-owner authentication; iOS pre-flight simulation uses `eth_call` and ABI revert decoding.
+            - **Android Prototype:** Android Keystore-backed encrypted preferences are present, but BiometricPrompt authorization and the equivalent transaction-simulation gate are not implemented. Android is not approved for real-fund use or Google Play deployment until the release gate passes.
             - **ENS Intelligence:** Forward resolution, reverse lookup, and `VaultIdenticon` cryptographic crests.
             - **Privacy First:** Zero trackers, zero analytics, zero custodial access, and discreet balance mode.
 

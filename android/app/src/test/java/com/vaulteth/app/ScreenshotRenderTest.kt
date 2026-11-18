@@ -88,7 +88,8 @@ class ScreenshotRenderTest {
             onCreateWallet = {},
             onImportWallet = { _, _ -> },
             onDeleteWallet = {},
-            onViewMnemonic = { null }
+            onViewMnemonic = { _, _, _ -> null },
+            onReDeriveAddresses = { _, _, _ -> false }
         )
     }
 
@@ -114,7 +115,9 @@ class ScreenshotRenderTest {
             balance = "4.8214",
             onBack = {},
             onOpenScanner = {},
-            onSendTransaction = { _, _, _ -> }
+            onPrepareTransaction = { _, _, _ -> },
+            onCancelPreparedTransaction = {},
+            onSendTransaction = { _, _ -> }
         )
     }
 
