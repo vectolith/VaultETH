@@ -19,9 +19,11 @@ wallet. See [web release readiness](docs/PRODUCTION_READINESS.md).
   access control. They are not backed up to iCloud or migrated across devices.
 - **Android:** Recovery phrases are persisted using
   `EncryptedSharedPreferences` backed by Android Keystore encryption
-  (`AES256_GCM` / `AES256_SIV`). The current Android access path does **not**
-  require `BiometricPrompt` or per-operation user authentication before
-  reading a mnemonic or signing. Android is not approved for real-fund use.
+  (`AES256_GCM` / `AES256_SIV`). Recovery-phrase viewing, legacy receive-address re-derivation and native
+  transaction signing require a fresh strong-biometric-bound Android Keystore
+  proof in the reviewed application flows. Startup no longer reads legacy
+  recovery phrases. Independent physical-device security testing and specialist
+  review remain mandatory; Android is not approved for real-fund use.
 - **Biometric gating:** The documented device-owner authentication gate is
   implemented on iOS. It is not implemented in the current Android app.
 - **Zeroization in memory (best effort):**
@@ -37,9 +39,10 @@ wallet. See [web release readiness](docs/PRODUCTION_READINESS.md).
   local persistence. Cloud backup is disabled in the Android manifest and
   iCloud backup is not used on iOS.
 
-**Android release blocker:** Implement hardware-enforced authentication for
-secret access and signing, complete key-material lifecycle handling, and
-independent physical-device security tests before any real-fund release.
+**Android release blocker:** Complete independent physical-device security
+verification, key-material lifecycle review, and specialist approval before
+any real-fund release. The biometric flow must remain enforced for every
+recovery-phrase read and signing operation.
 ---
 
 ## 2. Network Transport & RPC Hardening
