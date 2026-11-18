@@ -12,9 +12,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ganiyucall911/VaultETH/actions/workflows/ios.yml"><img src="https://github.com/ganiyucall911/VaultETH/actions/workflows/ios.yml/badge.svg" alt="iOS CI"></a>
-  <a href="https://github.com/ganiyucall911/VaultETH/actions/workflows/android.yml"><img src="https://github.com/ganiyucall911/VaultETH/actions/workflows/android.yml/badge.svg" alt="Android CI"></a>
-  <a href="https://ganiyucall911.github.io/VaultETH/"><img src="https://github.com/ganiyucall911/VaultETH/actions/workflows/pages.yml/badge.svg" alt="Pages"></a>
+  <a href="https://github.com/vectolith/VaultETH/actions/workflows/ios.yml"><img src="https://github.com/vectolith/VaultETH/actions/workflows/ios.yml/badge.svg" alt="iOS CI"></a>
+  <a href="https://github.com/vectolith/VaultETH/actions/workflows/android.yml"><img src="https://github.com/vectolith/VaultETH/actions/workflows/android.yml/badge.svg" alt="Android CI"></a>
   <img src="https://img.shields.io/badge/platform-iOS%20%7C%20Android-111418" alt="Platform">
   <img src="https://img.shields.io/badge/license-Proprietary-red" alt="License: Proprietary">
 </p>
@@ -25,9 +24,7 @@
 
 ---
 
-VaultETH is an executive, self-custodial multi-chain wallet engineered for sovereign asset ownership and uncompromising privacy. Built natively for **iOS (SwiftUI, iOS 17+)** and **Android (Jetpack Compose, Android 8.0+)**, it manages multi-chain assets from a single 12-word master seed phrase — no accounts, no cloud dependency, and no telemetry.
-
-VaultETH is a standalone wallet product. It owns its native clients, wallet identity, key lifecycle, signing, transaction validation, local state and release lifecycle. It does not require PLUCO Network, Velnor, Models by Vectolith, or another Vectolith product. Blockchain RPC endpoints and optional wallet-connect surfaces are configured and secured by VaultETH itself.
+VaultETH is a self-custodial multi-chain wallet maintained by Vectolith. It is a standalone wallet product: it owns its native clients, wallet identity, key lifecycle, signing, transaction validation, local state and release lifecycle, and does not require another Vectolith product. Blockchain RPC endpoints and optional wallet-connect surfaces are configured and secured by VaultETH itself. The app is designed to keep recovery phrases and signing keys on-device; blockchain RPC providers still receive network metadata and queried public addresses. Built natively for **iOS (SwiftUI, iOS 17+)** and **Android (Jetpack Compose, Android 8.0+)**, it manages multi-chain assets from a single 12-word master seed phrase — no Vectolith-hosted wallet account service. The app uses third-party blockchain RPC endpoints, which receive network metadata and queried public addresses. No analytics or advertising SDKs are present in the current codebase.
 
 ## Screenshots
 
@@ -43,8 +40,8 @@ VaultETH is a standalone wallet product. It owns its native clients, wallet iden
     </p>
 
     <p align="center">
-      <a href="https://ganiyucall911.github.io/VaultETH/"><strong>Live showcase</strong></a> ·
-      <a href="https://ganiyucall911.github.io/VaultETH/app.html">Web demo</a>
+      <a href="docs/PRODUCTION_READINESS.md"><strong>Production readiness</strong></a> ·
+      <a href="docs/app.html">Browser sandbox source (simulation only)</a>
     </p>
 
 ## Design System
@@ -79,9 +76,9 @@ The same materials drive the marketing site in docs/.
 VaultETH is intentionally scoped and honest about what ships today:
 
 - Outgoing sends are supported only for **native assets** on the listed EVM networks.
-- Solana and Bitcoin addresses are derived for **receiving deposits only** — VaultETH cannot sign or broadcast Solana or Bitcoin transactions. Legacy Android wallets are not opened for mnemonic access during startup. Their Solana and Bitcoin receive addresses remain unavailable until the owner explicitly requests re-derivation and completes fresh strong-biometric authorization; a missing recovery phrase produces no address, never an EVM-address fallback.
-- **ERC-20 / token transfers are not supported.** The iOS and Android codebases include token metadata and read-only `balanceOf` foundations. The iOS client contains an ERC-20 `transfer` signing path that is **disabled by default** (`ERC20Feature.sendsEnabled = false`) and is not reachable from the UI until it passes security review; Android does not implement ERC-20 transfer signing. Approvals and swaps are not supported.
-- **Android is not approved for real-fund release.** Recovery-phrase viewing, legacy receive-address re-derivation and native transaction signing require a fresh strong-biometric-bound Android Keystore proof. The send path rechecks chain ID, nonce, balance and transaction simulation before signing. Independent physical-device security testing and specialist review remain mandatory before real-fund use or store release.
+- Solana and Bitcoin addresses are derived for **receiving deposits only** — VaultETH cannot sign or broadcast Solana or Bitcoin transactions. Legacy Android receive addresses are not derived automatically at startup; the owner must explicitly request re-derivation and complete fresh strong-biometric authorization.
+- **ERC-20 / token transfers are not supported.** The iOS and Android codebases include ERC-20 token metadata and read-only `balanceOf` call foundations; an ERC-20 `transfer` signing path (chain-ID check, `eth_call` simulation, biometric authorization) exists in code but is **disabled by default** (`ERC20Feature.sendsEnabled = false`) and is not reachable from the UI until it passes security review. Approvals and swaps are not supported.
+- **Android is not approved for real-fund release.** Recovery-phrase viewing, legacy receive-address re-derivation and native transaction signing require a fresh strong-biometric-bound Android Keystore proof. The send path rechecks wallet/network identity, chain ID, nonce, balance and transaction simulation before signing. Independent physical-device security testing and specialist review remain mandatory.
 - The token list, holdings, USD prices, percentage changes, charts, and portfolio total shown in the apps are **static demo data**, not live market data.
 - **Buy and Swap are UI-only.** Both flows ship as complete, working screens (amount, payment method, review) over demo data; no fiat on-ramp, DEX or swap router is wired to them yet, so they do not settle on-chain. VaultETH charges no protocol fee; sends are single native-asset transactions to the recipient, and the displayed outlay is the transfer amount plus the estimated network gas fee.
 
@@ -91,20 +88,20 @@ VaultETH is intentionally scoped and honest about what ships today:
 
 1. **Platform Key Storage and Authentication**
    - **iOS:** Stored in the iOS Keychain with `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` and gated by device-owner authentication (Face ID / Touch ID / passcode).
-   - **Android:** Recovery phrases are stored using `EncryptedSharedPreferences` backed by Android Keystore encryption (`AES256_GCM` / `AES256_SIV`). Every reviewed app-initiated read of a stored recovery phrase—recovery-phrase viewing, legacy receive-address re-derivation and transaction signing—requires a fresh strong-biometric-bound Android Keystore proof. The `SecureVault` read boundary verifies the proof before releasing the phrase. Legacy wallets are not read automatically at startup.
+   - **Android:** Recovery phrases are stored using `EncryptedSharedPreferences` backed by Android Keystore encryption. Each reviewed app-initiated read—recovery-phrase viewing, legacy receive-address re-derivation and transaction signing—requires a fresh strong-biometric-bound Keystore proof. The `SecureVault` read boundary verifies that proof before releasing the phrase. Legacy wallets are not read automatically at startup.
    - Cloud backup is disabled (`allowBackup="false"`, no iCloud sync).
-   - **iOS:** Keychain byte buffers are cleared with `resetBytes` on the documented signing and storage paths. Android byte arrays are cleared at selected derivation points, but Kotlin `String` and provider-managed copies cannot be reliably zeroed.
+   - iOS key buffers are cleared on documented signing/storage paths. Android byte arrays are cleared at selected derivation points, but Kotlin `String` and provider-managed copies cannot be reliably zeroed.
 
-2. **Pre-Flight Transaction Simulation (iOS and Android)**
-   - Both send flows execute a pre-flight simulation and gas estimation before authorization.
-   - Android rechecks wallet/network identity, chain ID, nonce and balance, then simulates the exact reviewed transfer again before signing. The authorization proof is bound to the transaction plan and expires after two minutes.
-   - The iOS flow parses standard ABI revert reasons (`Error(string)`) so failed contract calls can be caught before spending gas. Android's implementation is under CI and physical-device verification in the current security PR.
+2. **Pre-Flight Transaction Simulation**
+   - Both native-asset send flows perform pre-flight simulation and gas estimation before authorization.
+   - Android rechecks wallet/network identity, chain ID, nonce and balance, then simulates the reviewed transfer again before signing. The authorization proof is bound to the transaction plan and expires after two minutes.
+   - The iOS flow parses standard ABI revert reasons (`Error(string)`) so failed contract calls can be surfaced before spending gas.
 
 3. **EVM Native-Asset Transaction Signing**
    - Dynamic dual-mode signing: EIP-1559 (Type 2) and legacy gas pricing, applied per network.
    - Deterministic derivation: BIP-39 / BIP-32 / BIP-44 (`m/44'/60'/0'/0/x`).
 
-4. **Discreet Privacy & Zero Telemetry**
+4. **Discreet Privacy & No Analytics SDKs**
    - One-tap discreet balance masking (`•••••••• ETH`) for public environments.
    - **Zero** analytics SDKs, trackers, third-party advertising, or remote telemetry.
    - All external RPC communication strictly enforces TLS/HTTPS transport encryption.
@@ -185,6 +182,6 @@ cd android
 
 ## License
 
-**Proprietary — All Rights Reserved.** Copyright (c) 2026 Ganiyu
+**Proprietary — All Rights Reserved.** Copyright (c) 2026 pluco.dev
 
 This software and its source are proprietary. No part of it may be copied, modified, distributed, sublicensed, sold, or used to create derivative or competing works without prior written permission from the copyright holder. See `LICENSE` for the full terms.
