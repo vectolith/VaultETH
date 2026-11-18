@@ -90,18 +90,27 @@ class VaultViewModel(private val secureVault: SecureVault) : ViewModel() {
     private fun loadData() {
         val storedWallets = secureVault.loadWallets()
         val loadedWallets = storedWallets.map { wallet ->
-            val words = secureVault.getMnemonic(wallet.id)
-            if (words.isNullOrEmpty()) {
-                wallet.copy(solanaAddress = "", bitcoinAddress = "")
+            if (wallet.addressDerivationVersion >= 1) {
+                wallet
             } else {
-                val seed = WalletEngine.mnemonicToSeed(words)
-                try {
+                val words = secureVault.getMnemonic(wallet.id)
+                if (words.isNullOrEmpty()) {
                     wallet.copy(
-                        solanaAddress = WalletEngine.deriveSolanaAddress(seed),
-                        bitcoinAddress = WalletEngine.deriveBitcoinAddress(seed)
+                        solanaAddress = "",
+                        bitcoinAddress = "",
+                        addressDerivationVersion = 1
                     )
-                } finally {
-                    seed.fill(0)
+                } else {
+                    val seed = WalletEngine.mnemonicToSeed(words)
+                    try {
+                        wallet.copy(
+                            solanaAddress = WalletEngine.deriveSolanaAddress(seed),
+                            bitcoinAddress = WalletEngine.deriveBitcoinAddress(seed),
+                            addressDerivationVersion = 1
+                        )
+                    } finally {
+                        seed.fill(0)
+                    }
                 }
             }
         }
