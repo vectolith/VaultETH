@@ -59,4 +59,4 @@ VaultETH does not charge or collect protocol fees. Outgoing transfers are native
 
 ## Reporting Vulnerabilities
 
-If you discover a security vulnerability in VaultETH, please open a private security advisory on GitHub or email the development team at `security@vaulteth.app`.
+If you discover a security vulnerability in VaultETH, please open a private security advisory on GitHub or email Vectolith security at `security@vectolith.com`.
