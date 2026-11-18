@@ -12,7 +12,6 @@
 <p align="center">
   <a href="https://github.com/vectolith/VaultETH/actions/workflows/ios.yml"><img src="https://github.com/vectolith/VaultETH/actions/workflows/ios.yml/badge.svg" alt="iOS CI"></a>
   <a href="https://github.com/vectolith/VaultETH/actions/workflows/android.yml"><img src="https://github.com/vectolith/VaultETH/actions/workflows/android.yml/badge.svg" alt="Android CI"></a>
-  <a href="https://ganiyucall911.github.io/VaultETH/"><img src="https://github.com/vectolith/VaultETH/actions/workflows/pages.yml/badge.svg" alt="Pages"></a>
   <img src="https://img.shields.io/badge/platform-iOS%20%7C%20Android-111418" alt="Platform">
   <img src="https://img.shields.io/badge/license-Proprietary-red" alt="License: Proprietary">
 </p>
@@ -39,8 +38,8 @@ VaultETH is a self-custodial multi-chain wallet maintained by Vectolith. The app
     </p>
 
     <p align="center">
-      <a href="https://ganiyucall911.github.io/VaultETH/"><strong>Live showcase</strong></a> ·
-      <a href="https://ganiyucall911.github.io/VaultETH/app.html">Web demo</a>
+      <a href="docs/PRODUCTION_READINESS.md"><strong>Production readiness</strong></a> ·
+      <a href="docs/app.html">Browser sandbox source (simulation only)</a>
     </p>
 
 ## Design System
