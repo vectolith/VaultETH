@@ -18,28 +18,73 @@ import java.math.BigInteger
 import java.nio.ByteBuffer
 import java.nio.charset.StandardCharsets
 import java.security.SecureRandom
+import java.security.MessageDigest
+import java.text.Normalizer
 import java.util.Locale
 
 object WalletEngine {
 
-    // BIP-39 English Wordlist (essential subset + standard hashing)
+    // BIP-39 English word list (the complete 2,048-word list).
     private val standardWords by lazy { Bip39EnglishWordList.words }
+    private val wordIndexes by lazy {
+        standardWords.withIndex().associate { it.value to it.index }
+    }
 
     fun generateMnemonic(): List<String> {
         val entropy = ByteArray(16) // 128 bits = 12 words
         SecureRandom().nextBytes(entropy)
-        return entropyToMnemonic(entropy)
+        return try {
+            entropyToMnemonic(entropy)
+        } finally {
+            entropy.fill(0)
+        }
     }
 
     fun isValidMnemonic(words: List<String>): Boolean {
         if (words.size !in listOf(12, 15, 18, 21, 24)) return false
-        val set = standardWords.toHashSet()
-        return words.all { set.contains(it.lowercase().trim()) }
+        val normalized = words.map {
+            Normalizer.normalize(it.trim().lowercase(Locale.ROOT), Normalizer.Form.NFKD)
+        }
+        val indices = normalized.map { wordIndexes[it] ?: return false }
+        val totalBits = indices.size * 11
+        val checksumBits = indices.size / 3
+        val entropyBits = totalBits - checksumBits
+        val entropy = ByteArray(entropyBits / 8)
+
+        fun mnemonicBit(position: Int): Int {
+            val wordIndex = position / 11
+            val bitInWord = position % 11
+            return (indices[wordIndex] ushr (10 - bitInWord)) and 1
+        }
+
+        for (position in 0 until entropyBits) {
+            if (mnemonicBit(position) == 1) {
+                val byteIndex = position / 8
+                val bitIndex = 7 - (position % 8)
+                entropy[byteIndex] = (entropy[byteIndex].toInt() or (1 shl bitIndex)).toByte()
+            }
+        }
+
+        val checksum = MessageDigest.getInstance("SHA-256").digest(entropy)
+        entropy.fill(0)
+        for (bit in 0 until checksumBits) {
+            val expected = (checksum[bit / 8].toInt() ushr (7 - (bit % 8))) and 1
+            if (mnemonicBit(entropyBits + bit) != expected) {
+                checksum.fill(0)
+                return false
+            }
+        }
+        checksum.fill(0)
+        return true
     }
 
     fun mnemonicToSeed(words: List<String>, passphrase: String = ""): ByteArray {
-        val mnemonicStr = words.joinToString(" ") { it.lowercase().trim() }
-        val salt = "mnemonic$passphrase".toByteArray(StandardCharsets.UTF_8)
+        val mnemonicStr = Normalizer.normalize(
+            words.joinToString(" ") { it.trim().lowercase(Locale.ROOT) },
+            Normalizer.Form.NFKD
+        )
+        val normalizedPassphrase = Normalizer.normalize(passphrase, Normalizer.Form.NFKD)
+        val salt = "mnemonic$normalizedPassphrase".toByteArray(StandardCharsets.UTF_8)
         val password = mnemonicStr.toByteArray(StandardCharsets.UTF_8)
 
         val mac = HMac(SHA512Digest())
@@ -47,27 +92,33 @@ object WalletEngine {
 
         // PBKDF2 with HMAC-SHA512, 2048 iterations, 64-byte key
         val result = ByteArray(64)
-        var u = ByteArray(64)
+        val u = ByteArray(64)
         val uTemp = ByteArray(64)
-
-        // Block 1
         val saltBlock = ByteArray(salt.size + 4)
         System.arraycopy(salt, 0, saltBlock, 0, salt.size)
         saltBlock[saltBlock.size - 1] = 1
 
-        mac.update(saltBlock, 0, saltBlock.size)
-        mac.doFinal(u, 0)
-        System.arraycopy(u, 0, result, 0, 64)
+        try {
+            mac.update(saltBlock, 0, saltBlock.size)
+            mac.doFinal(u, 0)
+            System.arraycopy(u, 0, result, 0, 64)
 
-        for (iter in 1 until 2048) {
-            mac.update(u, 0, u.size)
-            mac.doFinal(uTemp, 0)
-            System.arraycopy(uTemp, 0, u, 0, 64)
-            for (j in 0 until 64) {
-                result[j] = (result[j].toInt() xor u[j].toInt()).toByte()
+            for (iter in 1 until 2048) {
+                mac.update(u, 0, u.size)
+                mac.doFinal(uTemp, 0)
+                System.arraycopy(uTemp, 0, u, 0, 64)
+                for (j in 0 until 64) {
+                    result[j] = (result[j].toInt() xor u[j].toInt()).toByte()
+                }
             }
+            return result
+        } finally {
+            password.fill(0)
+            salt.fill(0)
+            saltBlock.fill(0)
+            u.fill(0)
+            uTemp.fill(0)
         }
-        return result
     }
 
     // Derive Master Key & EVM Key (m/44'/60'/0'/0/0)
