@@ -93,25 +93,10 @@ class VaultViewModel(private val secureVault: SecureVault) : ViewModel() {
             if (wallet.addressDerivationVersion >= 1) {
                 wallet
             } else {
-                val words = secureVault.getMnemonic(wallet.id)
-                if (words.isNullOrEmpty()) {
-                    wallet.copy(
-                        solanaAddress = "",
-                        bitcoinAddress = "",
-                        addressDerivationVersion = 1
-                    )
-                } else {
-                    val seed = WalletEngine.mnemonicToSeed(words)
-                    try {
-                        wallet.copy(
-                            solanaAddress = WalletEngine.deriveSolanaAddress(seed),
-                            bitcoinAddress = WalletEngine.deriveBitcoinAddress(seed),
-                            addressDerivationVersion = 1
-                        )
-                    } finally {
-                        seed.fill(0)
-                    }
-                }
+                // Never read a stored recovery phrase during startup. Legacy receive
+                // addresses remain unavailable until the user explicitly authorizes
+                // re-derivation with a fresh strong-biometric proof.
+                wallet.copy(solanaAddress = "", bitcoinAddress = "")
             }
         }
         if (loadedWallets != storedWallets) {
@@ -210,8 +195,36 @@ class VaultViewModel(private val secureVault: SecureVault) : ViewModel() {
         }
     }
 
-    fun getMnemonic(wallet: VaultWallet): List<String>? {
+    fun getMnemonic(wallet: VaultWallet, nonce: String, biometricProof: ByteArray): List<String>? {
+        val challenge = BiometricTransactionAuthorizer.mnemonicViewChallenge(wallet.id, nonce)
+        if (!BiometricTransactionAuthorizer.verify(challenge, biometricProof)) return null
         return secureVault.getMnemonic(wallet.id)
+    }
+
+    fun rederiveCrossChainAddresses(wallet: VaultWallet, nonce: String, biometricProof: ByteArray): Boolean {
+        val challenge = BiometricTransactionAuthorizer.crossChainAddressDerivationChallenge(wallet.id, nonce)
+        if (!BiometricTransactionAuthorizer.verify(challenge, biometricProof)) return false
+
+        val currentWallet = _wallets.value.find { it.id == wallet.id } ?: return false
+        val words = secureVault.getMnemonic(wallet.id) ?: return false
+        if (words.isEmpty()) return false
+
+        val seed = WalletEngine.mnemonicToSeed(words)
+        return try {
+            val updatedWallet = currentWallet.copy(
+                solanaAddress = WalletEngine.deriveSolanaAddress(seed),
+                bitcoinAddress = WalletEngine.deriveBitcoinAddress(seed),
+                addressDerivationVersion = 1
+            )
+            val updatedWallets = _wallets.value.map { if (it.id == wallet.id) updatedWallet else it }
+            _wallets.value = updatedWallets
+            secureVault.saveWallets(updatedWallets)
+            true
+        } catch (_: Exception) {
+            false
+        } finally {
+            seed.fill(0)
+        }
     }
 
     fun setImportedEns(walletId: String, ensName: String?) {
@@ -677,7 +690,10 @@ fun VaultApp(viewModel: VaultViewModel) {
                                 onCreateWallet = { viewModel.createWallet("Vault #${wallets.size + 1}") },
                                 onImportWallet = { name, words -> viewModel.importWallet(name, words) },
                                 onDeleteWallet = { /* Delete handler */ },
-                                onViewMnemonic = { viewModel.getMnemonic(it) },
+                                onViewMnemonic = { wallet, nonce, proof -> viewModel.getMnemonic(wallet, nonce, proof) },
+                                onReDeriveAddresses = { wallet, nonce, proof ->
+                                    viewModel.rederiveCrossChainAddresses(wallet, nonce, proof)
+                                },
                                 onSetImportedEns = { walletId, ensName -> viewModel.setImportedEns(walletId, ensName) }
                             )
                         }
