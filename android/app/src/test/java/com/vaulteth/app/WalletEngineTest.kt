@@ -31,10 +31,24 @@ class WalletEngineTest {
         assertTrue(WalletEngine.isValidAddress(evm.second))
 
         val solana = WalletEngine.deriveSolanaAddress(seed)
-        assertTrue(solana.isNotBlank())
+        assertEquals("HAgk14JpMQLgt6rVgv7cBQFJWFto5Dqxi472uT3DKpqk", solana)
 
         val btc = WalletEngine.deriveBitcoinAddress(seed)
-        assertTrue(btc.startsWith("bc1q"))
+        assertEquals("bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu", btc)
+    }
+
+    @Test
+    fun testSlip0010Ed25519PublishedVector() {
+        val seed = WalletEngine.hexToBytesSafe("000102030405060708090a0b0c0d0e0f")
+        val publicKey = WalletEngine.deriveEd25519PublicKey(
+            seed,
+            intArrayOf(0x80000000.toInt())
+        )
+        val actual = publicKey.joinToString("") { "%02x".format(it) }
+        assertEquals(
+            "8c8a13df77a28f3445213a0f432fde644acaa215fc72dcdf300d5efaa85d350c",
+            actual
+        )
     }
 
     @Test
