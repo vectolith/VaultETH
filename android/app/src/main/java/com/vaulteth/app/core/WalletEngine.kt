@@ -7,6 +7,7 @@ import org.bouncycastle.crypto.digests.SHA512Digest
 import org.bouncycastle.crypto.macs.HMac
 import org.bouncycastle.crypto.params.ECDomainParameters
 import org.bouncycastle.crypto.params.ECPrivateKeyParameters
+import org.bouncycastle.crypto.params.Ed25519PrivateKeyParameters
 import org.bouncycastle.crypto.params.KeyParameter
 import org.bouncycastle.crypto.signers.ECDSASigner
 import org.bouncycastle.crypto.signers.HMacDSAKCalculator
@@ -84,31 +85,93 @@ object WalletEngine {
         return Pair(privateKey, address)
     }
 
+    /**
+     * Solana account derivation using SLIP-0010 Ed25519 at m/44'/501'/0'/0'.
+     * Ed25519 child derivation is hardened-only; the returned address is the
+     * Base58 encoding of the raw 32-byte Ed25519 public key.
+     */
     fun deriveSolanaAddress(seed: ByteArray): String {
-        // Deterministic Solana derivation from seed using SHA-256 digest + Base58
-        val sha = SHA256Digest()
-        val path = "solana:m/44'/501'/0'/0'".toByteArray(StandardCharsets.UTF_8)
-        sha.update(seed, 0, seed.size)
-        sha.update(path, 0, path.size)
-        val hash = ByteArray(32)
-        sha.doFinal(hash, 0)
-        return Base58.encode(hash)
+        val hardened = 0x80000000.toInt()
+        val publicKey = deriveEd25519PublicKey(
+            seed,
+            intArrayOf(44 or hardened, 501 or hardened, hardened, hardened)
+        )
+        return Base58.encode(publicKey)
     }
 
+    /**
+     * Derive a SLIP-0010 Ed25519 public key for a hardened-only child path.
+     * Exposed internally so the published SLIP-0010 vectors can test the
+     * implementation independently of the Solana path constants.
+     */
+    internal fun deriveEd25519PublicKey(seed: ByteArray, path: IntArray): ByteArray {
+        val hmac = HMac(SHA512Digest())
+        hmac.init(KeyParameter("ed25519 seed".toByteArray(StandardCharsets.US_ASCII)))
+        val master = ByteArray(64)
+        hmac.update(seed, 0, seed.size)
+        hmac.doFinal(master, 0)
+
+        var privateKeyBytes = master.copyOfRange(0, 32)
+        var chainCode = master.copyOfRange(32, 64)
+        master.fill(0)
+
+        try {
+            for (index in path) {
+                require(index < 0) { "SLIP-0010 Ed25519 requires hardened child indices" }
+                val data = ByteArray(37)
+                data[0] = 0
+                System.arraycopy(privateKeyBytes, 0, data, 1, privateKeyBytes.size)
+                ByteBuffer.wrap(data, 33, 4).putInt(index)
+
+                val child = ByteArray(64)
+                hmac.init(KeyParameter(chainCode))
+                hmac.update(data, 0, data.size)
+                hmac.doFinal(child, 0)
+                data.fill(0)
+
+                privateKeyBytes.fill(0)
+                chainCode.fill(0)
+                privateKeyBytes = child.copyOfRange(0, 32)
+                chainCode = child.copyOfRange(32, 64)
+                child.fill(0)
+            }
+
+            return Ed25519PrivateKeyParameters(privateKeyBytes, 0)
+                .generatePublicKey().encoded
+        } finally {
+            privateKeyBytes.fill(0)
+            chainCode.fill(0)
+        }
+    }
+
+    /**
+     * Native SegWit P2WPKH address at BIP-84 path m/84'/0'/0'/0/0.
+     */
     fun deriveBitcoinAddress(seed: ByteArray): String {
-        // Native SegWit BIP-84 address derivation stub (bc1q...)
+        val master = deriveMasterKey(seed)
+        val hardened = 0x80000000.toInt()
+        val accountPurpose = deriveChildKey(master.first, master.second, 84 or hardened)
+        val accountCoin = deriveChildKey(accountPurpose.first, accountPurpose.second, hardened)
+        val account = deriveChildKey(accountCoin.first, accountCoin.second, hardened)
+        val external = deriveChildKey(account.first, account.second, 0)
+        val receiving = deriveChildKey(external.first, external.second, 0)
+
+        val curve = ECNamedCurveTable.getParameterSpec("secp256k1")
+        val publicKey = curve.g.multiply(BigInteger(1, receiving.first))
+            .normalize().getEncoded(true)
+
         val sha = SHA256Digest()
-        val path = "bitcoin:m/84'/0'/0'/0/0".toByteArray(StandardCharsets.UTF_8)
-        sha.update(seed, 0, seed.size)
-        sha.update(path, 0, path.size)
-        val pubKeyHash = ByteArray(32)
-        sha.doFinal(pubKeyHash, 0)
+        val publicKeyHash = ByteArray(32)
+        sha.update(publicKey, 0, publicKey.size)
+        sha.doFinal(publicKeyHash, 0)
 
         val ripemd = RIPEMD160Digest()
-        ripemd.update(pubKeyHash, 0, pubKeyHash.size)
+        ripemd.update(publicKeyHash, 0, publicKeyHash.size)
         val hash160 = ByteArray(20)
         ripemd.doFinal(hash160, 0)
 
+        receiving.first.fill(0)
+        receiving.second.fill(0)
         return Bech32.encode("bc", 0, hash160)
     }
 
