@@ -88,7 +88,27 @@ class VaultViewModel(private val secureVault: SecureVault) : ViewModel() {
     }
 
     private fun loadData() {
-        val loadedWallets = secureVault.loadWallets()
+        val storedWallets = secureVault.loadWallets()
+        val loadedWallets = storedWallets.map { wallet ->
+            val words = secureVault.getMnemonic(wallet.id)
+            if (words.isNullOrEmpty()) {
+                wallet.copy(solanaAddress = "", bitcoinAddress = "")
+            } else {
+                val seed = WalletEngine.mnemonicToSeed(words)
+                try {
+                    wallet.copy(
+                        solanaAddress = WalletEngine.deriveSolanaAddress(seed),
+                        bitcoinAddress = WalletEngine.deriveBitcoinAddress(seed)
+                    )
+                } finally {
+                    seed.fill(0)
+                }
+            }
+        }
+        if (loadedWallets != storedWallets) {
+            secureVault.saveWallets(loadedWallets)
+        }
+
         val loadedNetworkId = secureVault.getSelectedNetworkId()
         val foundNetwork = BlockchainNetwork.AllBuiltIn.find { it.id == loadedNetworkId } ?: BlockchainNetwork.Ethereum
         _selectedNetwork.value = foundNetwork
@@ -123,12 +143,15 @@ class VaultViewModel(private val secureVault: SecureVault) : ViewModel() {
             val words = WalletEngine.generateMnemonic()
             val seed = WalletEngine.mnemonicToSeed(words)
             val evm = WalletEngine.deriveEVMAddress(seed)
+            val evmAddress = evm.second
+            evm.first.fill(0)
             val solana = WalletEngine.deriveSolanaAddress(seed)
             val btc = WalletEngine.deriveBitcoinAddress(seed)
+            seed.fill(0)
 
             val newWallet = VaultWallet(
                 name = name,
-                address = evm.second,
+                address = evmAddress,
                 solanaAddress = solana,
                 bitcoinAddress = btc
             )
@@ -145,12 +168,15 @@ class VaultViewModel(private val secureVault: SecureVault) : ViewModel() {
         viewModelScope.launch {
             val seed = WalletEngine.mnemonicToSeed(words)
             val evm = WalletEngine.deriveEVMAddress(seed)
+            val evmAddress = evm.second
+            evm.first.fill(0)
             val solana = WalletEngine.deriveSolanaAddress(seed)
             val btc = WalletEngine.deriveBitcoinAddress(seed)
+            seed.fill(0)
 
             val newWallet = VaultWallet(
                 name = name,
-                address = evm.second,
+                address = evmAddress,
                 solanaAddress = solana,
                 bitcoinAddress = btc,
                 isBackedUp = true
