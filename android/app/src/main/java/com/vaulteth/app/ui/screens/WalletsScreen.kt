@@ -34,6 +34,7 @@ import com.vaulteth.app.core.EthereumRPC
 import com.vaulteth.app.core.DefaultTokenAssets
 import com.vaulteth.app.core.TokenItem
 import com.vaulteth.app.core.VaultWallet
+import com.vaulteth.app.core.WalletEngine
 import com.vaulteth.app.ui.components.VaultIdenticon
 import com.vaulteth.app.ui.theme.*
 import kotlinx.coroutines.launch
@@ -318,12 +319,12 @@ fun WalletsScreen(
                 Button(
                     onClick = {
                         val words = mnemonicInput.trim().split("\\s+".toRegex()).filter { it.isNotBlank() }
-                        if (words.size in listOf(12, 15, 18, 21, 24)) {
+                        if (WalletEngine.isValidMnemonic(words)) {
                             val name = walletName.ifBlank { "Vault #${wallets.size + 1}" }
                             onImportWallet(name, words)
                             showImportDialog = false
                         } else {
-                            Toast.makeText(context, "Please enter 12 or 24 words", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Invalid BIP-39 phrase or checksum", Toast.LENGTH_LONG).show()
                         }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = VaultMint)
