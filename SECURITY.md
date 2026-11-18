@@ -24,8 +24,10 @@ wallet. See [web release readiness](docs/PRODUCTION_READINESS.md).
   proof in the reviewed application flows. Startup no longer reads legacy
   recovery phrases. Independent physical-device security testing and specialist
   review remain mandatory; Android is not approved for real-fund use.
-- **Biometric gating:** The documented device-owner authentication gate is
-  implemented on iOS. It is not implemented in the current Android app.
+- **Biometric gating:** iOS uses device-owner authentication. Android now requires
+  a fresh strong-biometric-bound Keystore proof for recovery-phrase viewing,
+  legacy receive-address re-derivation and native transaction signing. The
+  SecureVault storage boundary verifies the proof before returning a mnemonic.
 - **Zeroization in memory (best effort):**
   - iOS clears the documented Keychain and signing byte buffers with
     `resetBytes(in:)`. Swift `String` and runtime/provider copies cannot be
@@ -68,7 +70,7 @@ See [THREAT_MODEL.md](THREAT_MODEL.md) for assets, trust boundaries, mitigations
 
 Android release builds use a keystore supplied through GitHub Actions secrets. When those secrets are unavailable, the workflow labels the Android APK and AAB as unsigned; it never creates a fallback signing key. Google Play deployment requires both Android signing secrets and `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`. iOS artifacts are unsigned IPAs and are not App Store-ready.
 
-VaultETH does not charge or collect protocol fees. Outgoing transfers are native-asset EVM transactions; Solana and Bitcoin addresses are receive-only. The token prices, holdings, and portfolio valuations shown in the app are static demo data and are not live or wallet-derived. Buy and swap functionality is not integrated. Android is a prototype-only build until biometric authorization and pre-flight transaction simulation are implemented and verified; do not use it with real funds.
+VaultETH does not charge or collect protocol fees. Outgoing transfers are native-asset EVM transactions; Solana and Bitcoin addresses are receive-only. The token prices, holdings, and portfolio valuations shown in the app are static demo data and are not live or wallet-derived. Buy and swap functionality is not integrated. Android remains prototype-only pending passing CI on the updated head, independent physical-device security testing, key-material lifecycle review and specialist approval; do not use it with real funds.
 
 | Gate | Status | Verification |
 |---|---|---|
@@ -81,4 +83,4 @@ VaultETH does not charge or collect protocol fees. Outgoing transfers are native
 
 ## Reporting Vulnerabilities
 
-If you discover a security vulnerability in VaultETH, please open a private security advisory on GitHub or email the development team at `security@vaulteth.app`.
+If you discover a security vulnerability in VaultETH, please open a private security advisory on GitHub or email the development team at `security@vectolith.com`.
