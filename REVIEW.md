@@ -119,3 +119,10 @@ The review screen cannot be dismissed while sending, to avoid double sends.
 - A Keychain item with user-presence protection is deleted if the device passcode is removed: backup of the 12-word recovery phrase remains essential.
 - Non-EVM chains (Solana, Bitcoin) currently support address derivation and receiving; outgoing broadcast is enabled for all EVM chains.
 
+## Cross-chain derivation correctness and Android release gate
+- Replaced Android SHA-256 placeholder address generation with SLIP-0010 Ed25519 derivation for Solana at `m/44'/501'/0'/0'` and BIP-84 native SegWit derivation for Bitcoin at `m/84'/0'/0'/0/0`.
+- Added published SLIP-0010 Ed25519 and BIP-84 address-vector assertions; tests now validate exact outputs rather than non-empty strings or prefixes.
+- Removed Android and iOS receive-screen fallbacks that could display an EVM address under the Solana or Bitcoin network selector.
+- Re-derive stored Android Solana/Bitcoin addresses from each locally stored mnemonic on load, replacing previously persisted placeholder values; if the mnemonic is unavailable, the chain address remains blank and copy/share is disabled.
+- Security review confirmed that Android currently lacks a BiometricPrompt gate for mnemonic reads/signing and an iOS-equivalent transaction-simulation gate. Documentation now states this explicitly and the release workflow blocks Google Play deployment unless the repository variable `ANDROID_RELEASE_READY=true` is set after those controls and physical-device tests pass.
+- Android is prototype-only and not approved for real-fund use until those release gates are completed.
