@@ -61,6 +61,17 @@ class TransactionAuthorizationTest {
     }
 
     @Test
+    fun mnemonicAndAddressChallengesAreBoundToWalletAndNonce() {
+        val mnemonicChallenge = BiometricTransactionAuthorizer.mnemonicViewChallenge("wallet-a", "nonce-1")
+        assertFalse(mnemonicChallenge.contentEquals(BiometricTransactionAuthorizer.mnemonicViewChallenge("wallet-b", "nonce-1")))
+        assertFalse(mnemonicChallenge.contentEquals(BiometricTransactionAuthorizer.mnemonicViewChallenge("wallet-a", "nonce-2")))
+
+        val addressChallenge = BiometricTransactionAuthorizer.crossChainAddressDerivationChallenge("wallet-a", "nonce-1")
+        assertFalse(addressChallenge.contentEquals(mnemonicChallenge))
+        assertFalse(addressChallenge.contentEquals(BiometricTransactionAuthorizer.crossChainAddressDerivationChallenge("wallet-a", "nonce-2")))
+    }
+
+    @Test
     fun biometricSignatureProofVerifiesOnlyForExactChallenge() {
         val keyPairGenerator = KeyPairGenerator.getInstance("EC")
         keyPairGenerator.initialize(ECGenParameterSpec("secp256r1"))
