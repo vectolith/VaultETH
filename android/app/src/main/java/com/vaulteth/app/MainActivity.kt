@@ -198,7 +198,7 @@ class VaultViewModel(private val secureVault: SecureVault) : ViewModel() {
     fun getMnemonic(wallet: VaultWallet, nonce: String, biometricProof: ByteArray): List<String>? {
         val challenge = BiometricTransactionAuthorizer.mnemonicViewChallenge(wallet.id, nonce)
         if (!BiometricTransactionAuthorizer.verify(challenge, biometricProof)) return null
-        return secureVault.getMnemonic(wallet.id)
+        return secureVault.getMnemonic(wallet.id, challenge, biometricProof)
     }
 
     fun rederiveCrossChainAddresses(wallet: VaultWallet, nonce: String, biometricProof: ByteArray): Boolean {
@@ -206,7 +206,7 @@ class VaultViewModel(private val secureVault: SecureVault) : ViewModel() {
         if (!BiometricTransactionAuthorizer.verify(challenge, biometricProof)) return false
 
         val currentWallet = _wallets.value.find { it.id == wallet.id } ?: return false
-        val words = secureVault.getMnemonic(wallet.id) ?: return false
+        val words = secureVault.getMnemonic(wallet.id, challenge, biometricProof) ?: return false
         if (words.isEmpty()) return false
 
         val seed = WalletEngine.mnemonicToSeed(words)
@@ -418,16 +418,10 @@ class VaultViewModel(private val secureVault: SecureVault) : ViewModel() {
             return
         }
 
-        if (!BiometricTransactionAuthorizer.verify(plan.authorizationPayload(), biometricProof)) {
-            pendingTransactionPlan = null
-            onResult(false, "Biometric transaction authorization could not be verified")
-            return
-        }
-
         pendingTransactionPlan = null
-        val words = secureVault.getMnemonic(currentWallet.id)
+        val words = secureVault.getMnemonic(currentWallet.id, plan.authorizationPayload(), biometricProof)
         if (words.isNullOrEmpty()) {
-            onResult(false, "Vault private keys not accessible")
+            onResult(false, "Biometric transaction authorization failed or vault private keys are unavailable")
             return
         }
 
