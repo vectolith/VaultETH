@@ -902,7 +902,7 @@ struct InAppSupportFAQSheet: View {
             VStack(alignment: .leading, spacing: 18) {
                 Text("VaultETH Support & Assistance")
                     .font(.title2.bold())
-                Text("Developed by vault.")
+                Text("Developed by Vectolith")
                     .font(.caption)
                     .foregroundStyle(.secondary)
 
