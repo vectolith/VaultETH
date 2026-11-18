@@ -166,20 +166,11 @@ struct HomeView: View {
         }
     }
 
-    private var portfolioChangePct: Double {
-        let series = chartSeries
-        guard series.count > 1, let first = series.first, first > 0 else { return 0 }
-        return ((series.last ?? first) - first) / first * 100
-    }
-
     private var formattedTodayChange: String {
-        let change = store.totalPortfolioUSD * portfolioChangePct / 100
-        let f = NumberFormatter()
-        f.numberStyle = .decimal
-        f.maximumFractionDigits = 2
-        f.minimumFractionDigits = 2
-        let body = f.string(from: NSNumber(value: abs(change))) ?? "0.00"
-        return "\(change >= 0 ? "+" : "-")$\(body) today"
+        if chartRange == .d1 && !store.heroSparkline.isEmpty {
+            return "ETH price trend · not portfolio performance"
+        }
+        return "Illustrative trend · not live portfolio performance"
     }
 
     var body: some View {
@@ -190,6 +181,12 @@ struct HomeView: View {
                 if let alert = store.activeBannerAlert {
                     priceAlertBanner(alert: alert)
                 }
+
+                Text("DEMO PORTFOLIO · sample holdings and USD values are not your wallet balance")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 8)
 
                 balanceCard
                 quickActions
@@ -866,34 +863,34 @@ struct InAppPrivacyPolicySheet: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text("Privacy Policy for VaultETH")
                     .font(.title2.bold())
-                Text("Developer: vault. • October 2026")
+                Text("Developer: Vectolith • Updated November 2026")
                     .font(.caption)
                     .foregroundStyle(.secondary)
 
                 Divider()
 
                 Group {
-                    Text("1. Zero Personal Data Collected")
+                    Text("1. Local Wallet Data")
                         .font(.headline)
-                    Text("We do not collect, store, transmit, or sell your personal information, name, email address, phone number, location, or device identifiers.")
+                    Text("Wallet metadata, public addresses, preferences, and transaction history are stored locally. Recovery phrases and private keys are protected by iOS Keychain controls and are not sent to Vectolith servers or RPC providers.")
                         .font(.body)
                         .foregroundStyle(.secondary)
 
-                    Text("2. Hardware-Backed Key Storage")
+                    Text("2. Blockchain RPC Providers")
                         .font(.headline)
-                    Text("Your BIP-39 recovery phrases and private keys are stored exclusively in the iOS Secure Keychain on your local device with kSecAttrAccessibleWhenUnlockedThisDeviceOnly and biometric authentication. Keys are never synced to iCloud or external servers.")
+                    Text("VaultETH sends HTTPS JSON-RPC requests to read balances, resolve names, estimate fees, and broadcast signed transactions. The selected provider can receive your IP address, public wallet and contract addresses, RPC methods and parameters, request timestamps, and signed transaction data. Providers do not receive your recovery phrase or private key.")
                         .font(.body)
                         .foregroundStyle(.secondary)
 
-                    Text("3. Decentralized Blockchain Communication")
+                    Text("3. Analytics and Third Parties")
                         .font(.headline)
-                    Text("VaultETH queries decentralized public JSON-RPC nodes over HTTPS to display balances and broadcast transactions. RPC providers never receive your private keys or recovery phrase.")
+                    Text("The current app codebase does not include analytics or advertising SDKs. RPC providers and external blockchain services operate independently and apply their own privacy and retention policies.")
                         .font(.body)
                         .foregroundStyle(.secondary)
 
                     Text("4. Public Ledger Notice")
                         .font(.headline)
-                    Text("Transactions broadcast to public blockchains are permanent and publicly visible on decentralized ledger explorers.")
+                    Text("Transactions broadcast to public blockchains may permanently expose sender and recipient addresses, assets, amounts, fees, and contract interactions. Vectolith cannot remove confirmed blockchain records.")
                         .font(.body)
                         .foregroundStyle(.secondary)
                 }
