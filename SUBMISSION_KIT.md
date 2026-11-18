@@ -1,257 +1,141 @@
-# VaultETH App Store & Google Play Submission Kit
-**Developer:** vault.  
-**Bundle ID / Package Name:** `com.vaulteth.app`  
-**Version:** `1.0.0` (Build `1`)  
-**Product Site:** `https://ganiyucall911.github.io/VaultETH/`  
-**Privacy Policy:** `https://ganiyucall911.github.io/VaultETH/privacy.html`  
-**Support URL:** `https://ganiyucall911.github.io/VaultETH/support.html`  
+# VaultETH Store Submission Preparation
 
-This submission kit provides verified, ready-to-copy metadata, store listing copy, review guidelines disclosures, and compliance questionnaire responses for both Apple App Store Connect and Google Play Console.
+**Product brand:** Vectolith  
+**App name:** VaultETH  
+**Bundle ID / Android application ID:** `com.vaulteth.app`  
+**Release status:** Not approved for public store submission. This document is a preparation checklist, not a declaration of store compliance.
 
-**Feature disclosure:** Token prices, holdings, charts, and USD portfolio totals are static demo data, not live or wallet-derived. Buy and swap are not integrated. Outgoing sends support native assets on EVM networks only; Solana and Bitcoin addresses are receive-only. VaultETH does not charge or collect protocol fees.
+## Verified feature scope
 
----
+- Self-custodial wallet implementation with iOS Keychain and Android Keystore-backed storage.
+- Native-asset sends on supported EVM networks.
+- Solana and Bitcoin address derivation for receiving only; signing and sending on those networks are not implemented.
+- ERC-20 transfers are disabled and are not a released capability.
+- Token catalogue, token holdings, USD prices, charts, and portfolio totals contain static demonstration data; they are not live prices or wallet-derived balances.
+- Buy and swap flows are UI-only and do not settle transactions.
+- No Vectolith-hosted wallet account service is required by the current wallet implementation.
+- The app sends blockchain JSON-RPC requests to selected built-in or user-configured RPC endpoints.
 
-## Part 1: Apple App Store Connect
+## Release blockers
 
-### 1. App Information
+Do not submit until all of the following are resolved:
+1. The legal seller/developer identity is confirmed against the actual registered entity and the relevant store account.
+2. Privacy-policy and support URLs are deployed on a domain controlled by Vectolith and verified from a signed-out browser.
+3. Apple App Privacy and Google Play Data Safety declarations account for third-party RPC provider processing. Do not select a blanket “no data collected” response without reviewing provider policies and the final app binary.
+4. The exact iOS and Android release artifacts pass physical-device testing and the applicable automated test suites.
+5. Security review, recovery testing, signing, store metadata, and release/rollback procedures are complete.
+
+## 1. Store identity and URLs
+
 | Field | Value |
 |---|---|
-| **App Name** | `VaultETH` |
-| **Subtitle** | `Self-Custody Multi-Chain Vault` (29/30 characters) |
-| **Bundle ID** | `com.vaulteth.app` |
-| **Primary Category** | `Finance` |
-| **Secondary Category** | `Utilities` |
-| **Content Rights** | Does not contain, display, or access third-party content without rights (Owned by developer). |
-| **Age Rating** | 17+ (Financial / Cryptocurrency management). Unrestricted Web Access: **No**. Gambling: **No**. |
+| Public product brand | Vectolith |
+| App name | VaultETH |
+| Bundle ID / package name | `com.vaulteth.app` |
+| Category | Finance (confirm in each store's current questionnaire) |
+| Legal seller/developer name | **Must match the verified registered legal entity and store account** |
+| Marketing URL | **Not verified — do not submit yet** |
+| Privacy policy URL | **Not verified — do not submit yet** |
+| Support URL | **Not verified — do not submit yet** |
 
-### 2. Description & Promotional Text
+Do not reuse a personal GitHub Pages URL or a third-party domain as a Vectolith contact destination unless ownership and long-term control have been verified.
 
-#### Promotional Text (170 characters max):
-> Self-custodial EVM wallet with native-asset sends, secure key storage, and transaction simulation. Solana and Bitcoin addresses are receive-only.
+## 2. Product listing copy
 
-#### Description (4,000 characters max):
-```markdown
-VaultETH is an executive, self-custodial multi-chain crypto wallet engineered for sovereign asset security and uncompromising privacy. Built natively in Swift and SwiftUI, VaultETH places complete cryptographic ownership directly into your hands.
+### Promotional text
 
-SOVEREIGN SELF-CUSTODY
-Your 12-word recovery phrase and private keys are generated on-device and stored in the iOS Keychain using `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` with device-owner authentication (Face ID / Touch ID / passcode). They are not sent to external servers or included in cloud backups.
+Self-custodial EVM wallet with local key protection, transaction review, and receive-only Solana and Bitcoin addresses.
 
-UNIVERSAL MULTI-CHAIN ARCHITECTURE
-Derive addresses from one recovery phrase across supported networks. Outgoing sends are currently limited to native assets on EVM networks:
-• Ethereum Mainnet
-• Arbitrum One
-• Base
-• Optimism
-• Polygon PoS
-• BNB Smart Chain
-• Avalanche C-Chain
-• Linea
-• Sepolia Testnet
-• Custom EVM Networks (User-configurable RPC and Chain ID)
-• Receive-only derived addresses for Solana and Bitcoin SegWit (outgoing sends are not supported)
+### Description
 
-Token holdings, prices, charts, and USD portfolio totals shown in the app are static demo data, not wallet balances or live market information. Buy and swap features are not integrated.
+VaultETH is a self-custodial wallet for native-asset transactions on supported EVM networks. Recovery phrases and signing material are protected using platform secure-storage facilities.
 
-PRE-FLIGHT TRANSACTION SIMULATION
-Never sign blindly. VaultETH runs dry-run execution (eth_call) and gas estimation before you authorize any transfer. Revert reasons and contract failures are parsed and surfaced instantly, protecting your funds from failed transaction fees.
+**Supported functionality**
+- Create or import a wallet on the device.
+- View native EVM balances from the selected RPC network.
+- Send native assets on supported EVM networks after transaction review and local authorization.
+- Derive Solana and Bitcoin addresses for receiving only.
+- Resolve ENS names and display transaction history.
+- Configure supported EVM networks and RPC endpoints.
 
-ENS DOMAIN RESOLUTION & CRYPTOGRAPHIC CRESTS
-• Native Ethereum Name Service (ENS) forward resolution and reverse lookup with spoofing verification.
-• VaultIdenticon: Deterministic keystone crests uniquely derived from recipient addresses to eliminate copy-paste and clipping mistakes.
-• EIP-681 / EIP-831 payment URI parsing for instant QR and clipboard prefill.
+**Important limitations**
+- Solana and Bitcoin outgoing transactions are not supported.
+- ERC-20 transfers and approvals are not enabled.
+- Buy and swap screens do not execute purchases or swaps.
+- Token lists, token holdings, portfolio totals, USD prices, percentage changes, and most chart ranges are demonstration data. They are not live market information or wallet-derived balances.
+- A blockchain transaction is public and generally irreversible once confirmed. Always verify the network, recipient, asset, amount, and fee before authorizing a transaction.
 
-DISCREET PRIVACY MODE
-Mask the displayed balance with a single tap (•••••••• ETH) when operating in public spaces or recording screen captures. The portfolio value is static demo data; the native EVM balance is queried from the selected network.
+**Network providers and privacy**
+VaultETH uses blockchain RPC endpoints to read public chain state and broadcast signed transactions. The selected provider can receive the device's IP address, queried public wallet and contract addresses, RPC methods and parameters, request timestamps, and signed transaction payloads. RPC providers are independent third parties and apply their own logging and retention policies. The app is designed not to transmit recovery phrases or private keys.
 
-ZERO TRACKING. ZERO DATA COLLECTION.
-• No analytics frameworks, telemetry, or user tracking SDKs.
-• No account registration, email, phone number, or KYC required.
-• Strict transport encryption (HTTPS) across all RPC communication.
-• VaultETH charges no protocol fee. EVM sends require network gas, which is paid to the blockchain network.
-```
+The current codebase does not include an analytics or advertising SDK and does not require a Vectolith-hosted wallet account. These facts do not mean that no data is processed by RPC providers, app stores, public blockchains, or external websites.
 
-#### Keywords (100 characters max):
-`crypto,wallet,ethereum,eth,bitcoin,solana,arbitrum,base,optimism,polygon,defi,web3,self-custody,vault`
+## 3. App review instructions
 
-#### Support & Marketing URLs:
-- **Support URL:** `https://ganiyucall911.github.io/VaultETH/support.html`
-- **Marketing URL:** `https://ganiyucall911.github.io/VaultETH/`
-- **Privacy Policy URL:** `https://ganiyucall911.github.io/VaultETH/privacy.html`
+No account registration is required for the current wallet flow. Reviewers can create a new test wallet or import the well-known public test phrase below. This phrase is public test material and must never be funded with real assets:
 
----
-
-### 3. App Review Information (Reviewer Notes)
-
-#### Notes for the App Review Team:
 ```text
-Hello App Review Team,
-
-VaultETH is a non-custodial cryptocurrency software wallet compliant with App Store Review Guideline 3.1.5(a) (Cryptocurrencies):
-
-1. Non-Custodial Architecture:
-- VaultETH does not hold, transmit, custody, or manage user funds on central servers.
-- The application does not facilitate fiat-to-crypto purchases, fiat currency exchange, initial coin offerings, or custodial exchange trading.
-- BIP-39 recovery phrases and private keys are generated directly on the user's device and stored exclusively in the iOS Keychain with hardware-backed biometric access control (kSecAccessControlUserPresence).
-- The developer has zero access to user keys or funds.
-
-2. Testing Instructions (No Login Required):
-- The app does not require account creation, email, password, or KYC.
-- On launch, tap "Create a New Vault" to generate a fresh wallet with a single tap.
-- Alternatively, tap "I Already Have a Vault" and import the following test recovery phrase:
-  "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
-- You can test Face ID / Passcode biometric authorization, network switching (including Sepolia testnet), QR generation, ENS resolution, and address derivation without spending real funds.
-
-3. Permissions:
-- Camera: Used exclusively for scanning recipient payment QR codes (EIP-681 / address).
-- Face ID / LocalAuthentication: Used exclusively to authorize local Keychain decryption for viewing the recovery phrase and signing outgoing transactions.
-
-Thank you for your review.
+abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about
 ```
 
----
+Test only on supported test networks and with no real funds. Buy and swap are not operational. Solana and Bitcoin are receive-only. ERC-20 transfers are disabled.
 
-### 4. App Privacy Nutrition Label
+Permissions:
+- Camera: QR-code scanning.
+- Face ID / Touch ID / Android BiometricPrompt: local authorization for protected wallet operations, subject to platform/device support.
 
-| Question | Selection | Details |
+## 4. Privacy and data-safety questionnaire preparation
+
+### Data flows that must be reviewed
+
+| Data / processing | Where it goes | Submission treatment |
 |---|---|---|
-| **Do you or your third-party partners collect data from this app?** | **No, we do not collect data from this app** | App does not collect or transmit user data. |
-| **Tracking** | **No** | App does not track users across other companies' apps or websites. |
-| **Privacy Manifest** | Included in bundle (`PrivacyInfo.xcprivacy`) | Declares `NSPrivacyTracking: false`, `NSPrivacyCollectedDataTypes: []`, and `UserDefaults` API reason `CA92.1`. |
+| Recovery phrase and private signing material | Local Keychain / Keystore-backed storage | Verify final binary and platform storage controls; never declare as transmitted. |
+| Wallet labels, preferences, local history | Local app storage | Explain local storage and user deletion controls. |
+| Public wallet and contract addresses in JSON-RPC calls | Selected RPC provider | Review provider terms and disclose applicable collection/use under current Apple and Google definitions. |
+| Device IP address and connection metadata | Selected RPC provider and hosting/network infrastructure | Review provider logs/retention and disclose applicable processing. |
+| RPC method parameters, request times, and signed raw transaction broadcasts | Selected RPC provider | Explain that transaction payloads are public-chain transaction data; never include recovery phrases or private keys. |
+| Confirmed blockchain transactions | Public blockchain | Explain that addresses, assets, amounts, fees, and contract interactions are publicly visible and generally immutable. |
+| Analytics and advertising identifiers | No analytics or advertising SDK is present in the current codebase | Re-check the final binary, dependencies, and any future integrations before answering. |
 
----
+### Apple App Privacy
 
-### 5. Export Compliance Questionnaire
+- Do not choose “No data collected” solely because Vectolith does not operate a wallet account backend.
+- Review whether the RPC provider's receipt and retention of IP addresses, public wallet addresses, RPC parameters, and signed transactions meets Apple's definition of data collection by the app or third-party partners.
+- Determine whether each applicable data type is linked to the user and its purpose using Apple's current definitions and the actual providers' policies.
+- The current `PrivacyInfo.xcprivacy` declares no tracking and no app-collected data types. This manifest is not proof that independent RPC providers do not process information. Reconcile the manifest with the final binary, SDK inventory, provider behavior, and Apple's current requirements before submission.
+- Confirm required-reason API declarations and export-compliance answers against the final binary.
 
-| Question | Answer |
-|---|---|
-| **Does your product use encryption?** | **Yes** |
-| **Does your product qualify for any exemptions?** | **Yes** |
-| **Exemption Reason** | App uses encryption limited to standard digital signatures, authentication, and public blockchain signing implemented via standard public open-source libraries (Trust Wallet Core). Qualifies for Category 5 Part 2 non-controlled exemptions. |
-| **Info.plist Setting** | `ITSAppUsesNonExemptEncryption = false` (configured in `project.yml`). Xcode automatically handles export compliance on upload without requiring a French CCAT or BIS declaration. |
+### Google Play Data Safety
 
----
+- Do not mark every data category as “not collected” without evaluating third-party RPC processing.
+- Review device/network identifiers, public wallet addresses, financial activity and transaction payloads against Google's current definitions.
+- Disclose whether data is shared with RPC providers, whether it is encrypted in transit, and what deletion controls actually exist.
+- Do not promise that uninstalling the app immediately deletes all Keychain/Keystore data or third-party provider logs. Public blockchain records cannot be deleted by VaultETH.
 
-## Part 2: Google Play Console
+## 5. Security and functionality release checks
 
-### 1. App Details
-| Field | Value |
-|---|---|
-| **App Name** | `VaultETH: Multi-Chain Wallet` |
-| **Short Description** | `Self-custodial EVM wallet with receive-only Solana & Bitcoin addresses.` |
-| **Package Name** | `com.vaulteth.app` |
-| **Default Language** | English (US) – en-US |
-| **Category** | Finance |
-| **Developer Name** | `vault.` |
+- [ ] Verify wallet creation, recovery, import, and address derivation on physical iOS and Android devices.
+- [ ] Verify local secret storage, biometric/passcode fallback, key invalidation, app-switcher privacy, and device compromise limitations.
+- [ ] Confirm recovery phrases and private keys never appear in network requests, logs, analytics, crash reports, or screenshots.
+- [ ] Test EVM chain-ID validation, recipient validation, transaction simulation, fee estimation, signing, broadcast, and receipt handling.
+- [ ] Verify custom RPC endpoint validation and HTTPS requirements for production.
+- [ ] Verify that unsupported ERC-20, swap, purchase, Solana-send, and Bitcoin-send actions remain disabled and clearly described.
+- [ ] Ensure demo balances and charts are prominently labeled and cannot be mistaken for real holdings or performance.
+- [ ] Run iOS and Android unit/UI tests and retain evidence for the exact release commit.
+- [ ] Complete VoiceOver/TalkBack, text scaling, contrast, focus, and reduced-motion checks.
+- [ ] Complete independent review of transaction authorization and recovery flows.
 
-#### Full Description (Google Play, 4,000 characters max):
-```markdown
-VaultETH is a self-custodial wallet for native-asset transactions on supported EVM networks, with receive-only Solana and Bitcoin addresses. Built natively in Kotlin with Jetpack Compose, VaultETH gives you control of your EVM private keys.
+## 6. Signing, artifacts, and distribution
 
-🔒 TRUE SELF-CUSTODY & HARDWARE ENCLAVE
-Your 12-word BIP-39 recovery phrase is generated locally on your device and encrypted inside the Android Keystore using AES-256-GCM. Authenticate securely with BiometricPrompt (Fingerprint / Face Unlock). Keys never touch remote servers or unencrypted backups.
+The repository's GitHub Actions workflows can build artifacts. Android signing requires configured protected signing secrets; without them, artifacts must be clearly labeled unsigned. The current iOS workflow produces an unsigned IPA and does not submit to App Store Connect.
 
-🌐 UNIVERSAL MULTI-CHAIN SUPPORT
-Send native assets on supported EVM networks from one recovery phrase:
-• Ethereum Mainnet
-• Arbitrum One
-• Base
-• Optimism
-• Polygon PoS
-• BNB Smart Chain
-• Avalanche C-Chain
-• Linea
-• Sepolia Testnet
-• Custom EVM Networks (Custom RPC URL & Chain ID)
-• Receive-only derived addresses for Solana and Bitcoin SegWit (Bech32); outgoing sends are not supported
+- [ ] Configure signing credentials in protected repository secrets; never commit signing keys or passwords.
+- [ ] Verify artifact signatures and SHA-256 checksums.
+- [ ] Test signed release artifacts on supported physical devices.
+- [ ] Configure store service-account access only when a real release owner authorizes it.
+- [ ] Do not announce an App Store or Google Play release until the store has approved and published the exact build.
 
-Token prices, holdings, charts, and USD portfolio totals are static demo data, not wallet balances or live market information. Buy and swap are not integrated. VaultETH does not charge or collect protocol fees.
+## 7. Legal and policy review
 
-⚡ TRANSACTION SIMULATION & REVERT PROTECTION
-Avoid losing funds on failed transactions. VaultETH executes pre-flight eth_call simulations and gas checks before you sign. Detailed smart contract revert reasons are displayed in real-time.
-
-🛡️ ZERO TRACKING & ABSOLUTE PRIVACY
-• Zero analytics libraries, trackers, or advertising SDKs.
-• No account registration, email, or identity verification required.
-• Complete network encryption: all RPC communication is strictly enforced over HTTPS.
-• Built-in discreet balance mode to shield your balance in public.
-
-🎨 EXECUTIVE FINTECH DESIGN
-• Dynamic Obsidian dark interface crafted with Jetpack Compose.
-• VaultIdenticon: Unique cryptographic crests generated deterministically from recipient addresses to prevent transfer mistakes.
-• Fast camera QR scanning supporting EIP-681 and EIP-831 payment URIs.
-```
-
----
-
-### 2. Google Play Data Safety Form Responses
-
-| Data Category | Collected? | Shared? | Purpose / Reason |
-|---|---|---|---|
-| **Personal Info** (Name, email, phone, address, user IDs) | **No** | **No** | Not collected. |
-| **Financial Info** (Credit card, bank account, credit score) | **No** | **No** | Not collected. On-chain wallet transactions are processed directly on decentralized networks without intermediaries. |
-| **Location** (Approximate or precise) | **No** | **No** | Not collected. |
-| **Messages / SMS / Photos / Audio** | **No** | **No** | Not collected. |
-| **App Activity / Performance / Device IDs** | **No** | **No** | Zero analytics or crash reporting SDKs installed. |
-| **Data Encryption in Transit** | **Yes** | — | All external communications (JSON-RPC) use strict HTTPS encryption. |
-| **Data Deletion Request** | **Not applicable** | — | App does not store user data on remote servers. Deleting the wallet or uninstalling the app deletes all local data immediately. |
-
----
-
-### 3. Financial Features & Policy Declaration
-- **Financial Feature:** Virtual Currency / Crypto Wallet
-- **Custody Type:** Non-Custodial Software Wallet
-- **Fiat Currency Exchange / Custodial Brokerage:** No (VaultETH does not offer custodial brokerage or fiat payment processing).
-- **Compliance Statement:**
-  > "VaultETH is a self-hosted, non-custodial software wallet tool. Users generate and maintain exclusive custody of their cryptographic keys locally on their devices. The application does not offer fiat financial services, custody of funds, lending, or regulated investment advice."
-
----
-
-## Part 3: Asset Verification & Links Checklist
-
-- [x] **App Icon (iOS):** `Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png` (1024x1024 PNG)
-- [x] **App Icon (Android):** `android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png`
-- [x] **Feature Graphic (1024x500):** `docs/assets/promo-banner.jpg` (16:9 / 1920x1080 high-res)
-- [x] **App Store Screenshots (iPhone 15 Pro, 1290x2796 — real simulator captures):**
-  - `docs/assets/appstore-screen-1.jpg` (Vault home: balance, real token icons, trending)
-  - `docs/assets/appstore-screen-2.jpg` (Wallets manager)
-  - `docs/assets/appstore-screen-3.jpg` (Activity history)
-  - `docs/assets/appstore-screen-4.jpg` (Settings & security)
-- [x] **Privacy Policy Web Page:** `https://ganiyucall911.github.io/VaultETH/privacy.html`
-- [x] **Support & FAQ Web Page:** `https://ganiyucall911.github.io/VaultETH/support.html`
-
----
-
-## Part 4: Automated CI/CD Release & Distribution
-
-VaultETH includes full GitHub Actions release automation via [`.github/workflows/release.yml`](.github/workflows/release.yml) to eliminate manual local builds.
-
-### 1. Triggering an Automated Build & Release
-You can trigger the pipeline in two ways:
-
-- **Option A: Push a Version Tag (CLI):**
-  ```bash
-  git tag v1.0.0
-  git push origin v1.0.0
-  ```
-- **Option B: One-Click in GitHub Actions UI:**
-  1. Go to your repository's **Actions** tab on GitHub.
-  2. Select **Build & Release Distribution**.
-  3. Click **Run workflow**, enter your desired version (e.g. `1.0.0`), and run.
-
-### 2. Generated Release Assets
-The automated workflow will build and publish a GitHub Release containing:
-- `VaultETH-Android-release.apk` / `VaultETH-Android-release-unsigned.apk`: Signed only when all Android signing secrets are configured; otherwise clearly marked unsigned.
-- `VaultETH-Android-release.aab` / `VaultETH-Android-release-unsigned.aab`: Signed only when all Android signing secrets are configured; otherwise clearly marked unsigned. Store deployment also requires the Google Play service-account secret.
-- `VaultETH-Android-debug.apk`: Debug APK with verbose logging.
-- `VaultETH-iOS-unsigned.ipa`: Packaged iOS app bundle compiled on macOS-14.
-- `SHA256SUMS.txt`: Cryptographic integrity checksums.
-
-The workflow does not sign iOS builds or submit them to App Store Connect.
-
-### 3. Optional Google Play Delivery
-To enable Google Play Internal Testing delivery, add the service-account secret in your repository (**Settings > Secrets and variables > Actions**). Android release signing secrets are documented in the README. TestFlight delivery and iOS release signing are not configured.
-
-| Secret Name | Platform | Description |
-|---|---|---|
-| `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | Google Play | JSON key file contents of a Google Cloud Service Account linked to Google Play Developer API with release management permissions. |
+Confirm current store rules for cryptocurrency wallet applications, seller identity, supported jurisdictions, age rating, export compliance, and any licensing or registration obligations. This checklist is technical preparation, not legal advice or proof of regulatory authorization.
