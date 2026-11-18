@@ -19,8 +19,8 @@ struct ReceiveView: View {
         guard let account = store.selectedAccount else { return "" }
         switch selectedChain {
         case .evm: return account.address
-        case .solana: return account.solanaAddress ?? account.address
-        case .bitcoin: return account.bitcoinAddress ?? account.address
+        case .solana: return account.solanaAddress ?? ""
+        case .bitcoin: return account.bitcoinAddress ?? ""
         }
     }
 
@@ -48,44 +48,53 @@ struct ReceiveView: View {
                             .foregroundStyle(Color.vaultMint)
                     }
 
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 20, style: .continuous)
-                            .fill(Color.white)
-                            .frame(width: 220, height: 220)
-                            .shadow(color: Color.black.opacity(0.2), radius: 12)
+                    if activeAddress.isEmpty {
+                        Text("A verified receive address is not available for this chain. Do not send funds to an address from another network.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: .infinity)
+                            .padding(24)
+                    } else {
+                        ZStack {
+                            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                .fill(Color.white)
+                                .frame(width: 220, height: 220)
+                                .shadow(color: Color.black.opacity(0.2), radius: 12)
 
-                        QRCodeView(text: activeAddress)
-                            .frame(width: 190, height: 190)
-                    }
-                    .padding(.vertical, 4)
-
-                    Button {
-                        UIPasteboard.general.string = activeAddress
-                        withAnimation { copied = true }
-                        Task {
-                            try? await Task.sleep(nanoseconds: 2_000_000_000)
-                            withAnimation { copied = false }
+                            QRCodeView(text: activeAddress)
+                                .frame(width: 190, height: 190)
                         }
-                    } label: {
-                        HStack(spacing: 8) {
-                            Text(activeAddress)
-                                .font(.caption.monospaced())
-                                .foregroundStyle(.primary)
-                                .lineLimit(1)
-                                .truncationMode(.middle)
+                        .padding(.vertical, 4)
 
-                            Image(systemName: copied ? "checkmark.circle.fill" : "doc.on.doc")
-                                .foregroundStyle(copied ? Color.vaultEmerald : Color.vaultMint)
+                        Button {
+                            UIPasteboard.general.string = activeAddress
+                            withAnimation { copied = true }
+                            Task {
+                                try? await Task.sleep(nanoseconds: 2_000_000_000)
+                                withAnimation { copied = false }
+                            }
+                        } label: {
+                            HStack(spacing: 8) {
+                                Text(activeAddress)
+                                    .font(.caption.monospaced())
+                                    .foregroundStyle(.primary)
+                                    .lineLimit(1)
+                                    .truncationMode(.middle)
+
+                                Image(systemName: copied ? "checkmark.circle.fill" : "doc.on.doc")
+                                    .foregroundStyle(copied ? Color.vaultEmerald : Color.vaultMint)
+                            }
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 10)
+                            .background(Color.vaultCardSurface, in: Capsule())
+                            .overlay(Capsule().strokeBorder(Color.white.opacity(0.12), lineWidth: 1))
                         }
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 10)
-                        .background(Color.vaultCardSurface, in: Capsule())
-                        .overlay(Capsule().strokeBorder(Color.white.opacity(0.12), lineWidth: 1))
-                    }
-                    .buttonStyle(.plain)
+                        .buttonStyle(.plain)
 
-                    ShareLink("Share Vault Address", item: activeAddress)
-                        .vaultButton(.glass, cornerRadius: 14)
+                        ShareLink("Share Vault Address", item: activeAddress)
+                            .vaultButton(.glass, cornerRadius: 14)
+                    }
                 }
                 .padding(22)
                 .vaultCard(cornerRadius: 26)
@@ -126,6 +135,9 @@ struct ReceiveView: View {
     }
 
     private var chainNotice: String {
+        if activeAddress.isEmpty {
+            return "A verified address for this chain is unavailable. Do not reuse an address from another network."
+        }
         switch selectedChain {
         case .evm:
             return "Use only on EVM networks. VaultETH sends native assets only; ERC-20/token transfers are not supported."
