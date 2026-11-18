@@ -114,7 +114,9 @@ class ScreenshotRenderTest {
             balance = "4.8214",
             onBack = {},
             onOpenScanner = {},
-            onSendTransaction = { _, _, _ -> }
+            onPrepareTransaction = { _, _, _ -> },
+            onCancelPreparedTransaction = {},
+            onSendTransaction = { _, _ -> }
         )
     }
 
