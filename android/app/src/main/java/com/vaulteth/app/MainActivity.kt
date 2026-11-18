@@ -295,7 +295,7 @@ class VaultViewModel(private val secureVault: SecureVault) : ViewModel() {
                 } else {
                     val baseFee = rpc.getLatestBaseFee()
                         ?: throw IllegalStateException("Unable to read the current network base fee")
-                    baseFee.multiply(BigInteger.TWO).add(
+                    baseFee.multiply(BigInteger.valueOf(2)).add(
                         maxPriorityFeePerGasWei
                             ?: throw IllegalStateException("Unable to read the current priority fee")
                     )
@@ -352,7 +352,7 @@ class VaultViewModel(private val secureVault: SecureVault) : ViewModel() {
                     chainId = currentNetwork.chainId,
                     fromAddress = currentWallet.address,
                     toAddress = WalletEngine.toChecksumAddress(
-                        WalletEngine.hexToBytes(resolvedTo.removePrefix("0x"))
+                        WalletEngine.hexToBytes(resolvedTo.removePrefix("0x").removePrefix("0X"))
                     ),
                     valueWei = valueWei,
                     transactionNonce = transactionNonce,
@@ -394,7 +394,7 @@ class VaultViewModel(private val secureVault: SecureVault) : ViewModel() {
 
         val currentWallet = _wallets.value.find { it.id == _selectedWalletId.value }
         val currentNetwork = _selectedNetwork.value
-        if (currentWallet?.id != plan.walletId || currentWallet.address != plan.fromAddress ||
+        if (currentWallet == null || currentWallet.id != plan.walletId || currentWallet.address != plan.fromAddress ||
             currentNetwork.id != plan.networkId || currentNetwork.chainId != plan.chainId
         ) {
             pendingTransactionPlan = null
