@@ -1,3 +1,5 @@
+> Historical engineering review notes. For current product, security and release status, use `README.md`, `SECURITY.md`, `THREAT_MODEL.md` and `APP_STORE_CHECKLIST.md`. Any earlier statements that Android lacked biometric authorization or transaction simulation describe prior revisions and are superseded by the current implementation branch; physical-device validation and independent review remain outstanding.
+
 # Review notes
 
 > **Privacy correction — 2026-11-18:** Earlier review entries and the previous submission kit described VaultETH as collecting or transmitting no personal data. That statement was too broad and must not be reused. Blockchain RPC providers can receive IP/network metadata, queried public wallet and contract addresses, RPC methods and parameters, timestamps, and signed transaction payloads. The current authoritative disclosures are `PRIVACY_POLICY.md`, `docs/privacy.html`, `APP_STORE_CHECKLIST.md`, and `SUBMISSION_KIT.md`. Store privacy declarations must be reconciled with actual RPC provider policies and the final app binary. The app is designed not to transmit recovery phrases or private keys.
