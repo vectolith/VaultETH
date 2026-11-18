@@ -30,6 +30,16 @@ object BiometricTransactionAuthorizer {
         }
     }
 
+    fun mnemonicViewChallenge(walletId: String, nonce: String): ByteArray {
+        require(walletId.isNotBlank() && nonce.isNotBlank())
+        return "vaulteth:mnemonic-view:v1:$walletId:$nonce".toByteArray(Charsets.UTF_8)
+    }
+
+    fun crossChainAddressDerivationChallenge(walletId: String, nonce: String): ByteArray {
+        require(walletId.isNotBlank() && nonce.isNotBlank())
+        return "vaulteth:derive-receive-addresses:v1:$walletId:$nonce".toByteArray(Charsets.UTF_8)
+    }
+
     fun verify(challenge: ByteArray, proof: ByteArray): Boolean {
         val publicKey = loadPublicKey() ?: return false
         return verifyWithPublicKey(publicKey, challenge, proof)
