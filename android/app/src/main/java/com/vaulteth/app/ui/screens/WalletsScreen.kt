@@ -34,6 +34,7 @@ import com.vaulteth.app.core.EthereumRPC
 import com.vaulteth.app.core.DefaultTokenAssets
 import com.vaulteth.app.core.TokenItem
 import com.vaulteth.app.core.VaultWallet
+import com.vaulteth.app.core.WalletEngine
 import com.vaulteth.app.ui.components.VaultIdenticon
 import com.vaulteth.app.ui.theme.*
 import kotlinx.coroutines.launch
