@@ -41,14 +41,14 @@ fun ReceiveScreen(
     val chains = listOf("EVM Chains", "Solana", "Bitcoin")
     val activeAddress = when (selectedChainIndex) {
         0 -> wallet?.address ?: ""
-        1 -> wallet?.solanaAddress?.ifBlank { wallet.address } ?: ""
-        else -> wallet?.bitcoinAddress?.ifBlank { wallet.address } ?: ""
+        1 -> wallet?.solanaAddress.orEmpty()
+        else -> wallet?.bitcoinAddress.orEmpty()
     }
 
     val chainNotice = when (selectedChainIndex) {
         0 -> "Receive on EVM networks. VaultETH sends native assets only; ERC-20/token transfers are not supported."
-        1 -> "Receive-only address. VaultETH cannot sign or broadcast Solana transactions."
-        else -> "Receive-only address. VaultETH cannot sign or broadcast Bitcoin transactions."
+        1 -> if (activeAddress.isBlank()) "A verified Solana receive address is not available for this wallet." else "Receive-only address. VaultETH cannot sign or broadcast Solana transactions."
+        else -> if (activeAddress.isBlank()) "A verified Bitcoin receive address is not available for this wallet." else "Receive-only address. VaultETH cannot sign or broadcast Bitcoin transactions."
     }
 
     Scaffold(
@@ -139,7 +139,7 @@ fun ReceiveScreen(
                     Spacer(modifier = Modifier.height(20.dp))
 
                     Text(
-                        text = activeAddress,
+                        text = activeAddress.ifBlank { "Address unavailable" },
                         style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
                         color = VaultTextPrimary,
                         textAlign = TextAlign.Center,
