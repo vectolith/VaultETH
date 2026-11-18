@@ -16,6 +16,25 @@ class WalletEngineTest {
     }
 
     @Test
+    fun testBip39ChecksumValidationAcrossAllEntropySizes() {
+        val validFinalWords = mapOf(
+            12 to "about",
+            15 to "address",
+            18 to "agent",
+            21 to "admit",
+            24 to "art"
+        )
+
+        validFinalWords.forEach { (wordCount, finalWord) ->
+            val validPhrase = List(wordCount - 1) { "abandon" } + finalWord
+            val invalidChecksumPhrase = List(wordCount - 1) { "abandon" } + "abandon"
+
+            assertTrue("Expected $wordCount-word BIP-39 vector to pass", WalletEngine.isValidMnemonic(validPhrase))
+            assertFalse("Expected altered $wordCount-word checksum to fail", WalletEngine.isValidMnemonic(invalidChecksumPhrase))
+        }
+    }
+
+    @Test
     fun testBip39SeedPublishedVectorWithNfkdPassphrase() {
         val words = listOf(
             "abandon", "abandon", "abandon", "abandon",
