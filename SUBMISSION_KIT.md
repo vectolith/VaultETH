@@ -93,7 +93,7 @@ VaultETH is a non-custodial cryptocurrency software wallet compliant with App St
 1. Non-Custodial Architecture:
 - VaultETH does not hold, transmit, custody, or manage user funds on central servers.
 - The application does not facilitate fiat-to-crypto purchases, fiat currency exchange, initial coin offerings, or custodial exchange trading.
-- BIP-39 recovery phrases and private keys are generated directly on the user's device and stored exclusively in the iOS Keychain with hardware-backed biometric access control (kSecAccessControlUserPresence).
+- BIP-39 recovery phrases and private keys are generated directly on the user's device and stored in the iOS Keychain with device-owner authentication (`kSecAccessControlUserPresence`).
 - The developer has zero access to user keys or funds.
 
 2. Testing Instructions (No Login Required):
