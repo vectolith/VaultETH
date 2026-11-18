@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Privacy Policy | VaultETH by vault.</title>
-  <meta name="description" content="VaultETH Privacy Policy: Zero tracking, zero cloud telemetry, hardware Secure Enclave & Keystore key custody.">
+  <title>Privacy Policy | VaultETH by Vectolith</title>
+  <meta name="description" content="VaultETH privacy policy: local self-custody, public blockchain visibility, and third-party RPC data disclosure.">
   <link rel="canonical" href="https://ganiyucall911.github.io/VaultETH/privacy.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="VaultETH">
   <meta property="og:title" content="Privacy Policy | VaultETH">
-  <meta property="og:description" content="Zero tracking, zero cloud telemetry, hardware-backed key custody. Read the VaultETH privacy policy.">
+  <meta property="og:description" content="Learn what VaultETH stores locally and what blockchain RPC providers can receive.">
   <meta property="og:url" content="https://ganiyucall911.github.io/VaultETH/privacy.html">
   <meta property="og:image" content="https://ganiyucall911.github.io/VaultETH/assets/social-card.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -274,7 +274,7 @@
       </div>
       <div>
         <div class="brand-name">Vault<span>ETH</span></div>
-        <div class="brand-sub">by vault.</div>
+        <div class="brand-sub">by Vectolith</div>
       </div>
     </a>
     <div style="display:flex; align-items:center; gap:14px;">
@@ -352,43 +352,43 @@
     <a href="index.html" class="back-nav">&larr; Return to VaultETH Home</a>
     <h1>Privacy Policy</h1>
     <div class="meta">
-      <span>Developer: <strong>vault.</strong></span>
+      <span>Developer: <strong>Vectolith</strong></span>
       <span>Effective Date: October 2026</span>
       <span>Scope: iOS &bull; Android &bull; Multi-Chain</span>
     </div>
 
     <div class="highlight-card">
-      VaultETH is an open, sovereign, self-custodial multi-chain wallet application developed by <strong>vault.</strong> Financial sovereignty and mathematical privacy are the foundational requirements of VaultETH.
+      VaultETH is an open, sovereign, self-custodial multi-chain wallet application developed by <strong>Vectolith</strong> Financial sovereignty and mathematical privacy are the foundational requirements of VaultETH.
     </div>
 
     <div class="section-block">
-      <h2>1. Zero Personal Data Collected or Transmitted</h2>
-      <p>We do not collect, store, transmit, or monetize your personal information, name, email address, phone number, physical location, IP address, or device hardware identifiers. The application contains zero analytics frameworks, trackers, third-party advertising SDKs, or cloud telemetry.</p>
+      <h2>1. Local Wallet Data</h2>
+      <p>VaultETH stores wallet metadata, public addresses, labels, preferences, and local transaction history on your device. Recovery phrases and derived signing material are protected using the platform's secure storage facilities. The app does not require a Vectolith-hosted account for the wallet operations currently implemented.</p>
     </div>
 
     <div class="section-block">
-      <h2>2. Silicon Hardware-Backed On-Device Storage</h2>
-      <p>Your BIP-39 recovery phrases and private cryptographic keys are generated and stored exclusively within the local device's hardware Secure Enclave (Apple iOS Keychain with <code>kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly</code>) and Android Keystore (AES-256 GCM). They are never synced to iCloud, Google Drive, remote servers, or external services.</p>
+      <h2>2. Platform-Protected Key Storage</h2>
+      <p>Recovery phrases and private signing material are stored using iOS Keychain protections and Android Keystore-backed encrypted storage. VaultETH is designed not to transmit recovery phrases or private keys to Vectolith servers or RPC providers. Device compromise, malware, and operating-system vulnerabilities remain risks.</p>
     </div>
 
     <div class="section-block">
-      <h2>3. Direct Decentralized RPC Communication</h2>
-      <p>To display balances, gas fee estimates, and broadcast signed transactions, VaultETH communicates directly over HTTPS with public blockchain JSON-RPC endpoints. RPC providers never receive your private keys or recovery phrase. You may configure custom, self-hosted RPC endpoints directly in the app settings.</p>
+      <h2>3. Blockchain RPC Providers and Network Metadata</h2>
+      <p>VaultETH sends HTTPS JSON-RPC requests to built-in or user-configured network endpoints to read balances, estimate fees, resolve ENS names, read public contract data, and broadcast signed transactions. The selected RPC provider can receive your IP address, public wallet and contract addresses included in requests, requested RPC methods and parameters, request timestamps, and signed raw transaction data. RPC providers operate independently and apply their own logging and retention policies. They do not receive your recovery phrase or private key from the app.</p>
     </div>
 
     <div class="section-block">
       <h2>4. Public Blockchain Records</h2>
-      <p>Transactions signed and broadcast via VaultETH are recorded permanently and immutably on decentralized public blockchain ledgers as required by decentralized consensus protocols.</p>
+      <p>Transactions broadcast to public blockchains may permanently expose sender and recipient addresses, transferred assets and amounts, fees, transaction hashes, and contract interactions. Vectolith cannot remove confirmed public-chain records.</p>
     </div>
 
     <div class="section-block">
-      <h2>5. In-App Verification &amp; Assistance</h2>
-      <p>For questions or verification regarding this Privacy Policy, users can access the built-in diagnostic and support center inside the VaultETH application (<em>Settings &gt; Support &amp; FAQ</em>) or review the public source code repository.</p>
+      <h2>5. Analytics, Retention, and Support</h2>
+      <p>The current codebase does not include analytics or advertising SDKs. Wallet metadata and transaction history are stored locally; RPC providers may retain network request logs under their own policies. Use the wallet-management controls to remove local wallet data where available. Removing local data does not erase public blockchain records or copies you exported. For product support, use the in-app Support &amp; FAQ information. Never send a recovery phrase or private key to support.</p>
     </div>
   </main>
 
   <footer>
-    &copy; 2026 vault. All rights reserved. Sovereign self-custody.
+    &copy; 2026 Vectolith. All rights reserved.
   </footer>
 
   <script>
