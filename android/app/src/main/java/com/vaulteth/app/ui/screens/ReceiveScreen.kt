@@ -41,14 +41,14 @@ fun ReceiveScreen(
     val chains = listOf("EVM Chains", "Solana", "Bitcoin")
     val activeAddress = when (selectedChainIndex) {
         0 -> wallet?.address ?: ""
-        1 -> wallet?.solanaAddress?.ifBlank { wallet.address } ?: ""
-        else -> wallet?.bitcoinAddress?.ifBlank { wallet.address } ?: ""
+        1 -> wallet?.solanaAddress ?: ""
+        else -> wallet?.bitcoinAddress ?: ""
     }
 
     val chainNotice = when (selectedChainIndex) {
         0 -> "Receive on EVM networks. VaultETH sends native assets only; ERC-20/token transfers are not supported."
-        1 -> "Receive-only address. VaultETH cannot sign or broadcast Solana transactions."
-        else -> "Receive-only address. VaultETH cannot sign or broadcast Bitcoin transactions."
+        1 -> "Solana receiving is not supported in the Android app yet. Do not send SOL to the EVM address."
+        else -> "Bitcoin receiving is not supported in the Android app yet. Do not send BTC to the EVM address."
     }
 
     Scaffold(
@@ -133,13 +133,20 @@ fun ReceiveScreen(
                     ) {
                         if (activeAddress.isNotBlank()) {
                             QRCodeImage(content = activeAddress, size = 200.dp)
+                        } else {
+                            Text(
+                                text = "No compatible deposit address is available for this network.",
+                                color = VaultTextSecondary,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.width(200.dp).padding(16.dp)
+                            )
                         }
                     }
 
                     Spacer(modifier = Modifier.height(20.dp))
 
                     Text(
-                        text = activeAddress,
+                        text = activeAddress.ifBlank { "Address unavailable" },
                         style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
                         color = VaultTextPrimary,
                         textAlign = TextAlign.Center,
@@ -147,7 +154,7 @@ fun ReceiveScreen(
                             .clip(RoundedCornerShape(10.dp))
                             .background(VaultSurfaceVariant)
                             .border(1.dp, VaultBorder, RoundedCornerShape(10.dp))
-                            .clickable {
+                            .clickable(enabled = activeAddress.isNotBlank()) {
                                 clipboardManager.setText(AnnotatedString(activeAddress))
                                 Toast.makeText(context, "Address copied to clipboard", Toast.LENGTH_SHORT).show()
                             }
@@ -171,6 +178,7 @@ fun ReceiveScreen(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Button(
+                    enabled = activeAddress.isNotBlank(),
                     onClick = {
                         clipboardManager.setText(AnnotatedString(activeAddress))
                         Toast.makeText(context, "Address copied to clipboard", Toast.LENGTH_SHORT).show()
@@ -185,6 +193,7 @@ fun ReceiveScreen(
                 }
 
                 OutlinedButton(
+                    enabled = activeAddress.isNotBlank(),
                     onClick = {
                         val sendIntent = Intent().apply {
                             action = Intent.ACTION_SEND
