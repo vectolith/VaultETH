@@ -49,7 +49,7 @@ class TransactionAuthorizationTest {
 
         val changedRecipient = original.copy(toAddress = "0x0000000000000000000000000000000000000003")
         val changedAmount = original.copy(valueWei = BigInteger("200"))
-        val changedChain = original.copy(chainId = 8453L)
+        val changedChain = original.copy(chainId = 1L)
         val changedFee = original.copy(maxFeePerGasWei = BigInteger("31"))
         val changedNonce = original.copy(transactionNonce = BigInteger("2"))
 
