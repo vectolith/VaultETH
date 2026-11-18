@@ -32,8 +32,44 @@ object WalletEngine {
 
     fun isValidMnemonic(words: List<String>): Boolean {
         if (words.size !in listOf(12, 15, 18, 21, 24)) return false
-        val set = standardWords.toHashSet()
-        return words.all { set.contains(it.lowercase().trim()) }
+        val wordIndices = standardWords.withIndex().associate { it.value to it.index }
+        val indices = words.map { word ->
+            wordIndices[word.lowercase().trim()] ?: return false
+        }
+
+        // BIP-39 splits the concatenated 11-bit word indices into entropy and
+        // checksum. Membership-only validation accepts phrases with invalid
+        // checksums, which can derive a different wallet from the intended one.
+        val totalBits = indices.size * 11
+        val entropyBits = totalBits * 32 / 33
+        val checksumBits = totalBits - entropyBits
+        val entropy = ByteArray(entropyBits / 8)
+
+        for (bitIndex in 0 until entropyBits) {
+            val wordIndex = bitIndex / 11
+            val bitInWord = bitIndex % 11
+            val bit = (indices[wordIndex] ushr (10 - bitInWord)) and 1
+            if (bit == 1) {
+                val byteIndex = bitIndex / 8
+                val bitInByte = 7 - (bitIndex % 8)
+                entropy[byteIndex] = (entropy[byteIndex].toInt() or (1 shl bitInByte)).toByte()
+            }
+        }
+
+        val digest = ByteArray(32)
+        val sha = SHA256Digest()
+        sha.update(entropy, 0, entropy.size)
+        sha.doFinal(digest, 0)
+
+        for (checksumIndex in 0 until checksumBits) {
+            val bitIndex = entropyBits + checksumIndex
+            val wordIndex = bitIndex / 11
+            val bitInWord = bitIndex % 11
+            val actual = (indices[wordIndex] ushr (10 - bitInWord)) and 1
+            val expected = (digest[checksumIndex / 8].toInt() ushr (7 - checksumIndex % 8)) and 1
+            if (actual != expected) return false
+        }
+        return true
     }
 
     fun mnemonicToSeed(words: List<String>, passphrase: String = ""): ByteArray {
