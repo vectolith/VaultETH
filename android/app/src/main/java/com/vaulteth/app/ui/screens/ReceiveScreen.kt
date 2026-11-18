@@ -147,7 +147,7 @@ fun ReceiveScreen(
                             .clip(RoundedCornerShape(10.dp))
                             .background(VaultSurfaceVariant)
                             .border(1.dp, VaultBorder, RoundedCornerShape(10.dp))
-                            .clickable {
+                            .clickable(enabled = activeAddress.isNotBlank()) {
                                 clipboardManager.setText(AnnotatedString(activeAddress))
                                 Toast.makeText(context, "Address copied to clipboard", Toast.LENGTH_SHORT).show()
                             }
@@ -176,6 +176,7 @@ fun ReceiveScreen(
                         Toast.makeText(context, "Address copied to clipboard", Toast.LENGTH_SHORT).show()
                     },
                     modifier = Modifier.weight(1f).height(50.dp),
+                    enabled = activeAddress.isNotBlank(),
                     colors = ButtonDefaults.buttonColors(containerColor = VaultMint),
                     shape = RoundedCornerShape(12.dp)
                 ) {
@@ -194,6 +195,7 @@ fun ReceiveScreen(
                         context.startActivity(Intent.createChooser(sendIntent, "Share Deposit Address"))
                     },
                     modifier = Modifier.weight(1f).height(50.dp),
+                    enabled = activeAddress.isNotBlank(),
                     border = androidx.compose.foundation.BorderStroke(1.dp, VaultBorder),
                     shape = RoundedCornerShape(12.dp)
                 ) {
