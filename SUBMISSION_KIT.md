@@ -6,9 +6,9 @@
 **Privacy Policy:** `https://ganiyucall911.github.io/VaultETH/privacy.html`  
 **Support URL:** `https://ganiyucall911.github.io/VaultETH/support.html`  
 
-This submission kit provides verified, ready-to-copy metadata, store listing copy, review guidelines disclosures, and compliance questionnaire responses for both Apple App Store Connect and Google Play Console.
+This file contains draft store metadata and disclosures. The iOS and Android release gates are different; the Android listing below is **not approved for submission** until its authentication and transaction-simulation gaps are closed.
 
-**Feature disclosure:** Token prices, holdings, charts, and USD portfolio totals are static demo data, not live or wallet-derived. Buy and swap are not integrated. Outgoing sends support native assets on EVM networks only; Solana and Bitcoin addresses are receive-only. VaultETH does not charge or collect protocol fees.
+**Feature disclosure:** Token prices, holdings, charts, and USD portfolio totals are static demo data, not live or wallet-derived. Buy and swap are not integrated. Outgoing sends support native assets on EVM networks only; Solana and Bitcoin addresses are receive-only. VaultETH does not charge or collect protocol fees. The current Android build does not enforce BiometricPrompt authorization before mnemonic access/signing and does not implement the iOS pre-flight simulation gate; it is prototype-only and not approved for real-fund use or Google Play submission.
 
 ---
 
@@ -146,40 +146,13 @@ Thank you for your review.
 
 #### Full Description (Google Play, 4,000 characters max):
 ```markdown
-VaultETH is a self-custodial wallet for native-asset transactions on supported EVM networks, with receive-only Solana and Bitcoin addresses. Built natively in Kotlin with Jetpack Compose, VaultETH gives you control of your EVM private keys.
+NOT APPROVED FOR STORE SUBMISSION — ANDROID PROTOTYPE ONLY
 
-🔒 TRUE SELF-CUSTODY & HARDWARE ENCLAVE
-Your 12-word BIP-39 recovery phrase is generated locally on your device and encrypted inside the Android Keystore using AES-256-GCM. Authenticate securely with BiometricPrompt (Fingerprint / Face Unlock). Keys never touch remote servers or unencrypted backups.
+The current Android build is not ready for real-fund use. Recovery phrases are stored using EncryptedSharedPreferences backed by Android Keystore encryption, but the app does not currently require BiometricPrompt authorization before mnemonic reads or transaction signing. The Android native-send path also lacks the iOS pre-flight eth_call and gas-estimation gate.
 
-🌐 UNIVERSAL MULTI-CHAIN SUPPORT
-Send native assets on supported EVM networks from one recovery phrase:
-• Ethereum Mainnet
-• Arbitrum One
-• Base
-• Optimism
-• Polygon PoS
-• BNB Smart Chain
-• Avalanche C-Chain
-• Linea
-• Sepolia Testnet
-• Custom EVM Networks (Custom RPC URL & Chain ID)
-• Receive-only derived addresses for Solana and Bitcoin SegWit (Bech32); outgoing sends are not supported
+The Android app supports local wallet creation/import, EVM address derivation, and receive-only Solana/Bitcoin addresses. The Solana and Bitcoin addresses are now derived using SLIP-0010 Ed25519 and BIP-84 respectively, with published-vector tests. Token prices, holdings, charts, and USD portfolio totals are static demo data. Buy and swap are not integrated.
 
-Token prices, holdings, charts, and USD portfolio totals are static demo data, not wallet balances or live market information. Buy and swap are not integrated. VaultETH does not charge or collect protocol fees.
-
-⚡ TRANSACTION SIMULATION & REVERT PROTECTION
-Avoid losing funds on failed transactions. VaultETH executes pre-flight eth_call simulations and gas checks before you sign. Detailed smart contract revert reasons are displayed in real-time.
-
-🛡️ ZERO TRACKING & ABSOLUTE PRIVACY
-• Zero analytics libraries, trackers, or advertising SDKs.
-• No account registration, email, or identity verification required.
-• Complete network encryption: all RPC communication is strictly enforced over HTTPS.
-• Built-in discreet balance mode to shield your balance in public.
-
-🎨 EXECUTIVE FINTECH DESIGN
-• Dynamic Obsidian dark interface crafted with Jetpack Compose.
-• VaultIdenticon: Unique cryptographic crests generated deterministically from recipient addresses to prevent transfer mistakes.
-• Fast camera QR scanning supporting EIP-681 and EIP-831 payment URIs.
+Do not submit this Android build to Google Play or use it to protect or transfer real funds until hardware-enforced user authentication, transaction simulation, key-material lifecycle handling, and independent physical-device security tests are implemented and pass.
 ```
 
 ---
