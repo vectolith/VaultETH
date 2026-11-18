@@ -27,7 +27,8 @@ class SecureVault(context: Context) {
         securePrefs.edit().putString("mnemonic_$walletId", phrase).apply()
     }
 
-    fun getMnemonic(walletId: String): List<String>? {
+    fun getMnemonic(walletId: String, challenge: ByteArray, biometricProof: ByteArray): List<String>? {
+        if (!BiometricTransactionAuthorizer.verify(challenge, biometricProof)) return null
         val phrase = securePrefs.getString("mnemonic_$walletId", null) ?: return null
         return phrase.split(" ").filter { it.isNotBlank() }
     }
