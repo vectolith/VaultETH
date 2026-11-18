@@ -72,16 +72,20 @@ object WalletEngine {
 
     // Derive Master Key & EVM Key (m/44'/60'/0'/0/0)
     fun deriveEVMAddress(seed: ByteArray): Pair<ByteArray, String> {
-        val master = deriveMasterKey(seed)
         // m/44'/60'/0'/0/0
-        val p1 = deriveChildKey(master.first, master.second, 44 or 0x80000000.toInt())
-        val p2 = deriveChildKey(p1.first, p1.second, 60 or 0x80000000.toInt())
-        val p3 = deriveChildKey(p2.first, p2.second, 0 or 0x80000000.toInt())
-        val p4 = deriveChildKey(p3.first, p3.second, 0)
-        val p5 = deriveChildKey(p4.first, p4.second, 0)
+        val hardened = 0x80000000.toInt()
+        val path = intArrayOf(44 or hardened, 60 or hardened, hardened, 0, 0)
+        var node = deriveMasterKey(seed)
+        for (index in path) {
+            val child = deriveChildKey(node.first, node.second, index)
+            node.first.fill(0)
+            node.second.fill(0)
+            node = child
+        }
 
-        val privateKey = p5.first
+        val privateKey = node.first
         val address = privateKeyToAddress(privateKey)
+        node.second.fill(0)
         return Pair(privateKey, address)
     }
 
@@ -148,31 +152,36 @@ object WalletEngine {
      * Native SegWit P2WPKH address at BIP-84 path m/84'/0'/0'/0/0.
      */
     fun deriveBitcoinAddress(seed: ByteArray): String {
-        val master = deriveMasterKey(seed)
         val hardened = 0x80000000.toInt()
-        val accountPurpose = deriveChildKey(master.first, master.second, 84 or hardened)
-        val accountCoin = deriveChildKey(accountPurpose.first, accountPurpose.second, hardened)
-        val account = deriveChildKey(accountCoin.first, accountCoin.second, hardened)
-        val external = deriveChildKey(account.first, account.second, 0)
-        val receiving = deriveChildKey(external.first, external.second, 0)
+        val path = intArrayOf(84 or hardened, hardened, hardened, 0, 0)
+        var node = deriveMasterKey(seed)
+        for (index in path) {
+            val child = deriveChildKey(node.first, node.second, index)
+            node.first.fill(0)
+            node.second.fill(0)
+            node = child
+        }
 
-        val curve = ECNamedCurveTable.getParameterSpec("secp256k1")
-        val publicKey = curve.g.multiply(BigInteger(1, receiving.first))
-            .normalize().getEncoded(true)
+        try {
+            val curve = ECNamedCurveTable.getParameterSpec("secp256k1")
+            val publicKey = curve.g.multiply(BigInteger(1, node.first))
+                .normalize().getEncoded(true)
 
-        val sha = SHA256Digest()
-        val publicKeyHash = ByteArray(32)
-        sha.update(publicKey, 0, publicKey.size)
-        sha.doFinal(publicKeyHash, 0)
+            val sha = SHA256Digest()
+            val publicKeyHash = ByteArray(32)
+            sha.update(publicKey, 0, publicKey.size)
+            sha.doFinal(publicKeyHash, 0)
 
-        val ripemd = RIPEMD160Digest()
-        ripemd.update(publicKeyHash, 0, publicKeyHash.size)
-        val hash160 = ByteArray(20)
-        ripemd.doFinal(hash160, 0)
-
-        receiving.first.fill(0)
-        receiving.second.fill(0)
-        return Bech32.encode("bc", 0, hash160)
+            val ripemd = RIPEMD160Digest()
+            ripemd.update(publicKeyHash, 0, publicKeyHash.size)
+            val hash160 = ByteArray(20)
+            ripemd.doFinal(hash160, 0)
+            publicKeyHash.fill(0)
+            return Bech32.encode("bc", 0, hash160)
+        } finally {
+            node.first.fill(0)
+            node.second.fill(0)
+        }
     }
 
     fun privateKeyToAddress(privateKey: ByteArray): String {
@@ -343,6 +352,15 @@ object WalletEngine {
         hmac.doFinal(out, 0)
         val key = out.copyOfRange(0, 32)
         val chainCode = out.copyOfRange(32, 64)
+        out.fill(0)
+
+        val curve = ECNamedCurveTable.getParameterSpec("secp256k1")
+        val scalar = BigInteger(1, key)
+        if (scalar.signum() == 0 || scalar >= curve.n) {
+            key.fill(0)
+            chainCode.fill(0)
+            throw IllegalStateException("Invalid BIP-32 master key")
+        }
         return Pair(key, chainCode)
     }
 
@@ -361,25 +379,39 @@ object WalletEngine {
             val pub = q.getEncoded(true)
             System.arraycopy(pub, 0, data, 0, 33)
         }
-        val idxBytes = ByteBuffer.allocate(4).putInt(index).array()
-        System.arraycopy(idxBytes, 0, data, data.size - 4, 4)
+        ByteBuffer.wrap(data, 33, 4).putInt(index)
 
         hmac.update(data, 0, data.size)
         val out = ByteArray(64)
         hmac.doFinal(out, 0)
+        data.fill(0)
 
         val ecSpec = ECNamedCurveTable.getParameterSpec("secp256k1")
-        val il = BigInteger(1, out.copyOfRange(0, 32))
-        val pk = BigInteger(1, parentKey)
-        val childKey = il.add(pk).mod(ecSpec.n).toByteArray()
+        val ilBytes = out.copyOfRange(0, 32)
+        val childChainCode = out.copyOfRange(32, 64)
+        out.fill(0)
+        val il = BigInteger(1, ilBytes)
+        ilBytes.fill(0)
+        val parent = BigInteger(1, parentKey)
+        if (il >= ecSpec.n) {
+            childChainCode.fill(0)
+            throw IllegalStateException("Invalid BIP-32 child derivation")
+        }
 
+        val childScalar = il.add(parent).mod(ecSpec.n)
+        if (childScalar.signum() == 0) {
+            childChainCode.fill(0)
+            throw IllegalStateException("Invalid BIP-32 child scalar")
+        }
+        val childBytes = childScalar.toByteArray()
         val normalizedChildKey = ByteArray(32)
-        val srcPos = if (childKey.size > 32) childKey.size - 32 else 0
-        val destPos = if (childKey.size < 32) 32 - childKey.size else 0
-        val length = minOf(32, childKey.size)
-        System.arraycopy(childKey, srcPos, normalizedChildKey, destPos, length)
+        val srcPos = if (childBytes.size > 32) childBytes.size - 32 else 0
+        val destPos = if (childBytes.size < 32) 32 - childBytes.size else 0
+        val length = minOf(32, childBytes.size)
+        System.arraycopy(childBytes, srcPos, normalizedChildKey, destPos, length)
+        childBytes.fill(0)
 
-        return Pair(normalizedChildKey, out.copyOfRange(32, 64))
+        return Pair(normalizedChildKey, childChainCode)
     }
 
     fun parsePaymentURI(uri: String): PaymentURI? {
