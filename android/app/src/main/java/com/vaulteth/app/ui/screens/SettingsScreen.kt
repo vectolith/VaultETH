@@ -246,12 +246,12 @@ fun SettingsScreen(
                 title = { Text("Privacy Policy", color = VaultTextPrimary, fontWeight = FontWeight.Bold) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Developer: vault.", color = VaultMint, style = MaterialTheme.typography.bodySmall)
+                        Text("Product owner: Vectolith", color = VaultMint, style = MaterialTheme.typography.bodySmall)
                         Text(
-                            "• Zero Personal Data: VaultETH collects no personal information, analytics, or identifiers.\n\n" +
-                            "• Hardware Keystore: All keys and recovery phrases are stored exclusively in the Android Keystore with AES-256 GCM encryption.\n\n" +
-                            "• Decentralized RPC: Network queries connect directly to public Ethereum JSON-RPC nodes with zero middlemen.\n\n" +
-                            "• No Cloud Sync: Keys never leave this physical device.",
+                            "• Local wallet data: Wallet labels, preferences, public addresses, and transaction history are stored on this device. Recovery phrases and signing material are protected by Android Keystore-backed storage.\n\n" +
+                            "• RPC provider disclosure: The selected provider can receive your IP address, queried public wallet and contract addresses, RPC methods and parameters, request timestamps, and signed transaction data. Providers do not receive your recovery phrase or private key.\n\n" +
+                            "• Third-party services: The current codebase has no analytics or advertising SDK. RPC providers operate independently and apply their own privacy and retention policies.\n\n" +
+                            "• Public blockchain records: Confirmed transactions can permanently expose addresses, assets, amounts, and contract interactions.",
                             color = VaultTextSecondary,
                             style = MaterialTheme.typography.bodyMedium
                         )
@@ -272,7 +272,7 @@ fun SettingsScreen(
                 title = { Text("Support & FAQ", color = VaultTextPrimary, fontWeight = FontWeight.Bold) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Developer: vault.", color = VaultMint, style = MaterialTheme.typography.bodySmall)
+                        Text("Product owner: Vectolith", color = VaultMint, style = MaterialTheme.typography.bodySmall)
                         Text(
                             "1. What is non-custodial?\nYou alone hold the keys to your funds. No central entity or developer can access your wallet.\n\n" +
                             "2. Can my wallet be recovered if I lose my phrase?\nNo. Because your keys are generated locally in the Android Keystore, no one can recover a lost phrase. Always keep offline backups.\n\n" +
