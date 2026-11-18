@@ -14,13 +14,32 @@ wallet. See [web release readiness](docs/PRODUCTION_READINESS.md).
 
 ## 1. Cryptographic Key Architecture & Storage
 
-- **Hardware-Backed Protection:** Recovery phrases (BIP-39 mnemonics) are stored exclusively in the iOS Keychain with `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` and `.userPresence` access control. They are never backed up to iCloud and cannot migrate across devices.
-- **Biometric Gating:** Reading sensitive key material requires explicit biometric authentication (Face ID, Touch ID, or device passcode) on every operation.
-- **Zeroization in Memory (best effort):**
-  - In `KeychainVault.swift`, the byte buffer returned from the Keychain is zeroed (`resetBytes(in:)`) as soon as the recovery phrase has been read from it. When saving, a copy of the mnemonic bytes is zeroed after the Keychain write; because Swift `Data` is a value type and the original `String` is managed by the runtime, this reduces, but cannot guarantee elimination of, residual copies in process memory.
-  - In `WalletEngine.swift`, the loaded mnemonic buffer and derived private key byte arrays are zeroed with `defer { ...resetBytes(in:) }` as soon as transaction signing completes.
-- **No Disk Leakage:** Secrets are never written to `UserDefaults`, CoreData, SQLite, or application caches. Only public addresses, wallet labels, and transaction history are persisted in standard local storage.
+- **iOS:** Recovery phrases are stored in the iOS Keychain with
+  `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` and `.userPresence`
+  access control. They are not backed up to iCloud or migrated across devices.
+- **Android:** Recovery phrases are persisted using
+  `EncryptedSharedPreferences` backed by Android Keystore encryption
+  (`AES256_GCM` / `AES256_SIV`). The current Android access path does **not**
+  require `BiometricPrompt` or per-operation user authentication before
+  reading a mnemonic or signing. Android is not approved for real-fund use.
+- **Biometric gating:** The documented device-owner authentication gate is
+  implemented on iOS. It is not implemented in the current Android app.
+- **Zeroization in memory (best effort):**
+  - iOS clears the documented Keychain and signing byte buffers with
+    `resetBytes(in:)`. Swift `String` and runtime/provider copies cannot be
+    guaranteed erased.
+  - Android clears selected seed and derived-key byte arrays with
+    `fill(0)`, but not every signing path or provider-managed copy is covered.
+    Kotlin `String` and `BigInteger` values cannot be reliably zeroed.
+- **Persistence boundary:** iOS does not store secrets in ordinary preferences,
+  CoreData, SQLite, or application caches. Android uses encrypted preferences
+  for its local secret store; this is encrypted at rest, not an absence of
+  local persistence. Cloud backup is disabled in the Android manifest and
+  iCloud backup is not used on iOS.
 
+**Android release blocker:** Implement hardware-enforced authentication for
+secret access and signing, complete key-material lifecycle handling, and
+independent physical-device security tests before any real-fund release.
 ---
 
 ## 2. Network Transport & RPC Hardening
@@ -33,8 +52,8 @@ wallet. See [web release readiness](docs/PRODUCTION_READINESS.md).
 
 ## 3. Pre-Flight Transaction Simulation & Contract Safety
 
-- **Simulation Gate:** Every transaction is simulated on-chain via `eth_call` and gas estimation prior to requesting biometric user authorization.
-- **Revert Prevention:** If the node detects an execution failure, the ABI revert reason (`Error(string)`) is parsed and decoded. The authorization button is locked to prevent users from burning non-refundable gas fees on transactions guaranteed to revert.
+- **iOS simulation gate:** The iOS send flow simulates supported transactions via `eth_call` and gas estimation before requesting device-owner authorization. ABI revert reasons (`Error(string)`) are parsed and surfaced.
+- **Android gap:** The current Android native-send path does not implement an equivalent pre-flight `eth_call` / gas-estimation gate and does not request biometric authorization. Android is not ready for real-fund use.
 - **Smart Contract Warnings:** Recipient addresses are inspected via `eth_getCode`. Verified contracts display an amber advisory warning users to confirm the contract accepts direct native transfers.
 - **ERC-20 Read Foundation:** Token metadata and `balanceOf` ABI/RPC helpers are read-only. An ERC-20 `transfer` signing method exists (verifies node chain ID, simulates via `eth_call` before the biometric prompt, zeroes mnemonic/key bytes) but is **disabled by default** (`ERC20Feature.sendsEnabled`) pending review. Approvals and arbitrary contract calls are not supported.
 
@@ -46,7 +65,7 @@ See [THREAT_MODEL.md](THREAT_MODEL.md) for assets, trust boundaries, mitigations
 
 Android release builds use a keystore supplied through GitHub Actions secrets. When those secrets are unavailable, the workflow labels the Android APK and AAB as unsigned; it never creates a fallback signing key. Google Play deployment requires both Android signing secrets and `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`. iOS artifacts are unsigned IPAs and are not App Store-ready.
 
-VaultETH does not charge or collect protocol fees. Outgoing transfers are native-asset EVM transactions; Solana and Bitcoin addresses are receive-only. The token prices, holdings, and portfolio valuations shown in the app are static demo data and are not live or wallet-derived. Buy and swap functionality is not integrated.
+VaultETH does not charge or collect protocol fees. Outgoing transfers are native-asset EVM transactions; Solana and Bitcoin addresses are receive-only. The token prices, holdings, and portfolio valuations shown in the app are static demo data and are not live or wallet-derived. Buy and swap functionality is not integrated. Android is a prototype-only build until biometric authorization and pre-flight transaction simulation are implemented and verified; do not use it with real funds.
 
 | Gate | Status | Verification |
 |---|---|---|
