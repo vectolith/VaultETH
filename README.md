@@ -85,7 +85,7 @@ VaultETH is intentionally scoped and honest about what ships today:
 
 ## Core Architecture & Features
 
-1. **Hardware-Backed Key Protection**
+1. **Platform Key Storage and Authentication**
    - **iOS:** Stored in the iOS Keychain with `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` and gated by device-owner authentication (Face ID / Touch ID / passcode).
    - **Android:** Recovery phrases are stored using `EncryptedSharedPreferences` backed by Android Keystore encryption (`AES256_GCM` / `AES256_SIV`). The current Android code does **not** enforce `BiometricPrompt` authorization before mnemonic reads or signing; this is an open release blocker.
    - Cloud backup is disabled (`allowBackup="false"`, no iCloud sync).
