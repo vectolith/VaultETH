@@ -4,6 +4,8 @@
 
 <h1 align="center">VaultETH</h1>
 
+<p align="center"><strong>Product owner: Vectolith</strong></p>
+
 <p align="center">
   <strong>Universal self-custodial multi-chain wallet</strong><br>
   An executive, non-custodial crypto vault — built natively for iOS and Android.
