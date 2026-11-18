@@ -4,6 +4,8 @@
 
 <h1 align="center">VaultETH</h1>
 
+<p align="center"><strong>Product owner: Vectolith</strong></p>
+
 <p align="center">
   <strong>Universal self-custodial multi-chain wallet</strong><br>
   An executive, non-custodial crypto vault — built natively for iOS and Android.
@@ -87,14 +89,14 @@ VaultETH is intentionally scoped and honest about what ships today:
 
 1. **Platform Key Storage and Authentication**
    - **iOS:** Stored in the iOS Keychain with `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` and gated by device-owner authentication (Face ID / Touch ID / passcode).
-   - **Android:** Recovery phrases are stored using `EncryptedSharedPreferences` backed by Android Keystore encryption (`AES256_GCM` / `AES256_SIV`). The current Android code does **not** enforce `BiometricPrompt` authorization before mnemonic reads or signing; this is an open release blocker.
+   - **Android:** Recovery phrases are stored using `EncryptedSharedPreferences` backed by Android Keystore encryption (`AES256_GCM` / `AES256_SIV`). Every reviewed app-initiated read of a stored recovery phrase—recovery-phrase viewing, legacy receive-address re-derivation and transaction signing—requires a fresh strong-biometric-bound Android Keystore proof. The `SecureVault` read boundary verifies the proof before releasing the phrase. Legacy wallets are not read automatically at startup.
    - Cloud backup is disabled (`allowBackup="false"`, no iCloud sync).
    - **iOS:** Keychain byte buffers are cleared with `resetBytes` on the documented signing and storage paths. Android byte arrays are cleared at selected derivation points, but Kotlin `String` and provider-managed copies cannot be reliably zeroed.
 
-2. **Pre-Flight Transaction Simulation (iOS)**
-   - The iOS send flow executes dry-run `eth_call` and gas-limit estimation prior to user authorization.
-   - It parses standard ABI revert reasons (`Error(string)`) so failed contract calls can be caught before spending gas.
-   - The Android send flow does not yet implement an equivalent simulation gate; Android remains prototype-only until it does.
+2. **Pre-Flight Transaction Simulation (iOS and Android)**
+   - Both send flows execute a pre-flight simulation and gas estimation before authorization.
+   - Android rechecks wallet/network identity, chain ID, nonce and balance, then simulates the exact reviewed transfer again before signing. The authorization proof is bound to the transaction plan and expires after two minutes.
+   - The iOS flow parses standard ABI revert reasons (`Error(string)`) so failed contract calls can be caught before spending gas. Android's implementation is under CI and physical-device verification in the current security PR.
 
 3. **EVM Native-Asset Transaction Signing**
    - Dynamic dual-mode signing: EIP-1559 (Type 2) and legacy gas pricing, applied per network.
@@ -181,6 +183,6 @@ cd android
 
 ## License
 
-**Proprietary — All Rights Reserved.** Copyright (c) 2026 pluco.dev
+**Proprietary — All Rights Reserved.** Copyright (c) 2026 Ganiyu
 
 This software and its source are proprietary. No part of it may be copied, modified, distributed, sublicensed, sold, or used to create derivative or competing works without prior written permission from the copyright holder. See `LICENSE` for the full terms.
