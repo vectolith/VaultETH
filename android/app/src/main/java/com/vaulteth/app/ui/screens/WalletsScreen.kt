@@ -318,12 +318,12 @@ fun WalletsScreen(
                 Button(
                     onClick = {
                         val words = mnemonicInput.trim().split("\\s+".toRegex()).filter { it.isNotBlank() }
-                        if (words.size in listOf(12, 15, 18, 21, 24)) {
+                        if (WalletEngine.isValidMnemonic(words)) {
                             val name = walletName.ifBlank { "Vault #${wallets.size + 1}" }
                             onImportWallet(name, words)
                             showImportDialog = false
                         } else {
-                            Toast.makeText(context, "Please enter 12 or 24 words", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Invalid recovery phrase. Check all words and the BIP-39 checksum.", Toast.LENGTH_LONG).show()
                         }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = VaultMint)
