@@ -19,6 +19,52 @@ data class SentTransaction(
     val status: TransactionStatus = TransactionStatus.PENDING
 )
 
+data class NativeTransferPlan(
+    val walletId: String,
+    val networkId: String,
+    val chainId: Long,
+    val fromAddress: String,
+    val toAddress: String,
+    val valueWei: BigInteger,
+    val transactionNonce: BigInteger,
+    val gasLimit: BigInteger,
+    val gasPriceWei: BigInteger?,
+    val maxPriorityFeePerGasWei: BigInteger?,
+    val maxFeePerGasWei: BigInteger?,
+    val authorizationNonce: String,
+    val createdAtEpochMillis: Long,
+    val expiresAtEpochMillis: Long
+) {
+    fun feeCapWei(): BigInteger =
+        gasPriceWei ?: maxFeePerGasWei
+        ?: throw IllegalStateException("Transaction fee parameters are incomplete")
+
+    fun estimatedFeeWei(): BigInteger = gasLimit.multiply(feeCapWei())
+
+    fun totalDebitWei(): BigInteger = valueWei.add(estimatedFeeWei())
+
+    fun authorizationPayload(): ByteArray {
+        val fields = listOf(
+            "VaultETH-transaction-authorization-v1",
+            walletId,
+            networkId,
+            chainId.toString(),
+            fromAddress.lowercase(java.util.Locale.ROOT),
+            toAddress.lowercase(java.util.Locale.ROOT),
+            valueWei.toString(),
+            transactionNonce.toString(),
+            gasLimit.toString(),
+            gasPriceWei?.toString().orEmpty(),
+            maxPriorityFeePerGasWei?.toString().orEmpty(),
+            maxFeePerGasWei?.toString().orEmpty(),
+            authorizationNonce,
+            createdAtEpochMillis.toString(),
+            expiresAtEpochMillis.toString()
+        )
+        return fields.joinToString("\n").toByteArray(Charsets.UTF_8)
+    }
+}
+
 data class VaultWallet(
     val id: String = java.util.UUID.randomUUID().toString(),
     val name: String,
