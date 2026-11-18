@@ -265,6 +265,9 @@ class VaultViewModel(private val secureVault: SecureVault) : ViewModel() {
                     "The selected wallet address is invalid"
                 }
                 val rpc = EthereumRPC(currentNetwork)
+                require(rpc.getChainId() == currentNetwork.chainId) {
+                    "RPC endpoint chain ID does not match the selected network"
+                }
                 val resolvedTo = if (recipient.trim().endsWith(".eth", ignoreCase = true)) {
                     rpc.resolveENS(recipient.trim())
                         ?: throw IllegalStateException("Could not resolve ENS name")
@@ -420,6 +423,9 @@ class VaultViewModel(private val secureVault: SecureVault) : ViewModel() {
             var signingKey: ByteArray? = null
             try {
                 val rpc = EthereumRPC(currentNetwork)
+                require(rpc.getChainId() == plan.chainId) {
+                    "RPC endpoint chain ID changed; transaction cancelled"
+                }
                 val latestNonce = rpc.getTransactionCount(currentWallet.address)
                 require(latestNonce == plan.transactionNonce) {
                     "The wallet nonce changed; prepare and authorize the transaction again"
