@@ -1,68 +1,59 @@
 # App Store Submission Checklist & Guide
 
-This document tracks all App Store submission requirements for VaultETH, distinguishing between repository configurations (already implemented) and App Store Connect administrative steps (required by the account owner).
+This checklist distinguishes repository implementation from account-owner and store-console actions. A checked repository item is not a substitute for testing the final signed release artifact.
 
----
+## 1. Repository and application readiness
 
-## 1. Repository & Code Readiness (✅ Completed in Codebase)
-
-| Requirement | Status | Implementation Details |
+| Requirement | Current evidence | Release action |
 |---|---|---|
-| **Privacy Manifest** | ✅ Ready | [`PrivacyInfo.xcprivacy`](PrivacyInfo.xcprivacy) declares `NSPrivacyTracking: false`, `NSPrivacyCollectedDataTypes: []`, and `UserDefaults` API reason `CA92.1`. Explicitly included in `project.yml` resources build phase. |
-| **Biometric Usage Description** | ✅ Ready | `NSFaceIDUsageDescription` configured in `project.yml`: *"VaultETH uses Face ID to protect your recovery phrase and to authorize sending ETH."* |
-| **Camera Usage Description** | ✅ Ready | `NSCameraUsageDescription` configured in `project.yml`: *"VaultETH uses your camera to scan Ethereum address and ENS payment QR codes."* |
-| **Export Compliance Flag** | ✅ Ready | `ITSAppUsesNonExemptEncryption: false` configured in `project.yml`. The app only uses standard, publicly available signing libraries (Trust Wallet Core). |
-| **App Store Icon** | ✅ Ready | Asset catalog [`Assets.xcassets/AppIcon.appiconset`](Assets.xcassets/AppIcon.appiconset) configured with universal 1024x1024 icon and registered in `project.yml`. |
-| **Privacy Policy** | ✅ Ready | [`PRIVACY_POLICY.md`](PRIVACY_POLICY.md) drafted, disclosing non-custodial architecture and third-party RPC node logging (IP address and public wallet address). Linked directly in [`SettingsView`](RootView.swift). |
-| **Support & FAQ Document** | ✅ Ready | [`SUPPORT.md`](SUPPORT.md) drafted with key recovery warnings, non-custodial FAQ, and issue tracker links. Linked directly in [`SettingsView`](RootView.swift). |
-| **App-Switcher Privacy** | ✅ Ready | Recovery phrase is wiped immediately upon leaving foreground ([`RecoveryPhraseView`](WalletsView.swift)) to prevent leakage into the iOS multitasking snapshot. |
-| **Memory Security** | ✅ Ready | Mnemonic buffers are zeroed out via `resetBytes` immediately after saving to Keychain ([`KeychainVault`](KeychainVault.swift)). |
+| iOS privacy manifest | `PrivacyInfo.xcprivacy` declares no tracking and no collected-data types for app-controlled collection. | Reconcile this manifest with the final binary and every SDK/dependency before submission. Third-party RPC disclosure remains required in the privacy policy and app privacy questionnaire where applicable. |
+| iOS secure storage | Recovery material uses the iOS Keychain with device-owner authentication. | Verify on supported physical devices and review the exact accessibility/access-control attributes in the release build. |
+| Android secure storage | Android wallet storage uses Android Keystore-backed encryption. | Verify backup exclusions, key invalidation behavior, biometric fallback, and recovery on supported Android versions. |
+| Network transport | Production RPC endpoints are required to use HTTPS. | Test every built-in and custom endpoint path; confirm invalid HTTP endpoints fail closed. |
+| Privacy policy | `PRIVACY_POLICY.md` and `docs/privacy.html` describe local wallet data, RPC provider visibility, and public blockchain records. | Confirm the published policy matches the shipped binary and is publicly reachable at the exact URL entered in App Store Connect and Google Play Console. |
+| Support information | `SUPPORT.md` documents user support and recovery guidance. | Verify the published support destination and response process before submission. |
+| Security documentation | `SECURITY.md` and `THREAT_MODEL.md` describe security boundaries and disclosure. | Complete the release-specific threat review and resolve all critical/high findings. |
 
----
+## 2. Developer account and legal identity
 
-## 2. App Store Connect & Developer Setup (👉 User Action Items)
+- [ ] Enroll and submit under the correct legal entity and developer account identity. The public product brand is **Vectolith**; the legal seller name must match the actual registered entity and platform requirements.
+- [ ] Confirm the applicable Apple and Google policies for cryptocurrency wallet applications in each target region. Do not rely on this checklist as legal advice.
+- [ ] Register and verify the bundle identifier `com.vaulteth.app` and the Android application ID.
+- [ ] Configure the actual signing team, distribution certificates, and release signing keys. Never commit signing material.
+- [ ] Verify that the person or organization submitting the app has authority to distribute it.
 
-### A. Apple Developer Account
-- [ ] **Developer / Organization Name:** `vault.`
-- [ ] **Account Type:** Apple requires an **Organization** account for apps facilitating cryptocurrency transactions (App Store Review Guideline 3.1.5(a)). Ensure your enrollment is under an organization/business entity.
-- [ ] **Bundle Identifier:** Ensure `com.vaulteth.app` is registered under your Team ID in the Apple Developer Certificates, Identifiers & Profiles portal.
-- [ ] **Code Signing:** Set your Apple Development/Distribution Team ID in Xcode.
+## 3. Store metadata and privacy declarations
 
-### B. App Store Connect Metadata
-- [ ] **App Name:** `VaultETH`
-- [ ] **Subtitle:** *Self-Custody Multi-Chain Vault* (under 30 characters)
-- [ ] **Category:** Primary: `Finance` | Secondary: `Utilities`
-- [ ] **Privacy Policy URL:** `https://ganiyucall911.github.io/VaultETH/privacy.html` (Standalone product page by `vault.`)
-- [ ] **Support URL:** `https://ganiyucall911.github.io/VaultETH/support.html` (Standalone product page by `vault.`)
-- [ ] **Marketing URL (Optional):** `https://ganiyucall911.github.io/VaultETH/`
+- [ ] App name: `VaultETH`.
+- [ ] Category and age rating: select based on the actual shipped functionality and current store questionnaires.
+- [ ] Enter a publicly reachable privacy-policy URL controlled by Vectolith. Verify the exact URL from a signed-out browser before submission.
+- [ ] Enter a publicly reachable support URL controlled by Vectolith. Verify the exact URL from a signed-out browser before submission.
+- [ ] Complete Apple App Privacy and Google Play Data Safety declarations against the final release binary and all included SDKs.
+- [ ] Do not select a blanket "no data collected" answer without evaluating third-party RPC processing. RPC providers can receive IP addresses, queried public wallet addresses, RPC method parameters, request timestamps, and signed transaction payloads.
+- [ ] Disclose that public blockchain transactions are visible and generally immutable.
+- [ ] Confirm whether custom RPC endpoints or external links introduce additional third-party processing.
 
-### C. App Store Questionnaires
-- [ ] **App Privacy Details:**
-  - Select *"No, we do not collect data from this app"*.
-  - (The privacy manifest covers local `UserDefaults` usage).
-- [ ] **Export Compliance Questions:**
-  - *"Does your app use encryption?"* → **Yes**
-  - *"Does your app qualify for any exemptions?"* → **Yes** (Standard digital signatures / authentication).
-  - With `ITSAppUsesNonExemptEncryption = false` set in `project.yml`, Xcode automatically handles this on build upload.
-- [ ] **Age Rating:**
-  - Complete the questionnaire. Crypto wallets typically receive a 17+ or Unrestricted Web Access rating depending on jurisdiction.
+## 4. Functional and security verification
 
-### D. Screenshots & Marketing Assets (✅ Prepared in Repository)
-- [x] **Marketing Promo Banner (16:9):** [`docs/assets/promo-banner.jpg`](docs/assets/promo-banner.jpg) — High-res promotional graphic for App Store featured spots and web showcase.
-- [x] **Screenshot 1 (Vault Home):** [`docs/assets/appstore-screen-1.jpg`](docs/assets/appstore-screen-1.jpg) — real iPhone 15 Pro simulator capture: compact balance hero, action tiles, real token icons, trending row.
-- [x] **Screenshot 2 (Wallets):** [`docs/assets/appstore-screen-2.jpg`](docs/assets/appstore-screen-2.jpg) — real simulator capture of the multi-wallet manager.
-- [x] **Screenshot 3 (Activity):** [`docs/assets/appstore-screen-3.jpg`](docs/assets/appstore-screen-3.jpg) — real simulator capture of transaction history.
-- [x] **Screenshot 4 (Settings):** [`docs/assets/appstore-screen-4.jpg`](docs/assets/appstore-screen-4.jpg) — real simulator capture of settings, network and security controls.
+- [ ] Test wallet creation, recovery phrase display, backup acknowledgement, wallet import, and address derivation on physical devices.
+- [ ] Verify that recovery phrases and private keys are never sent in network requests or written to ordinary logs.
+- [ ] Test biometric authorization, device-passcode fallback, app backgrounding, lock-screen/app-switcher privacy, and key invalidation.
+- [ ] Test native-asset transfers on supported EVM networks using controlled test wallets and low-value test transactions.
+- [ ] Verify chain-ID checks, recipient validation, transaction simulation, gas estimation, signing, broadcast, and receipt polling.
+- [ ] Verify unsupported features remain disabled and are not presented as operational. Current limitations include ERC-20 transfers, swaps, fiat purchases, and non-EVM signing/broadcasting.
+- [ ] Clearly label static portfolio, token-price, and sample-holding content as demonstration data; never present it as a live wallet balance or live market quote.
+- [ ] Run all iOS and Android automated tests and retain the CI results for the exact release commit.
+- [ ] Complete accessibility checks, including VoiceOver/TalkBack, text scaling, contrast, focus order, and reduced motion.
 
----
+## 5. TestFlight and Play testing
 
-## 3. Pre-Release Verification & Testing
+- [ ] Produce signed release artifacts using protected signing credentials.
+- [ ] Install and test the exact artifacts on supported physical iOS and Android devices.
+- [ ] Run a limited TestFlight / Play testing track before public release.
+- [ ] Verify installation, upgrade, backup/recovery guidance, transaction history, and failure recovery.
+- [ ] Do not use real recovery phrases or significant funds in test runs.
+- [ ] Resolve all critical and high-severity issues before public rollout.
 
-- [ ] **Physical Device Testing:**
-  - Biometric prompts (Face ID / Touch ID / Passcode) on key creation, key reveal, and transaction signing.
-  - Camera permission prompt when tapping "Scan" in Send screen.
-  - Create wallet → write down phrase → delete wallet → import phrase → verify identical derived address.
-- [ ] **TestFlight Beta:**
-  - Distribute build to internal TestFlight testers.
-  - Perform a small test send on Ethereum Mainnet from a throwaway funded wallet.
-  - Verify receipt polling and transaction status updates in the History tab.
+## 6. Release evidence
+
+For each release, retain the source commit, build workflow results, artifact checksums, dependency audit, test results, privacy review, threat-model changes, store metadata version, and rollback/withdrawal plan. A successful CI build alone does not establish App Store or Google Play approval.
