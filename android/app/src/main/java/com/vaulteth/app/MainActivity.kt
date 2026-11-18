@@ -1,7 +1,7 @@
 package com.vaulteth.app
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import androidx.fragment.app.FragmentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
@@ -88,7 +88,21 @@ class VaultViewModel(private val secureVault: SecureVault) : ViewModel() {
     }
 
     private fun loadData() {
-        val loadedWallets = secureVault.loadWallets()
+        val storedWallets = secureVault.loadWallets()
+        val loadedWallets = storedWallets.map { wallet ->
+            if (wallet.addressDerivationVersion >= 1) {
+                wallet
+            } else {
+                // Never read a stored recovery phrase during startup. Legacy receive
+                // addresses remain unavailable until the user explicitly authorizes
+                // re-derivation with a fresh strong-biometric proof.
+                wallet.copy(solanaAddress = "", bitcoinAddress = "")
+            }
+        }
+        if (loadedWallets != storedWallets) {
+            secureVault.saveWallets(loadedWallets)
+        }
+
         val loadedNetworkId = secureVault.getSelectedNetworkId()
         val foundNetwork = BlockchainNetwork.AllBuiltIn.find { it.id == loadedNetworkId } ?: BlockchainNetwork.Ethereum
         _selectedNetwork.value = foundNetwork
@@ -123,12 +137,20 @@ class VaultViewModel(private val secureVault: SecureVault) : ViewModel() {
             val words = WalletEngine.generateMnemonic()
             val seed = WalletEngine.mnemonicToSeed(words)
             val evm = WalletEngine.deriveEVMAddress(seed)
-            val solana = WalletEngine.deriveSolanaAddress(seed)
-            val btc = WalletEngine.deriveBitcoinAddress(seed)
+            val evmAddress = evm.second
+            val solana: String
+            val btc: String
+            try {
+                solana = WalletEngine.deriveSolanaAddress(seed)
+                btc = WalletEngine.deriveBitcoinAddress(seed)
+            } finally {
+                evm.first.fill(0)
+                seed.fill(0)
+            }
 
             val newWallet = VaultWallet(
                 name = name,
-                address = evm.second,
+                address = evmAddress,
                 solanaAddress = solana,
                 bitcoinAddress = btc
             )
@@ -143,14 +165,23 @@ class VaultViewModel(private val secureVault: SecureVault) : ViewModel() {
 
     fun importWallet(name: String, words: List<String>) {
         viewModelScope.launch {
+            if (!WalletEngine.isValidMnemonic(words)) return@launch
             val seed = WalletEngine.mnemonicToSeed(words)
             val evm = WalletEngine.deriveEVMAddress(seed)
-            val solana = WalletEngine.deriveSolanaAddress(seed)
-            val btc = WalletEngine.deriveBitcoinAddress(seed)
+            val evmAddress = evm.second
+            val solana: String
+            val btc: String
+            try {
+                solana = WalletEngine.deriveSolanaAddress(seed)
+                btc = WalletEngine.deriveBitcoinAddress(seed)
+            } finally {
+                evm.first.fill(0)
+                seed.fill(0)
+            }
 
             val newWallet = VaultWallet(
                 name = name,
-                address = evm.second,
+                address = evmAddress,
                 solanaAddress = solana,
                 bitcoinAddress = btc,
                 isBackedUp = true
@@ -164,8 +195,36 @@ class VaultViewModel(private val secureVault: SecureVault) : ViewModel() {
         }
     }
 
-    fun getMnemonic(wallet: VaultWallet): List<String>? {
-        return secureVault.getMnemonic(wallet.id)
+    fun getMnemonic(wallet: VaultWallet, nonce: String, biometricProof: ByteArray): List<String>? {
+        val challenge = BiometricTransactionAuthorizer.mnemonicViewChallenge(wallet.id, nonce)
+        if (!BiometricTransactionAuthorizer.verify(challenge, biometricProof)) return null
+        return secureVault.getMnemonic(wallet.id, challenge, biometricProof)
+    }
+
+    fun rederiveCrossChainAddresses(wallet: VaultWallet, nonce: String, biometricProof: ByteArray): Boolean {
+        val challenge = BiometricTransactionAuthorizer.crossChainAddressDerivationChallenge(wallet.id, nonce)
+        if (!BiometricTransactionAuthorizer.verify(challenge, biometricProof)) return false
+
+        val currentWallet = _wallets.value.find { it.id == wallet.id } ?: return false
+        val words = secureVault.getMnemonic(wallet.id, challenge, biometricProof) ?: return false
+        if (words.isEmpty()) return false
+
+        val seed = WalletEngine.mnemonicToSeed(words)
+        return try {
+            val updatedWallet = currentWallet.copy(
+                solanaAddress = WalletEngine.deriveSolanaAddress(seed),
+                bitcoinAddress = WalletEngine.deriveBitcoinAddress(seed),
+                addressDerivationVersion = 1
+            )
+            val updatedWallets = _wallets.value.map { if (it.id == wallet.id) updatedWallet else it }
+            _wallets.value = updatedWallets
+            secureVault.saveWallets(updatedWallets)
+            true
+        } catch (_: Exception) {
+            false
+        } finally {
+            seed.fill(0)
+        }
     }
 
     fun setImportedEns(walletId: String, ensName: String?) {
@@ -199,72 +258,241 @@ class VaultViewModel(private val secureVault: SecureVault) : ViewModel() {
         }
     }
 
-    fun sendTransaction(recipient: String, amountEth: String, onResult: (Boolean, String) -> Unit) {
+    private var pendingTransactionPlan: NativeTransferPlan? = null
+
+    fun prepareTransaction(
+        recipient: String,
+        amountEth: String,
+        onResult: (Boolean, NativeTransferPlan?, String) -> Unit
+    ) {
         val currentWallet = _wallets.value.find { it.id == _selectedWalletId.value }
         if (currentWallet == null) {
-            onResult(false, "No active vault selected")
+            onResult(false, null, "No active vault selected")
             return
         }
-        val words = secureVault.getMnemonic(currentWallet.id)
-        if (words == null) {
-            onResult(false, "Vault private keys not accessible")
+        val currentNetwork = _selectedNetwork.value
+
+        viewModelScope.launch {
+            try {
+                require(WalletEngine.isValidAddress(currentWallet.address)) {
+                    "The selected wallet address is invalid"
+                }
+                val rpc = EthereumRPC(currentNetwork)
+                require(rpc.getChainId() == currentNetwork.chainId) {
+                    "RPC endpoint chain ID does not match the selected network"
+                }
+                val resolvedTo = if (recipient.trim().endsWith(".eth", ignoreCase = true)) {
+                    rpc.resolveENS(recipient.trim())
+                        ?: throw IllegalStateException("Could not resolve ENS name")
+                } else {
+                    recipient.trim()
+                }
+                require(WalletEngine.isValidAddress(resolvedTo)) {
+                    "Enter a valid recipient address or resolvable ENS name"
+                }
+                require(resolvedTo.lowercase() != "0x0000000000000000000000000000000000000000") {
+                    "The zero address cannot receive a transfer"
+                }
+
+                val valueWei = WalletEngine.ethToWei(amountEth)
+                    ?: throw IllegalArgumentException("Invalid transfer amount")
+                require(valueWei > BigInteger.ZERO) { "Transfer amount must be greater than zero" }
+
+                val transactionNonce = rpc.getTransactionCount(currentWallet.address)
+                val isLegacyNetwork = currentNetwork.id == "bsc"
+                val gasPriceWei = if (isLegacyNetwork) rpc.getGasPrice() else null
+                val maxPriorityFeePerGasWei = if (isLegacyNetwork) {
+                    null
+                } else {
+                    rpc.getMaxPriorityFeePerGas()
+                }
+                val maxFeePerGasWei = if (isLegacyNetwork) {
+                    null
+                } else {
+                    val baseFee = rpc.getLatestBaseFee()
+                        ?: throw IllegalStateException("Unable to read the current network base fee")
+                    baseFee.multiply(BigInteger.valueOf(2)).add(
+                        maxPriorityFeePerGasWei
+                            ?: throw IllegalStateException("Unable to read the current priority fee")
+                    )
+                }
+                val feeCapWei = gasPriceWei ?: maxFeePerGasWei
+                    ?: throw IllegalStateException("Network fee parameters are unavailable")
+                require(feeCapWei > BigInteger.ZERO) { "Network fee parameters are invalid" }
+
+                val estimatedGas = rpc.estimateNativeTransferGas(
+                    from = currentWallet.address,
+                    to = resolvedTo,
+                    valueWei = valueWei,
+                    gasPriceWei = gasPriceWei,
+                    maxPriorityFeePerGasWei = maxPriorityFeePerGasWei,
+                    maxFeePerGasWei = maxFeePerGasWei
+                )
+                require(estimatedGas > BigInteger.ZERO) { "The network returned an invalid gas estimate" }
+                require(estimatedGas <= BigInteger.valueOf(1_000_000L)) {
+                    "The estimated gas exceeds the supported native-transfer limit"
+                }
+                val gasLimit = estimatedGas.multiply(BigInteger.valueOf(120))
+                    .divide(BigInteger.valueOf(100))
+                    .max(estimatedGas)
+
+                rpc.simulateNativeTransfer(
+                    from = currentWallet.address,
+                    to = resolvedTo,
+                    valueWei = valueWei,
+                    gasLimit = gasLimit,
+                    gasPriceWei = gasPriceWei,
+                    maxPriorityFeePerGasWei = maxPriorityFeePerGasWei,
+                    maxFeePerGasWei = maxFeePerGasWei
+                )
+
+                val balanceWei = rpc.getBalance(currentWallet.address)
+                val estimatedFeeWei = gasLimit.multiply(feeCapWei)
+                val totalDebitWei = valueWei.add(estimatedFeeWei)
+                require(balanceWei >= totalDebitWei) {
+                    "Insufficient balance for the transfer plus estimated network fee"
+                }
+
+                val createdAt = System.currentTimeMillis()
+                val authorizationNonceBytes = ByteArray(32).also {
+                    java.security.SecureRandom().nextBytes(it)
+                }
+                val authorizationNonce = authorizationNonceBytes.joinToString("") {
+                    "%02x".format(it)
+                }
+                authorizationNonceBytes.fill(0)
+
+                val plan = NativeTransferPlan(
+                    walletId = currentWallet.id,
+                    networkId = currentNetwork.id,
+                    chainId = currentNetwork.chainId,
+                    fromAddress = currentWallet.address,
+                    toAddress = WalletEngine.toChecksumAddress(
+                        WalletEngine.hexToBytes(resolvedTo.removePrefix("0x").removePrefix("0X"))
+                    ),
+                    valueWei = valueWei,
+                    transactionNonce = transactionNonce,
+                    gasLimit = gasLimit,
+                    gasPriceWei = gasPriceWei,
+                    maxPriorityFeePerGasWei = maxPriorityFeePerGasWei,
+                    maxFeePerGasWei = maxFeePerGasWei,
+                    authorizationNonce = authorizationNonce,
+                    createdAtEpochMillis = createdAt,
+                    expiresAtEpochMillis = createdAt + 120_000L
+                )
+                pendingTransactionPlan = plan
+                onResult(true, plan, "")
+            } catch (error: Exception) {
+                pendingTransactionPlan = null
+                onResult(false, null, error.message ?: "Transaction simulation failed")
+            }
+        }
+    }
+
+    fun cancelPreparedTransaction() {
+        pendingTransactionPlan = null
+    }
+
+    fun sendTransaction(
+        biometricProof: ByteArray,
+        onResult: (Boolean, String) -> Unit
+    ) {
+        val plan = pendingTransactionPlan
+        if (plan == null) {
+            onResult(false, "Prepare and review the transaction before authorizing it")
+            return
+        }
+        if (System.currentTimeMillis() > plan.expiresAtEpochMillis) {
+            pendingTransactionPlan = null
+            onResult(false, "Transaction review expired; prepare it again")
+            return
+        }
+
+        val currentWallet = _wallets.value.find { it.id == _selectedWalletId.value }
+        val currentNetwork = _selectedNetwork.value
+        if (currentWallet == null || currentWallet.id != plan.walletId || currentWallet.address != plan.fromAddress ||
+            currentNetwork.id != plan.networkId || currentNetwork.chainId != plan.chainId
+        ) {
+            pendingTransactionPlan = null
+            onResult(false, "Wallet or network changed; review the transaction again")
+            return
+        }
+
+        pendingTransactionPlan = null
+        val words = secureVault.getMnemonic(currentWallet.id, plan.authorizationPayload(), biometricProof)
+        if (words.isNullOrEmpty()) {
+            onResult(false, "Biometric transaction authorization failed or vault private keys are unavailable")
             return
         }
 
         viewModelScope.launch {
+            var seedBytes: ByteArray? = null
+            var signingKey: ByteArray? = null
             try {
-                val rpc = EthereumRPC(_selectedNetwork.value)
-                var resolvedTo = recipient
-                if (recipient.endsWith(".eth", ignoreCase = true)) {
-                    val resolved = rpc.resolveENS(recipient) ?: throw RuntimeException("Could not resolve ENS name")
-                    resolvedTo = resolved
+                val rpc = EthereumRPC(currentNetwork)
+                require(rpc.getChainId() == plan.chainId) {
+                    "RPC endpoint chain ID changed; transaction cancelled"
                 }
+                val latestNonce = rpc.getTransactionCount(currentWallet.address)
+                require(latestNonce == plan.transactionNonce) {
+                    "The wallet nonce changed; prepare and authorize the transaction again"
+                }
+                val currentBalance = rpc.getBalance(currentWallet.address)
+                require(currentBalance >= plan.totalDebitWei()) {
+                    "The wallet balance changed and no longer covers the transfer plus fee"
+                }
+                rpc.simulateNativeTransfer(
+                    from = plan.fromAddress,
+                    to = plan.toAddress,
+                    valueWei = plan.valueWei,
+                    gasLimit = plan.gasLimit,
+                    gasPriceWei = plan.gasPriceWei,
+                    maxPriorityFeePerGasWei = plan.maxPriorityFeePerGasWei,
+                    maxFeePerGasWei = plan.maxFeePerGasWei
+                )
 
                 val seed = WalletEngine.mnemonicToSeed(words)
+                seedBytes = seed
                 val evm = WalletEngine.deriveEVMAddress(seed)
-                val privKey = evm.first
+                val privateKey = evm.first
+                signingKey = privateKey
+                require(evm.second.equals(currentWallet.address, ignoreCase = true)) {
+                    "The derived signing address does not match the selected wallet"
+                }
 
-                val nonce = rpc.getTransactionCount(currentWallet.address)
-                val valueWei = WalletEngine.ethToWei(amountEth) ?: throw RuntimeException("Invalid amount")
-                val gasLimit = BigInteger.valueOf(21000L)
-
-                val signedTx = if (_selectedNetwork.value.id == "bsc") {
-                    // BSC uses legacy EIP-155
-                    val gasPrice = rpc.getGasPrice()
+                val signedTx = if (plan.gasPriceWei != null) {
                     WalletEngine.signLegacy(
-                        chainId = _selectedNetwork.value.chainId,
-                        nonce = nonce,
-                        gasPrice = gasPrice,
-                        gasLimit = gasLimit,
-                        to = resolvedTo,
-                        value = valueWei,
+                        chainId = plan.chainId,
+                        nonce = plan.transactionNonce,
+                        gasPrice = plan.gasPriceWei,
+                        gasLimit = plan.gasLimit,
+                        to = plan.toAddress,
+                        value = plan.valueWei,
                         data = ByteArray(0),
-                        privateKey = privKey
+                        privateKey = privateKey
                     )
                 } else {
-                    // Standard EVM EIP-1559
-                    val baseFee = rpc.getLatestBaseFee() ?: BigInteger.valueOf(20_000_000_000L)
-                    val priorityFee = rpc.getMaxPriorityFeePerGas()
-                    val maxFee = baseFee.multiply(BigInteger.valueOf(2)).add(priorityFee)
                     WalletEngine.signEIP1559(
-                        chainId = _selectedNetwork.value.chainId,
-                        nonce = nonce,
-                        maxPriorityFeePerGas = priorityFee,
-                        maxFeePerGas = maxFee,
-                        gasLimit = gasLimit,
-                        to = resolvedTo,
-                        value = valueWei,
+                        chainId = plan.chainId,
+                        nonce = plan.transactionNonce,
+                        maxPriorityFeePerGas = plan.maxPriorityFeePerGasWei
+                            ?: throw IllegalStateException("Priority fee is missing"),
+                        maxFeePerGas = plan.maxFeePerGasWei
+                            ?: throw IllegalStateException("Maximum fee is missing"),
+                        gasLimit = plan.gasLimit,
+                        to = plan.toAddress,
+                        value = plan.valueWei,
                         data = ByteArray(0),
-                        privateKey = privKey
+                        privateKey = privateKey
                     )
                 }
 
                 val txHash = rpc.sendRawTransaction(signedTx)
                 val newTx = SentTransaction(
                     hash = txHash,
-                    recipient = resolvedTo,
-                    amount = amountEth,
-                    networkName = _selectedNetwork.value.name,
+                    recipient = plan.toAddress,
+                    amount = WalletEngine.weiToEth(plan.valueWei),
+                    networkName = currentNetwork.name,
                     status = TransactionStatus.PENDING
                 )
                 val updatedTxs = listOf(newTx) + _transactions.value
@@ -273,8 +501,11 @@ class VaultViewModel(private val secureVault: SecureVault) : ViewModel() {
 
                 refreshBalance()
                 onResult(true, txHash)
-            } catch (e: Exception) {
-                onResult(false, e.message ?: "Transaction broadcast failed")
+            } catch (error: Exception) {
+                onResult(false, error.message ?: "Transaction broadcast failed")
+            } finally {
+                seedBytes?.fill(0)
+                signingKey?.fill(0)
             }
         }
     }
@@ -285,7 +516,7 @@ class VaultViewModel(private val secureVault: SecureVault) : ViewModel() {
     }
 }
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -404,8 +635,14 @@ fun VaultApp(viewModel: VaultViewModel) {
                         balance = balance,
                         onBack = { activeScreen = ActiveScreen.HOME },
                         onOpenScanner = { /* Scanner activity launch */ },
-                        onSendTransaction = { recipient, amount, onComplete ->
-                            viewModel.sendTransaction(recipient, amount, onComplete)
+                        onPrepareTransaction = { recipient, amount, onPrepared ->
+                            viewModel.prepareTransaction(recipient, amount, onPrepared)
+                        },
+                        onCancelPreparedTransaction = {
+                            viewModel.cancelPreparedTransaction()
+                        },
+                        onSendTransaction = { biometricProof, onComplete ->
+                            viewModel.sendTransaction(biometricProof, onComplete)
                         }
                     )
                 }
@@ -447,7 +684,10 @@ fun VaultApp(viewModel: VaultViewModel) {
                                 onCreateWallet = { viewModel.createWallet("Vault #${wallets.size + 1}") },
                                 onImportWallet = { name, words -> viewModel.importWallet(name, words) },
                                 onDeleteWallet = { /* Delete handler */ },
-                                onViewMnemonic = { viewModel.getMnemonic(it) },
+                                onViewMnemonic = { wallet, nonce, proof -> viewModel.getMnemonic(wallet, nonce, proof) },
+                                onReDeriveAddresses = { wallet, nonce, proof ->
+                                    viewModel.rederiveCrossChainAddresses(wallet, nonce, proof)
+                                },
                                 onSetImportedEns = { walletId, ensName -> viewModel.setImportedEns(walletId, ensName) }
                             )
                         }

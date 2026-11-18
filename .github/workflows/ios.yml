@@ -2,7 +2,7 @@ name: iOS CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, standards/public-product-readiness ]
     paths:
       - '**/*.swift'
       - 'project.yml'
@@ -19,13 +19,13 @@ on:
       - '.github/workflows/ios.yml'
 
 concurrency:
-  group: ios-ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ios-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build-and-test:
     name: Build & Test iOS App
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 30
 
     steps:
@@ -34,14 +34,19 @@ jobs:
 
       - name: Select Xcode
         run: |
-          if [ -d "/Applications/Xcode_16.0.app" ]; then
-            sudo xcode-select -switch /Applications/Xcode_16.0.app
-          elif [ -d "/Applications/Xcode.app" ]; then
+          if [ -d "/Applications/Xcode.app" ]; then
             sudo xcode-select -switch /Applications/Xcode.app
+          elif [ -d "/Applications/Xcode_16.0.app" ]; then
+            sudo xcode-select -switch /Applications/Xcode_16.0.app
           elif [ -d "/Applications/Xcode_15.4.app" ]; then
             sudo xcode-select -switch /Applications/Xcode_15.4.app
           fi
           xcodebuild -version
+
+      - name: Install iOS Simulator Runtime
+        run: |
+          xcodebuild -downloadPlatform iOS
+          xcrun simctl list runtimes
 
       - name: Install XcodeGen
         run: brew install xcodegen
@@ -61,11 +66,12 @@ jobs:
         run: |
           SIM_ID=$(xcrun simctl list -j devices available | python3 -c 'import json, sys; devices = json.load(sys.stdin)["devices"]; print(next((device["udid"] for runtimes in devices.values() for device in runtimes if device["isAvailable"] and device["name"].startswith("iPhone")), ""))')
           echo "Selected simulator ID: $SIM_ID"
-          if [ -n "$SIM_ID" ]; then
-            DEST="platform=iOS Simulator,id=$SIM_ID"
-          else
-            DEST="platform=iOS Simulator,name=iPhone 15"
+          if [ -z "$SIM_ID" ]; then
+            echo "::error::No available iPhone simulator was found after installing the iOS runtime."
+            xcrun simctl list devices available
+            exit 1
           fi
+          DEST="platform=iOS Simulator,id=$SIM_ID"
           echo "Using destination: $DEST"
 
           set -o pipefail
