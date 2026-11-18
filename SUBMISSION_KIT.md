@@ -1,5 +1,6 @@
 # VaultETH App Store & Google Play Submission Kit
-**Developer:** vault.  
+**Product Owner:** Vectolith  
+**Store Developer Account Display Name:** Verify against the active App Store Connect / Google Play Console accounts before submission  
 **Bundle ID / Package Name:** `com.vaulteth.app`  
 **Version:** `1.0.0` (Build `1`)  
 **Product Site:** `https://ganiyucall911.github.io/VaultETH/`  
