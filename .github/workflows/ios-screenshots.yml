@@ -15,6 +15,9 @@ on:
       - 'Info.plist'
       - '.github/workflows/ios-screenshots.yml'
 
+permissions:
+  contents: read
+
 concurrency:
   group: ios-screenshots-${{ github.ref }}
   cancel-in-progress: true
