@@ -18,6 +18,9 @@ on:
       - 'Info.plist'
       - '.github/workflows/ios.yml'
 
+permissions:
+  contents: read
+
 concurrency:
   group: ios-ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
