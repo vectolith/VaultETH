@@ -12,6 +12,9 @@ on:
       - 'android/**'
       - '.github/workflows/android.yml'
 
+permissions:
+  contents: read
+
 concurrency:
   group: android-ci-${{ github.ref }}
   cancel-in-progress: true
