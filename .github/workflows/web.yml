@@ -1,0 +1,56 @@
+name: VaultETH Web Sandbox CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "server.js"
+      - "docs/sandbox.js"
+      - "docs/app.html"
+      - "docs/index.html"
+      - "docs/privacy.html"
+      - "docs/support.html"
+      - "docs/assets/**"
+      - "scripts/check-web.js"
+      - "tests/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/web.yml"
+      - ".github/workflows/release.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "server.js"
+      - "docs/sandbox.js"
+      - "docs/app.html"
+      - "docs/index.html"
+      - "docs/privacy.html"
+      - "docs/support.html"
+      - "docs/assets/**"
+      - "scripts/check-web.js"
+      - "tests/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/web.yml"
+      - ".github/workflows/release.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vaulteth-web-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm test
+      - run: npm audit --omit=dev --audit-level=high
