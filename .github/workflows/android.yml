@@ -20,7 +20,7 @@ jobs:
   build-and-test:
     name: Build & Test Android App
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
@@ -35,13 +35,35 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
 
+      - name: Cache Robolectric SDK jars
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ runner.os }}-robolectric-${{ hashFiles('android/app/build.gradle.kts') }}
+          restore-keys: |
+            ${{ runner.os }}-robolectric-
+
       - name: Grant execute permission for gradlew
         working-directory: android
         run: chmod +x gradlew
 
       - name: Run Unit Tests
         working-directory: android
-        run: ./gradlew test --stacktrace
+        run: |
+          # Robolectric fetches its Android SDK jar from Maven Central on a cold cache,
+          # and Maven Central answers 429 when it is busy. Retry the task so a throttled
+          # download does not fail the check; a real test failure still fails all three.
+          for attempt in 1 2 3; do
+            echo "::group::gradlew test (attempt $attempt)"
+            if ./gradlew test --stacktrace; then
+              echo "::endgroup::"
+              exit 0
+            fi
+            echo "::endgroup::"
+            echo "attempt $attempt failed"
+            if [ "$attempt" != "3" ]; then sleep 30; fi
+          done
+          exit 1
 
       - name: Build Debug APK
         working-directory: android
