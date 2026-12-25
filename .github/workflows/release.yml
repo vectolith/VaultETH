@@ -308,7 +308,7 @@ jobs:
         with:
           tag_name: ${{ steps.release_tag.outputs.tag }}
           name: "VaultETH ${{ steps.release_tag.outputs.tag }}"
-          draft: false
+          draft: true
           prerelease: false
           files: |
             final_assets/*
