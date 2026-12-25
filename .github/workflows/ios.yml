@@ -23,7 +23,7 @@ jobs:
   build-and-test:
     name: Build & Test iOS App
     runs-on: macos-15-intel
-    timeout-minutes: 30
+    timeout-minutes: 40
 
     steps:
       - name: Checkout repository
@@ -42,11 +42,21 @@ jobs:
 
       - name: Install iOS Simulator Runtime
         run: |
-          xcodebuild -downloadPlatform iOS
+          if ! xcrun simctl list runtimes | grep -q "iOS "; then
+            for i in 1 2 3; do
+              xcodebuild -downloadPlatform iOS && break
+              echo "download attempt $i failed, retrying"
+              sleep 20
+            done
+          fi
           xcrun simctl list runtimes
 
       - name: Install XcodeGen
-        run: brew install xcodegen
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+          fi
+          xcodegen --version
 
       - name: Generate Xcode Project
         run: xcodegen generate --spec project.yml
