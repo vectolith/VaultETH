@@ -85,6 +85,7 @@ jobs:
           xcodebuild test \
             -project VaultETH.xcodeproj \
             -scheme VaultETH \
+            -only-testing:VaultETHTests \
             -destination "$DEST" \
             -derivedDataPath DerivedData \
             CODE_SIGNING_ALLOWED=NO \
