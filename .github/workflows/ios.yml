@@ -11,12 +11,6 @@ on:
       - '.github/workflows/ios.yml'
   pull_request:
     branches: [ main ]
-    paths:
-      - '**/*.swift'
-      - 'project.yml'
-      - 'PrivacyInfo.xcprivacy'
-      - 'Info.plist'
-      - '.github/workflows/ios.yml'
 
 permissions:
   contents: read
