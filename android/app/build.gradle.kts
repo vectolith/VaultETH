@@ -129,7 +129,7 @@ dependencies {
 
     implementation("org.bouncycastle:bcprov-jdk18on:1.87")
     implementation("com.squareup.okhttp3:okhttp:4.12.1")
-    implementation("org.json:json:20260814")
+    implementation("org.json:json:20261213")
 
     implementation("com.google.zxing:core:3.5.4")
 
@@ -144,5 +144,5 @@ dependencies {
     testImplementation("org.robolectric:robolectric:4.18.1")
     testImplementation("io.github.takahirom.roborazzi:roborazzi:1.32.2")
     testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.32.2")
-    testImplementation("org.json:json:20260814")
+    testImplementation("org.json:json:20261213")
 }
