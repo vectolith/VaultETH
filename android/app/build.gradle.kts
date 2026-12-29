@@ -9,7 +9,11 @@ plugins {
 
 android {
     namespace = "com.vaulteth.app"
-    compileSdk = 36
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     val releaseKeystore = System.getenv("ANDROID_RELEASE_KEYSTORE")
     val releaseStorePassword = System.getenv("ANDROID_RELEASE_KEYSTORE_PASSWORD")
