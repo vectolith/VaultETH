@@ -3,7 +3,7 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
+      interval: daily
     open-pull-requests-limit: 5
     rebase-strategy: auto
     commit-message:
@@ -16,7 +16,7 @@ updates:
   - package-ecosystem: gradle
     directory: /android
     schedule:
-      interval: weekly
+      interval: daily
     open-pull-requests-limit: 5
     rebase-strategy: auto
     commit-message:
@@ -55,7 +55,7 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: daily
     open-pull-requests-limit: 10
     rebase-strategy: auto
     commit-message:
