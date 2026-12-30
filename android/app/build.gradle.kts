@@ -135,7 +135,7 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.1")
     implementation("org.json:json:20261213")
 
-    implementation("com.google.zxing:core:3.5.4")
+    implementation("com.google.zxing:core:3.6.0")
 
     implementation("androidx.camera:camera-camera2:1.7.0")
     implementation("androidx.camera:camera-lifecycle:1.7.0")
